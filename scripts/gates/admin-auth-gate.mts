@@ -1,0 +1,77 @@
+// RR-431 · ADMIN AUTH GATE (spec §5: "Admin pages are private: only Zesty staff can open them, through invited accounts").
+// Fails the build when:
+//   - an admin page (src/app/admin/**/page.tsx) does not call requireAdmin()/requireOwner() before it reads anything —
+//     except the two doors a signed-out person needs: the sign-in page and the invite page;
+//   - a server action does not call requireAdmin()/requireOwner() first — except login, logout and acceptInvite
+//     (src/app/admin/_actions/public-auth.ts, which may hold nothing else); or "use server" appears outside src/app/admin/_actions;
+//   - an admin API route does not call requireAdminApi() and answer 401;
+//   - the cron route does not check CRON_SECRET in constant time and refuse (401/503) without it;
+//   - a public sign-up or register page exists; or the proxy does not cover /admin and /api/admin.
+//   tsx scripts/gates/admin-auth-gate.mts
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+const ROOT = join(import.meta.dirname, "..", "..");
+const rel = (p: string) => relative(ROOT, p).split("\\").join("/");
+const read = (r: string) => readFileSync(join(ROOT, r), "utf8");
+const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
+const v: string[] = [];
+const all = walk(join(ROOT, "src")).map(rel).filter((f) => /\.(tsx?|mts)$/.test(f));
+
+// 1. admin pages
+const OPEN_PAGES = new Set(["src/app/admin/login/page.tsx", "src/app/admin/invite/[token]/page.tsx"]);
+const GUARD = /await\s+require(Admin|Owner)\(\)/;
+const pages = all.filter((f) => f.startsWith("src/app/admin/") && /\/page\.tsx$/.test(f));
+for (const f of pages) {
+  if (OPEN_PAGES.has(f)) continue;
+  const s = read(f);
+  const g = s.search(GUARD);
+  if (g < 0) { v.push(`${f}: an admin page without await requireAdmin() — a signed-out visitor could open it`); continue; }
+  const firstRead = s.search(/\bprisma\s*\.|\brunRadar\(|\bgetItKeywords\(/);
+  if (firstRead >= 0 && firstRead < g) v.push(`${f}: reads data before requireAdmin()`);
+}
+
+// 2. server actions
+const PUBLIC_ACTIONS = "src/app/admin/_actions/public-auth.ts";
+for (const f of all) {
+  const s = read(f);
+  if (!/^\s*["']use server["']/m.test(s)) continue;
+  if (!f.startsWith("src/app/admin/_actions/")) { v.push(`${f}: "use server" outside src/app/admin/_actions — every server action lives there and is checked`); continue; }
+  const fns = [...s.matchAll(/export\s+async\s+function\s+(\w+)\s*\([^)]*\)\s*\{/g)];
+  if (f === PUBLIC_ACTIONS) {
+    const names = fns.map((m) => m[1]).sort().join(",");
+    if (names !== "acceptInvite,login,logout") v.push(`${f}: may export only login, logout and acceptInvite (found: ${names})`);
+    continue;
+  }
+  fns.forEach((m, k) => {
+    const body = s.slice(m.index! + m[0].length, k + 1 < fns.length ? fns[k + 1].index : s.length);
+    const g = body.search(/await\s+require(Admin|Owner)\(\)/);
+    if (g < 0) v.push(`${f}: action ${m[1]}() does not call requireAdmin() — anyone could call it`);
+    else if (body.slice(0, g).trim().length > 0 && !/^const\s+\w+\s*=\s*$/.test(body.slice(0, g).trim())) v.push(`${f}: action ${m[1]}() does work before requireAdmin()`);
+  });
+  if (/export\s+(const|let|default)\b/.test(s)) v.push(`${f}: exports something other than async functions — keep actions as plain async functions so the gate can check them`);
+}
+
+// 3. admin API routes and the cron route
+for (const f of all.filter((x) => x.startsWith("src/app/api/admin/") && /\/route\.ts$/.test(x))) {
+  const s = read(f);
+  if (!/await\s+requireAdminApi\(\)/.test(s) || !/status:\s*401/.test(s)) v.push(`${f}: an admin API route without requireAdminApi() and a 401 answer`);
+}
+const cron = read("src/app/api/cron/radar/route.ts");
+if (!/process\.env\.CRON_SECRET/.test(cron) || !/safeEqual\(/.test(cron) || !/status:\s*401/.test(cron) || !/status:\s*503/.test(cron)) v.push("src/app/api/cron/radar/route.ts: must refuse without CRON_SECRET (503) and on a wrong secret (401), compared in constant time");
+for (const f of all.filter((x) => x.startsWith("src/app/api/") && /\/route\.ts$/.test(x))) {
+  if (!f.startsWith("src/app/api/admin/") && f !== "src/app/api/cron/radar/route.ts") v.push(`${f}: an API route outside /api/admin and the cron route — add it to this gate with its own check`);
+}
+
+// 4. no public sign-up; the proxy covers the admin
+for (const f of all) if (/^src\/app\/(.*\/)?(signup|sign-up|register)(\/|$)/.test(f)) v.push(`${f}: a sign-up page — admin accounts come only from the owner's script or an invite`);
+const proxy = read("src/proxy.ts");
+if (!/["']\/admin\/:path\*["']/.test(proxy) || !/["']\/api\/admin\/:path\*["']/.test(proxy)) v.push("src/proxy.ts: the matcher must cover /admin/:path* and /api/admin/:path*");
+
+if (v.length) {
+  console.error(`\n✗ ADMIN AUTH GATE FAILED — ${v.length} problem(s):\n`);
+  for (const x of v) console.error(`  ${x}`);
+  console.error("");
+  process.exit(1);
+}
+console.log(`✓ ADMIN AUTH GATE: ${pages.length - OPEN_PAGES.size} admin pages, every server action and every admin API route check the staff session first; the cron route needs CRON_SECRET; no sign-up page.`);

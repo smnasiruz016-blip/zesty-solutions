@@ -1,0 +1,6 @@
+# LF everywhere. Migration checksums (Prisma's _prisma_migrations) are computed on the file's bytes: a CRLF checkout on
+# Windows would make an applied migration look "changed".
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

@@ -1,0 +1,204 @@
+// Zesty Solutions — data model (RR-431).
+// Three parts:
+//   1. ADMIN: invited staff accounts only (no public sign-up). Passwords are bcrypt hashes; sessions are stored as sha256(token).
+//   2. JOB RADAR (spec §4): companies Saniha follows, their public job boards read once a day, and the openings seen there.
+//      An opening holds NO personal data: title, location, remote, the posting link and a short summary with contact details removed.
+//   3. JOBS: draft jobs made from an opening only after the employer confirms; never public until staff publish them, and every
+//      public job has a closing date.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+// ── 1. admin ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+enum AdminRole {
+  OWNER // can invite and disable staff
+  STAFF
+}
+
+model AdminUser {
+  id               String         @id @default(cuid())
+  email            String         @unique
+  name             String
+  passwordHash     String
+  role             AdminRole      @default(STAFF)
+  disabledAt       DateTime?
+  failedLogins     Int            @default(0)
+  lockedUntil      DateTime?
+  // "new since my last visit": the radar keeps the visit before the current one
+  radarVisitAt     DateTime?
+  radarPrevVisitAt DateTime?
+  createdAt        DateTime       @default(now())
+  sessions         AdminSession[]
+  invitesSent      AdminInvite[]  @relation("InvitedBy")
+}
+
+model AdminSession {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model AdminInvite {
+  id          String    @id @default(cuid())
+  email       String
+  role        AdminRole @default(STAFF)
+  tokenHash   String    @unique
+  invitedById String
+  invitedBy   AdminUser @relation("InvitedBy", fields: [invitedById], references: [id], onDelete: Cascade)
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+// ── 2. job radar ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+enum Ats {
+  GREENHOUSE
+  LEVER
+  LEVER_EU
+  ASHBY
+  WORKABLE
+  SMARTRECRUITERS
+  MANUAL // no public board we can read: leads are added by hand
+}
+
+enum SalesStatus {
+  PROSPECT
+  CONTACTED
+  CLIENT
+  NOT_NOW
+}
+
+enum FetchHealth {
+  NEVER // not fetched yet
+  OK // the board answered with jobs
+  EMPTY // the board answered with no jobs (shown as "empty", never as a plain "0 jobs")
+  BROKEN // 404, timeout, bad answer: shown as broken; openings are NOT closed on a broken fetch
+}
+
+model Company {
+  id                  String      @id @default(cuid())
+  name                String
+  careersUrl          String?
+  ats                 Ats
+  boardToken          String? // the board name in the provider's API (null for MANUAL)
+  country             String?
+  tags                String[]    @default([])
+  status              SalesStatus @default(PROSPECT)
+  notes               String      @default("")
+  active              Boolean     @default(true)
+  // health line
+  lastFetchAt         DateTime?
+  lastFetchHealth     FetchHealth @default(NEVER)
+  lastFetchDetail     String? // e.g. "HTTP 404 — board not found", "timeout after 20 s", "first 100 of 5112"
+  lastJobCount        Int?
+  consecutiveFailures Int         @default(0)
+  nextFetchAfter      DateTime? // back-off after errors (and Retry-After on 429)
+  baselineDoneAt      DateTime? // the first good fetch: jobs already open then are not "new"
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  openings            Opening[]
+  jobs                Job[]
+
+  @@unique([ats, boardToken])
+  @@index([status])
+}
+
+enum OpeningSource {
+  BOARD // read from the company's public job board
+  MANUAL // a lead Saniha saw herself (LinkedIn by hand, a newspaper, a phone call)
+}
+
+model Opening {
+  id          String        @id @default(cuid())
+  companyId   String
+  company     Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  source      OpeningSource @default(BOARD)
+  externalId  String // the provider's job id (MANUAL: generated)
+  title       String
+  location    String?
+  country     String?
+  remote      Boolean       @default(false)
+  url         String?
+  summary     String? // short plain text, contact details removed (src/lib/radar/summary.ts)
+  sourceNote  String? // MANUAL only: where Saniha saw it
+  firstSeenAt DateTime      @default(now())
+  lastSeenAt  DateTime      @default(now())
+  closedAt    DateTime? // the day it disappeared from the board
+  baseline    Boolean       @default(false) // already open when the company was added: not "new"
+  createdAt   DateTime      @default(now())
+  jobs        Job[]
+
+  @@unique([companyId, externalId])
+  @@index([firstSeenAt])
+  @@index([closedAt])
+}
+
+enum FetchTrigger {
+  CRON
+  MANUAL
+}
+
+model FetchRun {
+  id          String       @id @default(cuid())
+  trigger     FetchTrigger
+  startedAt   DateTime     @default(now())
+  finishedAt  DateTime?
+  companies   Int          @default(0)
+  ok          Int          @default(0)
+  empty       Int          @default(0)
+  broken      Int          @default(0)
+  skipped     Int          @default(0)
+  newOpenings Int          @default(0)
+  closed      Int          @default(0)
+  note        String?
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+// ── 3. jobs (public only after the employer confirms AND staff publish) ───────────────────────────────────────────────────
+
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+model Job {
+  id          String    @id @default(cuid())
+  companyId   String?
+  company     Company?  @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  openingId   String?
+  opening     Opening?  @relation(fields: [openingId], references: [id], onDelete: SetNull)
+  status      JobStatus @default(DRAFT)
+  title       String
+  employer    String // the name shown publicly; "[Employer]" until the employer agrees to be named
+  location    String
+  workMode    String    @default("On-site") // On-site | Remote | Hybrid | Visa sponsored
+  skills      String[]  @default([])
+  description String    @default("")
+  closingDate DateTime? // required to publish
+  confirmedAt DateTime  @default(now()) // the employer confirmed the role to Zesty
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, closingDate])
+}

@@ -1,0 +1,34 @@
+RR-431b contrast · WCAG 2.x, AA normal text needs 4.5:1
+PASS 7.10:1  #FFFFFF on #6D28D9  — primary buttons (Browse open jobs, Drop your CV, Apply), step 1 badge
+PASS 7.10:1  #6D28D9 on #FFFFFF  — violet accent text on white
+PASS 8.98:1  #5B21B6 on #FFFFFF  — logo «Solutions», links (--violet), CV email link
+PASS 8.53:1  #5B21B6 on #FAF8FF  — logo «Solutions» on the page background
+PASS 7.91:1  #5B21B6 on #F3EEFF  — «Sample listing» and «Coming soon» pills
+PASS 8.98:1  #FFFFFF on #5B21B6  — step 2 badge
+PASS 8.97:1  #3B2A99 on #EEE9FF  — «For IT companies» pill
+PASS 17.41:1  #14112B on #FAF8FF  — body text (--ink) on the page background
+PASS 10.66:1  #3B3757 on #FAF8FF  — secondary text (--ink2) on the page background
+PASS 6.23:1  #5D5A78 on #FAF8FF  — muted text (--muted) on the page background
+PASS 6.56:1  #5D5A78 on #FFFFFF  — muted text on cards
+PASS 10.24:1  #3B3757 on #F5F3FF  — How it works, step 1 card
+PASS 10.73:1  #3B3757 on #F0FDF4  — How it works, step 3 card
+PASS 17.52:1  #14112B on #F0FDF4  — founder quote
+PASS 5.53:1  #5D5A78 on #EDE9FE  — photo placeholder caption (gradient start)
+PASS 5.98:1  #5D5A78 on #DCFCE7  — photo placeholder caption (gradient end)
+PASS 6.49:1  #166534 on #DCFCE7  — «Closes …» pill, «After» label
+PASS 5.23:1  #14532D on #4ADE80  — step 3 badge
+PASS 8.30:1  #14532D on #DCFCE7  — «After» text
+PASS 7.10:1  #FFFFFF on #6D28D9  — CV section heading (gradient start)
+PASS 5.70:1  #FFFFFF on #7C3AED  — CV section heading (gradient end)
+PASS 6.48:1  #F5F3FF on #6D28D9  — CV section text (gradient start)
+PASS 15.14:1  #14112B on #BBF7D0  — hero «That's Zesty.» highlight
+PASS 5.20:1  #F5F3FF on #7C3AED  — CV section text (gradient end)
+PASS 10.94:1  #C9C4E6 on #14112B  — footer text
+PASS 6.74:1  #A78BFA on #14112B  — footer «Solutions»
+PASS 9.94:1  #C4B5FD on #14112B  — footer links (email, LinkedIn, privacy)
+PASS 15.47:1  #EDEAF7 on #14112B  — skills strip, admin top bar
+PASS 7.69:1  #C4B5FD on #2A2550  — admin nav (current page)
+PASS 7.10:1  #FFFFFF on #6D28D9  — admin «New» chip and primary button
+PASS 6.49:1  #166534 on #DCFCE7  — admin health: working
+PASS 7.91:1  #5B21B6 on #F3EEFF  — admin health: empty
+all 32 pairs ≥ 4.5:1

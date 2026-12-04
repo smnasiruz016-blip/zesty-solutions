@@ -1,0 +1,42 @@
+/* Zesty admin: the promo's palette and fonts (globals.css), in a plain working layout. */
+.adm{min-height:100vh;background:var(--bg);color:var(--ink);font-size:15px}
+.adm-top{background:var(--ink);color:#EDEAF7}
+.adm-top .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px}
+.adm-brand{font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;font-size:18px;color:#fff;text-decoration:none}
+.adm-brand span{color:#A78BFA}
+.adm-nav{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
+.adm-nav a{color:#EDEAF7;text-decoration:none;padding:8px 10px;border-radius:10px;font-weight:500}
+.adm-nav a:hover,.adm-nav a[aria-current="page"]{background:#2A2550;color:#C4B5FD}
+.adm-main{padding-top:26px;padding-bottom:60px;display:flex;flex-direction:column;gap:20px}
+.adm h1{margin:0;font-size:30px}
+.adm h2{margin:0;font-size:21px}
+.adm .muted{color:var(--muted)}
+.adm .panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.adm .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.adm .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.adm label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--ink2)}
+.adm label.inline{flex-direction:row;align-items:center;gap:8px;font-weight:500}
+.adm input[type=text],.adm input[type=email],.adm input[type=password],.adm input[type=url],.adm input[type=date],.adm input[type=search],.adm select,.adm textarea{font:inherit;font-weight:400;color:var(--ink);background:#fff;border:1.5px solid #D4CCE6;border-radius:10px;padding:9px 11px;min-height:42px}
+.adm textarea{min-height:120px;resize:vertical}
+.adm button,.adm .b{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 14px;min-height:40px;cursor:pointer;background:var(--ink);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.adm button.z,.adm .b.z{background:var(--zest);color:#FFFFFF}
+.adm button.g,.adm .b.g{background:#fff;color:var(--ink);border:1.5px solid #D4CCE6}
+.adm button.v{background:var(--violet);color:#fff}
+.adm button.danger{background:#B42318;color:#fff}
+.adm table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.adm th,.adm td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.adm th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:#F7F5FC}
+.adm .msg{background:#EEE9FF;color:#2A1C80;border-radius:12px;padding:12px 14px;font-weight:500}
+.adm .err{background:#FDECEA;color:#8A2A1E;border-radius:12px;padding:12px 14px;font-weight:500}
+.adm .health{font-size:13px;border-radius:8px;padding:4px 8px;display:inline-block}
+.adm .health.ok{background:#DCFCE7;color:#166534}
+.adm .health.warn{background:#F3EEFF;color:#5B21B6}
+.adm .health.bad{background:#FDECEA;color:#8A2A1E;font-weight:600}
+.adm .health.idle{background:#F3F0FA;color:var(--ink2)}
+.adm .chip{font-size:12px;background:#F3F0FA;border-radius:8px;padding:3px 8px}
+.adm .chip.new{background:#6D28D9;color:#FFFFFF;font-weight:700}
+.adm .co{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.adm .op{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.adm .op form{display:inline}
+.adm .stat{font-family:'Space Grotesk',Inter,sans-serif;font-size:30px;font-weight:700}
+.adm .center{max-width:440px;margin:60px auto;padding:0 20px}

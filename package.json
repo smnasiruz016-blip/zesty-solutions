@@ -1,0 +1,45 @@
+{
+  "name": "zesty-solutions",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zesty Solutions — an AlmiWorld partner IT recruitment agency (thezestysolutions.almiworld.com): the public site, a private admin for Zesty staff, and the Job Radar that reads companies' public job boards once a day.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "node scripts/gates/public-repo-gate.mjs && tsx scripts/gates/radar-isolation-gate.mts && tsx scripts/gates/admin-auth-gate.mts && node --import tsx --test tests/unit/*.test.mts && prisma generate && next build",
+    "start": "next start",
+    "postinstall": "prisma generate",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/unit/*.test.mts",
+    "test:db": "node --import tsx --test --test-concurrency=1 tests/db/*.test.mts",
+    "gate:public-repo": "node scripts/gates/public-repo-gate.mjs",
+    "gate:isolation": "tsx scripts/gates/radar-isolation-gate.mts",
+    "gate:admin-auth": "tsx scripts/gates/admin-auth-gate.mts",
+    "owner:migrate": "tsx scripts/owner/migrate.mts",
+    "owner:create-admin": "tsx scripts/owner/create-admin.mts",
+    "suite": "node scripts/proof/full-suite.mjs",
+    "proof:sabotage": "tsx scripts/proof/gate-sabotage.mts",
+    "proof:adapters-live": "tsx scripts/proof/adapters-live.mts"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "@prisma/adapter-neon": "^6.19.3",
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^3.0.3",
+    "next": "16.2.6",
+    "prisma": "^6.19.3",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "tsx": "^4.21.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
