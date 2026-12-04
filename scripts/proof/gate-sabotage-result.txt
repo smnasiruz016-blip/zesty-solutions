@@ -1,0 +1,35 @@
+RR-431 gate sabotage · 2026-12-04T13:45:47.019Z
+PASS [isolation] the public home page lists radar openings (prisma.opening)
+   RED exit 1: src/app/page.tsx:63 (reached from src/app/page.tsx): reads a radar/admin table or raw SQL — public pages read jobs only through src/lib/public-jobs.ts
+   restored (sha256 52e7a6561901…) · GREEN exit 0
+PASS [isolation] the public home page imports the radar
+   RED exit 1: src/app/page.tsx reaches src/lib/radar/run.ts: a public page must never read the radar
+   restored (sha256 52e7a6561901…) · GREEN exit 0
+PASS [isolation] public-jobs.ts stops filtering on PUBLISHED (drafts would go public)
+   RED exit 1: src/lib/public-jobs.ts does not limit jobs to status PUBLISHED
+   restored (sha256 baa2e432747e…) · GREEN exit 0
+PASS [admin-auth] an admin page without requireAdmin() (Openings)
+   RED exit 1: src/app/admin/openings/page.tsx: an admin page without await requireAdmin() — a signed-out visitor could open it
+   restored (sha256 c1d2f5ca0225…) · GREEN exit 0
+PASS [admin-auth] a server action without requireAdmin() (Fetch now)
+   RED exit 1: src/app/admin/_actions/radar.ts: action fetchNowAll() does not call requireAdmin() — anyone could call it
+   restored (sha256 d7eae256934b…) · GREEN exit 0
+PASS [admin-auth] an admin API route without requireAdminApi()
+   RED exit 1: src/app/api/admin/health/route.ts: an admin API route without requireAdminApi() and a 401 answer
+   restored (sha256 c0200d316e3d…) · GREEN exit 0
+PASS [admin-auth] a public sign-up page appears
+   RED exit 1: src/app/admin/signup/page.tsx: a sign-up page — admin accounts come only from the owner's script or an invite
+   planted file removed · GREEN exit 0
+PASS [public-repo] a database address with a password in a source file
+   RED exit 1: src/lib/db-config.ts:1: a database address with a password
+   planted file removed · GREEN exit 0
+PASS [public-repo] a CSV of contacts (a real-looking personal email) dropped in the repo
+   RED exit 1: leads/contacts.csv: a data file (only synthetic fixtures under tests/fixtures/ may exist)
+   planted file removed · GREEN exit 0
+PASS [public-repo] a CV document added
+   RED exit 1: docs/candidate-cv.pdf: a document (CVs and contracts never go in this repo)
+   planted file removed · GREEN exit 0
+PASS [public-repo] an email-sending package added to package.json
+   RED exit 1: package.json: «nodemailer» sends email — the system sends no email in v1
+   restored (sha256 2da70cc0064f…) · GREEN exit 0
+11/11 planted failures RED for the right reason, then GREEN

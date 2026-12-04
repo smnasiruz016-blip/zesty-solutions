@@ -1,0 +1,16 @@
+RR-431 promo words · 2026-12-04T13:45:46.198Z · 170 text lines in the promo, 166 on the site, 161 identical and in the same order
+  agreed - promo: Concept preview for discussion — not live yet. Items in [brackets] are details still to be filled in.
+  agreed + site:  Coming soon
+  agreed + site:  Coming soon — email us your CV at [email]
+  agreed + site:  The online CV form opens once our privacy notice is published. Until then, email your CV and we will reply. Free, and you can ask us to delete it any time.
+  agreed - promo: Full name
+  agreed - promo: Email or WhatsApp number
+  agreed - promo: Your CV (PDF, Word or a photo)
+  agreed - promo: I agree that Zesty Solutions may keep my CV for 6 months to match me with jobs, and share it with an employer only after asking me. I can delete it at any time.
+  agreed - promo: Keep me in the talent pool for 12 months (optional).
+  agreed - promo: Send my CV
+  agreed + site:  Privacy notice (coming soon)
+  agreed + site:  Delete my data (coming soon)
+  agreed - promo: Privacy notice
+  agreed - promo: Delete my data
+PASS: every difference is one of the 14 agreed changes

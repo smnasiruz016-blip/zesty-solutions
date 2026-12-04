@@ -1,0 +1,39 @@
+RR-431 live adapter proof · 2026-12-04T13:38:26.185Z · one request per board
+
+Greenhouse — https://boards-api.greenhouse.io/v1/boards/%7Bboard%7D/jobs
+  PASS Stripe («stripe»): OK 758 jobs, 274 IT by the default keywords, 117 remote, 0 summaries (0 with personal data) · 1231 ms
+  PASS GitLab («gitlab»): OK 231 jobs, 111 IT by the default keywords, 214 remote, 0 summaries (0 with personal data) · 315 ms
+  PASS unknown board «zz-no-such-board-rr431»: BROKEN not_found: HTTP 404 — board not found (check the careers link)
+  PASS forced timeout (1 ms) on «stripe»: BROKEN timeout: no answer within 0 s
+
+Lever — https://api.lever.co/v0/postings/%7Bboard%7D?mode=json
+  PASS Palantir («palantir»): OK 303 jobs, 210 IT by the default keywords, 1 remote, 303 summaries (0 with personal data) · 4154 ms
+  PASS Spotify («spotify»): OK 106 jobs, 48 IT by the default keywords, 29 remote, 91 summaries (0 with personal data) · 398 ms
+  PASS unknown board «zz-no-such-board-rr431»: BROKEN not_found: HTTP 404 — board not found (check the careers link)
+  PASS forced timeout (1 ms) on «palantir»: BROKEN timeout: no answer within 0 s
+
+Lever (EU) — https://api.eu.lever.co/v0/postings/%7Bboard%7D?mode=json
+  PASS Siteimprove («siteimprove»): OK 11 jobs, 4 IT by the default keywords, 2 remote, 11 summaries (0 with personal data) · 1596 ms
+  PASS TomTom («tomtom»): OK 22 jobs, 10 IT by the default keywords, 1 remote, 13 summaries (0 with personal data) · 368 ms
+  PASS unknown board «zz-no-such-board-rr431»: BROKEN not_found: HTTP 404 — board not found (check the careers link)
+  PASS forced timeout (1 ms) on «siteimprove»: BROKEN timeout: no answer within 0 s
+
+Ashby — https://api.ashbyhq.com/posting-api/job-board/%7Bboard%7D
+  PASS OpenAI («openai»): OK 886 jobs, 516 IT by the default keywords, 645 remote, 886 summaries (0 with personal data) · 1632 ms
+  PASS Linear («linear»): OK 31 jobs, 11 IT by the default keywords, 31 remote, 31 summaries (0 with personal data) · 6437 ms
+  PASS unknown board «zz-no-such-board-rr431»: BROKEN not_found: HTTP 404 — board not found (check the careers link)
+  PASS forced timeout (1 ms) on «openai»: BROKEN timeout: no answer within 0 s
+
+Workable — https://www.workable.com/api/accounts/%7Bboard%7D?details=true
+  PASS Hugging Face («huggingface»): OK 9 jobs, 8 IT by the default keywords, 9 remote, 9 summaries (0 with personal data) · 784 ms
+  PASS Blueground («blueground»): OK 3 jobs, 0 IT by the default keywords, 0 remote, 3 summaries (0 with personal data) · 402 ms
+  PASS unknown board «zz-no-such-board-rr431»: BROKEN not_found: HTTP 404 — board not found (check the careers link)
+  PASS forced timeout (1 ms) on «huggingface»: BROKEN timeout: no answer within 0 s
+
+SmartRecruiters — https://api.smartrecruiters.com/v1/companies/%7Bboard%7D/postings?limit=100
+  PASS Bosch Group («BoschGroup»): OK 100 jobs (first 100 of 5114), 28 IT by the default keywords, 4 remote, 0 summaries (0 with personal data) · 1788 ms
+  PASS SmartRecruiters («smartrecruiters»): OK 2 jobs, 2 IT by the default keywords, 2 remote, 0 summaries (0 with personal data) · 264 ms
+  PASS unknown board «zz-no-such-board-rr431»: EMPTY (unverified: this provider answers a wrong name the same way)
+  PASS forced timeout (1 ms) on «BoschGroup»: BROKEN timeout: no answer within 0 s
+
+all live checks PASS · empty boards and HTTP 500/429/non-JSON answers: tests/unit/adapters.test.mts (recorded shapes)

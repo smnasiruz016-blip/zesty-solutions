@@ -1,0 +1,27 @@
+node_modules/
+.next/
+dist/
+out/
+*.log
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+.DS_Store
+
+# never in this PUBLIC repo (scripts/gates/public-repo-gate.mjs fails the build if one is tracked)
+.env
+.env*
+*.pem
+*.key
+*.p12
+*.pfx
+*.sql.gz
+*.dump
+*.backup
+*.bak
+/private/
+/exports/
+/imports/
+/cvs/
+# local scratch data (CSV imports, database dumps) stays outside the repo
+*.local.*
