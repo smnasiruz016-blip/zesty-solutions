@@ -23,7 +23,7 @@ const CRON = randomBytes(24).toString("base64url"); // throwaway, for the local 
 const clean = { ...process.env, NEXT_TELEMETRY_DISABLED: "1" };
 for (const k of ["DATABASE_URL", "DATABASE_URL_UNPOOLED", "CRON_SECRET"]) delete clean[k];
 
-const lines = [`RR-431 full suite · ${new Date().toISOString()} · node ${process.version}`];
+const lines = [`RR-431/432 full suite · ${new Date().toISOString()} · node ${process.version}`];
 let failed = 0;
 function step(name, cmd, env = clean) {
   const t = Date.now();
@@ -41,9 +41,11 @@ function step(name, cmd, env = clean) {
 step("gate: public repo", [join(ROOT, "scripts", "gates", "public-repo-gate.mjs")]);
 step("gate: radar isolation", [TSX, join(ROOT, "scripts", "gates", "radar-isolation-gate.mts")]);
 step("gate: admin auth", [TSX, join(ROOT, "scripts", "gates", "admin-auth-gate.mts")]);
+step("gate: private files (RR-432)", [TSX, join(ROOT, "scripts", "gates", "private-files-gate.mts")]);
+step("gate: form text = Content Pack (RR-432)", [TSX, join(ROOT, "scripts", "gates", "form-text-gate.mts")]);
 step("unit tests", ["--import", "tsx", "--test", "tests/unit/*.test.mts"]);
 step("colour contrast (every text pair ≥ 4.5:1)", [TSX, join(ROOT, "scripts", "proof", "contrast.mts")]);
-step("database tests (local throwaway)", ["--import", "tsx", "--test", "--test-concurrency=1", "tests/db/radar.test.mts"], { ...clean, DATABASE_URL: TEST_DB });
+step("database tests (local throwaway)", ["--import", "tsx", "--test", "--test-concurrency=1", "tests/db/radar.test.mts", "tests/db/intake.test.mts"], { ...clean, DATABASE_URL: TEST_DB });
 step("typecheck (tsc --noEmit)", [TSC, "--noEmit"]);
 step("prisma generate", [PRISMA, "generate"]);
 const built = step("next build (no database, as a preview)", [NEXT, "build"]);
@@ -66,7 +68,7 @@ if (built) {
   if (process.platform === "win32") spawnSync("taskkill", ["/PID", String(server.pid), "/T", "/F"], { windowsHide: true, stdio: "ignore" });
   else server.kill("SIGTERM");
 }
-step("gate sabotage (each gate RED once, then GREEN)", [TSX, join(ROOT, "scripts", "proof", "gate-sabotage.mts")]);
+step("gate sabotage (each gate RED once, then GREEN)", [TSX, join(ROOT, "scripts", "proof", "gate-sabotage.mts")], { ...clean, SABOTAGE_DATABASE_URL: TEST_DB });
 
 lines.push(failed ? `${failed} step(s) FAILED` : "all steps PASS");
 writeFileSync(join(import.meta.dirname, "full-suite-result.txt"), lines.join("\n") + "\n");

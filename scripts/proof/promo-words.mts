@@ -35,7 +35,12 @@ const APPROVED: [string, string][] = [
   ["photo placeholder", "Photo coming soon"],
   ["email", "hiring@thezestysolutions.com"],
   ["office area", "DHA Phase 8, Lahore"],
-  ["CV form", "Coming soon — email us your CV at hiring@thezestysolutions.com"],
+  // RR-432: the agreed change — the CV card is the real form now (Content Pack §2B heading and sub-line, «Send your CV» → /apply)
+  ["CV form heading", "Apply in two minutes"],
+  ["CV form sub-line", "Free for you, always. Upload your CV in any format: PDF, Word, or a clear photo of a paper CV."],
+  ["CV form button", "Send your CV"],
+  ["company form button", "Request talent"],
+  ["family line", "Part of the AlmiWorld family"],
   ["bracket: OEP licence", "OEP Licence No. [number]"],
   ["bracket: full address", "[Full address], DHA Phase 8, Lahore"],
   ["bracket: phone", "[Phone]"],
@@ -47,6 +52,8 @@ const FORBIDDEN: [string, RegExp][] = [
   ["a follower count", /\bfollowers?\b/i],
   ["the [email] placeholder", /\[e-?mail\]/i],
   ["the old recruitment-lead line", /Recruitment lead/],
+  ["«coming soon» links in the footer (RR-432: the privacy notice is published)", /\(coming soon\)/i],
+  ["the «Coming soon» CV card (RR-432: the form is open)", /Coming soon — email us your CV/],
 ];
 const LINKS: [string, RegExp][] = [
   ["LinkedIn link to the founder's profile", /<a [^>]*href="https:\/\/www\.linkedin\.com\/in\/saniha-nadeem-157117186"[^>]*rel="noopener noreferrer"/],

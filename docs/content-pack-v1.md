@@ -1,0 +1,94 @@
+<!-- RR-432 · a WORD-FOR-WORD copy of sections 1, 2, 3 and 6 of C:\Projects\_handoffs\Zesty_Content_Pack_v1_2026-12-04.md
+     (the owner's Content Pack v1, 4 Dec 2026). The site's form texts, privacy notice and ready-made replies must match it:
+     scripts/gates/form-text-gate.mts fails the build when they do not. Change the Content Pack first, then copy it here again. -->
+
+# 1 · Job categories (site filter + radar setting)
+
+Tech & IT · Sales & Business Development · Marketing · HR & Recruitment · Finance & Admin · Customer Support · Operations · Healthcare · Engineering & Trades · Other
+
+# 2 · Form texts
+
+## 2A · Company form — "Request talent"
+
+**Heading:** Tell us who you need
+**Sub-line:** It takes about two minutes. A recruiter will reply within [1 working day].
+
+Fields and labels (in this order):
+1. Company name
+2. Your name
+3. Work email
+4. Phone / WhatsApp (with country code)
+5. Company country
+6. Role(s) you need, e.g. "2 React developers"
+7. Category
+8. How many people: 1 · 2–5 · 6–10 · More than 10
+9. Work type: Remote · On-site in Pakistan · On-site abroad · Hybrid
+10. Job location (city, country), shown only for on-site
+11. Start date (optional): As soon as possible · Within a month · Later
+12. Budget or salary range (optional), with a currency selector
+13. Job description (optional): paste it or attach a PDF/Word file
+14. How did you hear about us? (optional): LinkedIn · AlmiWorld · Referral · Google · Other
+15. ☐ *(required)* I agree that The Zesty Solutions may use these details to answer my hiring request.
+
+**Button:** Send request
+**Success message:** Thank you. We have your request, and a recruiter will contact you within [1 working day].
+
+## 2B · Candidate form — "Apply" / "Send your CV"
+
+**Heading:** Apply in two minutes
+**Sub-line:** Free for you, always. Upload your CV in any format: PDF, Word, or a clear photo of a paper CV.
+
+Fields and labels:
+1. Full name
+2. Phone / WhatsApp (with country code)
+3. Email (optional)
+4. Where do you live now? (city, country)
+5. Main skill / category
+6. Years of experience: 0–1 · 1–3 · 3–5 · 5–8 · 8+
+7. Open to (tick any): Jobs in Pakistan · Jobs abroad · Remote jobs
+8. Your CV (PDF, DOC, DOCX, JPG or PNG; max 5 MB)
+9. Expected salary (optional)
+10. ☐ *(required)* Keep my CV for 6 months to match me with jobs. Share it with an employer only after asking me. I can ask you to delete it at any time.
+11. ☐ *(optional)* Keep me in your talent pool for 12 months.
+
+**Under the CV field:** No CV yet? **Make one free on AlmiCV →** (opens almicv in a new tab; up to 3 free CVs)
+**After a CV is read:** We read this from your CV. Please check it and fix anything that is wrong.
+**Button:** Send my application
+**Success message:** Thank you. A recruiter will review your CV, and you will hear back from us either way.
+
+# 3 · Privacy notice (APPROVED by the owner, 4 Dec 2026)
+
+**Privacy notice — The Zesty Solutions**
+*Last updated: [date of launch]*
+
+**Who we are.** The Zesty Solutions is a recruitment agency based in Lahore, Pakistan ([full address], hiring@thezestysolutions.com). We decide how your information is used. Our website runs on technology provided by AlmiWorld, which stores the data for us and does not use it for anything else.
+
+**What we collect.**
+- **Job seekers:** the details in the application form and your CV.
+- **Employers:** the details in the request form.
+- We do not collect more than the form asks for.
+
+**Why we use it.** Only to match people with jobs and to answer hiring requests. We never sell your information and never use it for advertising.
+
+**Who sees your CV.** Our recruiters. We share your CV with an employer **only after asking you first**.
+
+**How long we keep it.**
+- Applications: 6 months.
+- If you join our talent pool: 12 months.
+- After that, your CV and details are deleted automatically.
+- Employer requests are kept as long as we work together, and for up to 2 years after the last contact.
+
+**Your choices.** You can ask us at any time to show you, correct or delete your information. Email hiring@thezestysolutions.com with the subject "My data", or use the "Delete my data" link. We will do it within 30 days.
+
+**Security.** CVs are stored privately, never on public links, and only our team can open them.
+
+**Fees.** We never charge job seekers. Employers pay for our service.
+
+**Changes.** If this notice changes, we will update the date at the top.
+
+# 6 · Ready-made replies (admin, copy-to-WhatsApp/email; the system sends nothing itself)
+
+- **Received:** Hi [Name], thank you for applying for [Job title] at The Zesty Solutions. We have your CV and will get back to you either way within [5 working days].
+- **Shortlisted:** Hi [Name], good news: your profile is shortlisted for [Job title]. Can we call you on [day] to discuss the next step?
+- **Not selected:** Hi [Name], thank you for your interest in [Job title]. This time the employer chose another candidate. With your permission, we will keep your CV for similar roles for 6 months.
+- **Employer, request received:** Hi [Name], thank you for your hiring request for [Role]. We are on it and will share suitable profiles within [X days].

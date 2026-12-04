@@ -14,6 +14,16 @@ PASS 10.24:1  #3B3757 on #F5F3FF  — How it works, step 1 card
 PASS 10.73:1  #3B3757 on #F0FDF4  — How it works, step 3 card
 PASS 17.52:1  #14112B on #F0FDF4  — founder quote
 PASS 5.53:1  #5D5A78 on #EDE9FE  — photo placeholder caption (gradient start)
+PASS 15.57:1  #FBEFF8 on #2B1028  — AlmiWorld family bar: menu text
+PASS 5.14:1  #FFFFFF on #C2412D  — AlmiWorld family bar: «Home» button
+PASS 14.28:1  #3D1838 on #FFF7EE  — AlmiWorld family bar: open menu links
+PASS 11.74:1  #FFC9A9 on #2B1028  — AlmiWorld family bar: phone menu headings
+PASS 7.60:1  #991B1B on #FEF2F2  — form error message
+PASS 6.49:1  #166534 on #DCFCE7  — form success message
+PASS 9.64:1  #4C1D95 on #F3EEFF  — «We read this from your CV…» and «Applying for»
+PASS 16.30:1  #14112B on #F3F0FA  — the private manage link box
+PASS 18.34:1  #14112B on #FFFFFF  — form labels and fields
+PASS 9.94:1  #C4B5FD on #14112B  — footer links (Privacy notice, Delete my data, AlmiWorld family)
 PASS 5.98:1  #5D5A78 on #DCFCE7  — photo placeholder caption (gradient end)
 PASS 6.49:1  #166534 on #DCFCE7  — «Closes …» pill, «After» label
 PASS 5.23:1  #14532D on #4ADE80  — step 3 badge
@@ -31,4 +41,4 @@ PASS 7.69:1  #C4B5FD on #2A2550  — admin nav (current page)
 PASS 7.10:1  #FFFFFF on #6D28D9  — admin «New» chip and primary button
 PASS 6.49:1  #166534 on #DCFCE7  — admin health: working
 PASS 7.91:1  #5B21B6 on #F3EEFF  — admin health: empty
-all 32 pairs ≥ 4.5:1
+all 42 pairs ≥ 4.5:1

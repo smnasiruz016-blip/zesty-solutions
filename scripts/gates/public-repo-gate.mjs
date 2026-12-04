@@ -52,8 +52,9 @@ const SECRETS = [
 ];
 // placeholders and fixed, non-personal addresses that may appear in code and docs
 // reserved test names (RFC 2606: example.*, *.example, *.invalid, *.test) and fixed, non-personal addresses
-// the agency's own business mailboxes (thezestysolutions.com, RR-431b) are public business details, not personal data
-const EMAIL_OK = /@(example\.(com|org|net)|([A-Za-z0-9-]+\.)*(example|invalid|test)|thezestysolutions\.com|anthropic\.com|users\.noreply\.github\.com)$/i;
+// the agency's own business mailboxes (thezestysolutions.com, RR-431b) are public business details, not personal data; so are
+// AlmiWorld's own business mailboxes in the copied family-bar data (almiworld.com, RR-432)
+const EMAIL_OK = /@(example\.(com|org|net)|([A-Za-z0-9-]+\.)*(example|invalid|test)|thezestysolutions\.com|almiworld\.com|anthropic\.com|users\.noreply\.github\.com)$/i;
 // a test line may carry an obviously fake email or phone number if it says so (never a secret: secrets have no exemption)
 const SYNTHETIC = /synthetic-test-data/;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;

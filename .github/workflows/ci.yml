@@ -34,6 +34,10 @@ jobs:
         run: npx tsx scripts/gates/radar-isolation-gate.mts
       - name: gate — admin auth (every admin page, action and API checks the session)
         run: npx tsx scripts/gates/admin-auth-gate.mts
+      - name: gate — private files (CVs only through the signed-in admin download; no CV content in logs)
+        run: npx tsx scripts/gates/private-files-gate.mts
+      - name: gate — form text (both forms, the privacy notice and the replies match the Content Pack)
+        run: npx tsx scripts/gates/form-text-gate.mts
       - name: unit tests
         run: node --import tsx --test "tests/unit/*.test.mts"
       - name: colour contrast (every text pair at least 4.5:1)
@@ -41,10 +45,12 @@ jobs:
       - name: database tests (throwaway service database)
         env:
           DATABASE_URL: postgresql://postgres@127.0.0.1:5432/zesty_test
-        run: node --import tsx --test --test-concurrency=1 tests/db/radar.test.mts
+        run: node --import tsx --test --test-concurrency=1 tests/db/radar.test.mts tests/db/intake.test.mts
       - name: typecheck
         run: npx tsc --noEmit
       - name: gate sabotage (each gate RED once, then GREEN)
+        env:
+          SABOTAGE_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/zesty_test
         run: npx tsx scripts/proof/gate-sabotage.mts
       - name: build (no database, as a Vercel preview builds)
         run: npx next build

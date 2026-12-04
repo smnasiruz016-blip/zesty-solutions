@@ -22,6 +22,8 @@ export const STATUS_LABEL = { PROSPECT: "Prospect", CONTACTED: "Contacted", CLIE
 const NAV = [
   ["/admin", "Overview"],
   ["/admin/radar", "New today"],
+  ["/admin/applications", "Applications"],
+  ["/admin/requests", "Requests"],
   ["/admin/openings", "Openings"],
   ["/admin/companies", "Companies"],
   ["/admin/leads", "Manual leads"],

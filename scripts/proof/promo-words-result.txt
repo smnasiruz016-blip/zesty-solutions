@@ -1,4 +1,4 @@
-RR-431b approved words · 2026-12-04T15:02:17.891Z · source: Zesty_Content_2026-12-04.md
+RR-431b approved words · 2026-12-04T16:05:33.137Z · source: Zesty_Content_2026-12-04.md
 PASS name: «The Zesty Solutions»
 PASS hero: «Top Talent, Zero Hassle. That's Zesty.»
 PASS sub-line: «We connect top tech talent from Pakistan with companies in the Middle East, the US and …»
@@ -13,7 +13,11 @@ PASS founder quote: «"Recruitment is much more than matching CVs with job descr
 PASS photo placeholder: «Photo coming soon»
 PASS email: «hiring@thezestysolutions.com»
 PASS office area: «DHA Phase 8, Lahore»
-PASS CV form: «Coming soon — email us your CV at hiring@thezestysolutions.com»
+PASS CV form heading: «Apply in two minutes»
+PASS CV form sub-line: «Free for you, always. Upload your CV in any format: PDF, Word, or a clear photo of a pa…»
+PASS CV form button: «Send your CV»
+PASS company form button: «Request talent»
+PASS family line: «Part of the AlmiWorld family»
 PASS bracket: OEP licence: «OEP Licence No. [number]»
 PASS bracket: full address: «[Full address], DHA Phase 8, Lahore»
 PASS bracket: phone: «[Phone]»
@@ -23,6 +27,8 @@ PASS gone — the concept banner
 PASS gone — a follower count
 PASS gone — the [email] placeholder
 PASS gone — the old recruitment-lead line
+PASS gone — «coming soon» links in the footer (RR-432: the privacy notice is published)
+PASS gone — the «Coming soon» CV card (RR-432: the form is open)
 PASS LinkedIn link to the founder's profile
 PASS mailto link
-PASS: all 26 checks
+PASS: all 32 checks

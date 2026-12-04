@@ -36,3 +36,14 @@ export async function readPublicJobs(filter: { q?: string; country?: string } = 
     return { jobs: null, source: "error" };
   }
 }
+
+/** RR-432 · one published, not-yet-closed job, for the candidate form ("Apply" from a job card); null when it is not public. */
+export async function getPublicJob(id: string): Promise<{ id: string; title: string; employer: string; location: string } | null> {
+  if (!process.env.DATABASE_URL || !/^[a-z0-9]{10,40}$/i.test(id)) return null;
+  const startOfToday = new Date();
+  startOfToday.setUTCHours(0, 0, 0, 0);
+  return prisma.job.findFirst({
+    where: { id, status: "PUBLISHED", closingDate: { gte: startOfToday } },
+    select: { id: true, title: true, employer: true, location: true },
+  });
+}

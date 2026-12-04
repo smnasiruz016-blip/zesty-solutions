@@ -1,13 +1,13 @@
-RR-431 gate sabotage · 2026-12-04T15:02:19.027Z
+RR-431/432 gate sabotage · 2026-12-04T16:05:33.939Z
 PASS [isolation] the public home page lists radar openings (prisma.opening)
-   RED exit 1: src/app/page.tsx:72 (reached from src/app/page.tsx): reads a radar/admin table or raw SQL — public pages read jobs only through src/lib/public-jobs.ts
-   restored (sha256 b06e5c77862d…) · GREEN exit 0
+   RED exit 1: src/app/page.tsx:76 (reached from src/app/page.tsx): reads a radar/admin table or raw SQL — public pages read jobs only through src/lib/public-jobs.ts
+   restored (sha256 716032f512b7…) · GREEN exit 0
 PASS [isolation] the public home page imports the radar
    RED exit 1: src/app/page.tsx reaches src/lib/radar/run.ts: a public page must never read the radar
-   restored (sha256 b06e5c77862d…) · GREEN exit 0
+   restored (sha256 716032f512b7…) · GREEN exit 0
 PASS [isolation] public-jobs.ts stops filtering on PUBLISHED (drafts would go public)
    RED exit 1: src/lib/public-jobs.ts does not limit jobs to status PUBLISHED
-   restored (sha256 b2816ebf617a…) · GREEN exit 0
+   restored (sha256 3d8921354044…) · GREEN exit 0
 PASS [admin-auth] an admin page without requireAdmin() (Openings)
    RED exit 1: src/app/admin/openings/page.tsx: an admin page without await requireAdmin() — a signed-out visitor could open it
    restored (sha256 c1d2f5ca0225…) · GREEN exit 0
@@ -40,5 +40,44 @@ PASS [public-repo] a personal email in place of the business mailbox
    restored (sha256 240f2ac460e5…) · GREEN exit 0
 PASS [public-repo] an email-sending package added to package.json
    RED exit 1: package.json: «nodemailer» sends email — the system sends no email in v1
-   restored (sha256 2e4fc2a239a0…) · GREEN exit 0
-14/14 planted failures RED for the right reason, then GREEN
+   restored (sha256 9084cb336db7…) · GREEN exit 0
+PASS [private-files] the CV download stops checking the staff session
+   RED exit 1: src/app/api/admin/files/[id]/route.ts: must check the staff session first (requireAdminApi, 401 without it)
+   restored (sha256 f24e15c36223…) · GREEN exit 0
+PASS [private-files] a public route reads stored CV bytes
+   RED exit 1: src/app/api/intake/peek/route.ts:2: reads stored file bytes — only src/app/api/admin/files/[id]/route.ts (signed-in staff) may
+   planted file removed · GREEN exit 0
+PASS [private-files] a CV stops being deleted with its application (no ON DELETE CASCADE)
+   RED exit 1: prisma/schema.prisma: a CV must be deleted with its application (onDelete: Cascade)
+   restored (sha256 0d549a0a7d4c…) · GREEN exit 0
+PASS [private-files] the forms log a CV's text
+   RED exit 1: src/app/api/intake/read/route.ts:25: logs — the forms log only through src/lib/intake/log.ts (name and code, never content)
+   restored (sha256 03adaa136176…) · GREEN exit 0
+PASS [admin-auth] a public form route without the per-IP rate limit
+   RED exit 1: src/app/api/intake/apply/route.ts: a public form route that does not go through guarded() (the per-IP rate limit) before its work
+   restored (sha256 076724c41811…) · GREEN exit 0
+PASS [db:retention] retention stops deleting expired applications
+   RED exit 1: not ok 1 - retention: an expired application is deleted with its CV; a current one and its CV stay
+   restored (sha256 8680daf91aec…) · GREEN exit 0
+PASS [db:delete-link] the delete link stops deleting (answers yes, deletes nothing)
+   RED exit 1: not ok 1 - delete link: the private secret deletes the application AND its CV, and nothing else
+   restored (sha256 64b1f31a54bd…) · GREEN exit 0
+PASS [db:consent] the server stops checking the candidate's required consent
+   RED exit 1: not ok 1 - consent: an application without the required consent is refused and nothing is stored
+   restored (sha256 4bc7f61c6bf7…) · GREEN exit 0
+PASS [db:consent] the server stops checking the employer's required consent
+   RED exit 1: not ok 2 - consent: an employer request without the consent is refused and nothing is stored
+   restored (sha256 4bc7f61c6bf7…) · GREEN exit 0
+PASS [form-text] one word of a candidate label changed
+   RED exit 1: §2B fields (label and choices, in order): the site says [{"label":"Your full name"},{"label":"Phone / WhatsApp (with country code)"},{"label":"Email (optional)"},{"label":"Where do you live now? (city, country)"},{"label
+   restored (sha256 b1d39627aa24…) · GREEN exit 0
+PASS [form-text] the company form's button changed
+   RED exit 1: §2A button: the site says "Submit request" — the Content Pack says "Send request"
+   restored (sha256 b1d39627aa24…) · GREEN exit 0
+PASS [form-text] one word of the privacy notice changed
+   RED exit 1: §3 privacy notice: the site says "**Privacy notice — The Zesty Solutions**\n*Last updated: [date of launch]*\n\n**Who we are.** The Zesty Solutions is a recruitment agency based in Lahore, Pakistan ([full address], hirin
+   restored (sha256 e96447b479df…) · GREEN exit 0
+PASS [form-text] a form types its own label instead of the Content Pack constant
+   RED exit 1: src/app/apply/ApplyForm.tsx: the field «fullName» does not print its label from forms-text.ts (F.fullName.label)
+   restored (sha256 7c4d2857adc7…) · GREEN exit 0
+27/27 planted failures RED for the right reason, then GREEN
