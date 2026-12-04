@@ -1,13 +1,17 @@
 // The public home page of The Zesty Solutions: the owner-approved promo layout (C:\Projects\zesty-promo\index.html), with the
 // name, tagline, services, founder section, contact details and violet/green brand of Zesty_Content_2026-12-04.md (RR-431b).
-// Changes from the concept (RR-431): the concept banner is gone; the CV form says "Coming soon" with the email; the
+// Changes from the concept (RR-431): the concept banner is gone; the CV form said "Coming soon" with the email (RR-432: it is now
+// the real form at /apply, and "Request talent" at /request-talent; the AlmiWorld family bar is on top); the
 // sample job cards stay labelled "Sample listing" until a real, employer-confirmed job is published; the [bracket] details come
 // from src/lib/site.ts and stay visible as brackets until the owner sends the real ones.
 // This page reads jobs ONLY through getPublicJobs() (published + not past the closing date). It never reads the radar.
 import type { Metadata } from "next";
+import { AlmiWorldBar } from "@/components/almiworld/AlmiWorldBar";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import { css } from "@/lib/css";
+import { APPLY, NAMES } from "@/lib/forms-text";
 import { getPublicJobs, readPublicJobs, type PublicJob } from "@/lib/public-jobs";
-import { COMPANY_NAME, CONTACT_EMAIL, FOUNDER_LINKEDIN, FOUNDER_NAME, FOUNDER_TITLE, OEP_LICENCE, OFFICE_ADDRESS, OFFICE_AREA, PHONE, SITE_HOST } from "@/lib/site";
+import { COMPANY_NAME, FOUNDER_LINKEDIN, FOUNDER_NAME, FOUNDER_TITLE, OEP_LICENCE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +38,7 @@ function JobCard({ job }: { job: PublicJob }) {
       <div style={css("display:flex;justify-content:space-between;gap:8px")}><span className="pill" style={css("background:#DCFCE7;color:#166534;padding:4px 10px;font-size:12px")}>Closes {closes}</span><span style={css("font-size:13px;color:var(--muted)")}>{job.workMode}</span></div>
       <h3 style={css("margin:0;font-size:21px")}>{job.title}</h3><p style={css("margin:0;color:var(--muted);font-size:15px")}>{job.employer} · {job.location}</p>
       {job.skills.length > 0 && <div style={css("display:flex;flex-wrap:wrap;gap:6px")}>{job.skills.map((s) => <span key={s} className="tag">{s}</span>)}</div>}
-      <a href="#apply" className="btn btn-zest" style={css("margin-top:auto")}>Apply in 2 minutes</a>
+      <a href={`/apply?job=${encodeURIComponent(job.id)}`} className="btn btn-zest" style={css("margin-top:auto")}>Apply in 2 minutes</a>
     </article>
   );
 }
@@ -46,19 +50,19 @@ function SampleJobs() {
       <div style={css("display:flex;justify-content:space-between;gap:8px")}><span className="pill" style={css("background:#F3EEFF;color:#5B21B6;padding:4px 10px;font-size:12px")}>Sample listing</span><span style={css("font-size:13px;color:var(--muted)")}>On-site</span></div>
       <h3 style={css("margin:0;font-size:21px")}>Senior React Developer</h3><p style={css("margin:0;color:var(--muted);font-size:15px")}>[Employer] · Lahore, Pakistan</p>
       <div style={css("display:flex;flex-wrap:wrap;gap:6px")}><span className="tag">React</span><span className="tag">TypeScript</span><span className="tag">4+ years</span></div>
-      <a href="#apply" className="btn btn-zest" style={css("margin-top:auto")}>Apply in 2 minutes</a>
+      <a href="/apply" className="btn btn-zest" style={css("margin-top:auto")}>Apply in 2 minutes</a>
       </article>
       <article className="card" style={css("padding:24px;display:flex;flex-direction:column;gap:14px;border-top:5px solid #5B21B6")}>
       <div style={css("display:flex;justify-content:space-between;gap:8px")}><span className="pill" style={css("background:#F3EEFF;color:#5B21B6;padding:4px 10px;font-size:12px")}>Sample listing</span><span style={css("font-size:13px;color:var(--muted)")}>Visa sponsored</span></div>
       <h3 style={css("margin:0;font-size:21px")}>QA Automation Engineer</h3><p style={css("margin:0;color:var(--muted);font-size:15px")}>[Employer] · Dubai, UAE</p>
       <div style={css("display:flex;flex-wrap:wrap;gap:6px")}><span className="tag">Selenium</span><span className="tag">Cypress</span><span className="tag">3+ years</span></div>
-      <a href="#apply" className="btn btn-zest" style={css("margin-top:auto")}>Apply in 2 minutes</a>
+      <a href="/apply" className="btn btn-zest" style={css("margin-top:auto")}>Apply in 2 minutes</a>
       </article>
       <article className="card" style={css("padding:24px;display:flex;flex-direction:column;gap:14px;border-top:5px solid #22C55E")}>
       <div style={css("display:flex;justify-content:space-between;gap:8px")}><span className="pill" style={css("background:#F3EEFF;color:#5B21B6;padding:4px 10px;font-size:12px")}>Sample listing</span><span style={css("font-size:13px;color:var(--muted)")}>Remote</span></div>
       <h3 style={css("margin:0;font-size:21px")}>Cloud / DevOps Engineer</h3><p style={css("margin:0;color:var(--muted);font-size:15px")}>[Employer] · Remote (EU time zone)</p>
       <div style={css("display:flex;flex-wrap:wrap;gap:6px")}><span className="tag">AWS</span><span className="tag">Kubernetes</span><span className="tag">5+ years</span></div>
-      <a href="#apply" className="btn btn-zest" style={css("margin-top:auto")}>Apply in 2 minutes</a>
+      <a href="/apply" className="btn btn-zest" style={css("margin-top:auto")}>Apply in 2 minutes</a>
       </article>
     </>
   );
@@ -73,6 +77,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
   const shown = published ? ((await getPublicJobs({ q, country })) ?? []) : [];
   return (
     <>
+      <AlmiWorldBar />
       <header className="wrap" style={css("padding-top:18px;padding-bottom:18px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between")}>
       <a href="/" aria-label="The Zesty Solutions home" style={css("display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)")}>
       <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#6D28D9"/><circle cx="24" cy="24" r="16" fill="#A78BFA"/><g stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round"><path d="M24 8v32M8 24h32M12.7 12.7l22.6 22.6M35.3 12.7 12.7 35.3"/></g><circle cx="24" cy="24" r="4" fill="#FFFFFF"/><path d="M30 4c4 0 8 2 9 6-4 0-8-2-9-6Z" fill="#4ADE80"/></svg>
@@ -187,7 +192,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       <span className="pill" style={css("align-self:flex-start;background:#EEE9FF;color:#3B2A99")}>For IT companies</span>
       <h2 style={css("margin:0;font-size:40px;line-height:1.1")}>Hiring developers? Tell us the role.</h2>
       <p style={css("margin:0;font-size:17px;line-height:1.6;color:var(--ink2)")}>We shortlist screened candidates from our talent pool and send you only the people who fit — in Pakistan, or placed with you abroad through the licensed process.</p>
-      <a href="#contact" className="btn" style={css("align-self:flex-start;background:var(--ink);color:#fff")}>Talk to a recruiter</a>
+      <div style={css("display:flex;flex-wrap:wrap;gap:12px")}><a href="/request-talent" className="btn btn-zest">{NAMES.requestTalent}</a><a href="#contact" className="btn" style={css("background:var(--ink);color:#fff")}>Talk to a recruiter</a></div>
       </div>
       <div style={css("flex:1 1 560px;min-width:0;background:var(--ink);color:#EDEAF7;border-radius:28px;padding:26px;display:flex;flex-direction:column;gap:16px;box-shadow:0 30px 70px rgba(20,17,43,.25)")}>
       <div style={css("display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap")}><span className="disp" style={css("font-size:20px;font-weight:700")}>Recruiter dashboard</span><span className="pill" style={css("background:#2A2550;color:#C4B5FD;font-size:12px")}>Illustration · sample data</span></div>
@@ -243,20 +248,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       <section id="apply" style={css("background:linear-gradient(135deg,#6D28D9,#7C3AED);color:#FFFFFF")}>
       <div className="wrap sec" style={css("padding-top:72px;padding-bottom:72px;display:flex;flex-wrap:wrap;gap:40px;align-items:center")}>
       <div style={css("flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:12px")}><h2 style={css("margin:0;font-size:42px;line-height:1.05")}>No job that fits yet?</h2><p style={css("margin:0;font-size:18px;line-height:1.6;color:#F5F3FF")}>Drop your CV and we will call you when a matching role opens. Free, and you can delete it any time.</p></div>
-      <div data-cv="coming-soon" style={css("flex:1 1 460px;min-width:0;background:#fff;color:var(--ink);border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(46,16,101,.25)")}>
-      <span className="pill" style={css("align-self:flex-start;background:#F3EEFF;color:#5B21B6;font-size:12px")}>Coming soon</span>
-      <p className="disp" style={css("margin:0;font-size:24px;font-weight:700;line-height:1.25")}>Coming soon — email us your CV at <a href={`mailto:${CONTACT_EMAIL}`} style={css("color:var(--zest-d);word-break:break-word")}>{CONTACT_EMAIL}</a></p>
-      <p style={css("margin:0;font-size:15px;line-height:1.6;color:var(--ink2)")}>The online CV form opens once our privacy notice is published. Until then, email your CV and we will reply. Free, and you can ask us to delete it any time.</p>
+      <div data-cv="open" style={css("flex:1 1 460px;min-width:0;background:#fff;color:var(--ink);border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(46,16,101,.25)")}>
+      <p className="disp" style={css("margin:0;font-size:24px;font-weight:700;line-height:1.25")}>{APPLY.heading}</p>
+      <p style={css("margin:0;font-size:15px;line-height:1.6;color:var(--ink2)")}>{APPLY.subLine}</p>
+      <a href="/apply" className="btn btn-zest" style={css("align-self:flex-start")}>{NAMES.sendCv}</a>
       </div>
       </div>
       </section>
 
-      <footer id="contact" style={css("background:var(--ink);color:#C9C4E6")}>
-      <div className="wrap" style={css("padding-top:44px;padding-bottom:44px;display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;font-size:14px;line-height:1.6")}>
-      <div style={css("display:flex;flex-direction:column;gap:4px")}><span className="disp" style={css("color:#fff;font-weight:700;font-size:18px")}>The Zesty <span style={css("color:#A78BFA")}>Solutions</span></span><span>{FOUNDER_TITLE}: {FOUNDER_NAME}</span><span>{OFFICE_ADDRESS}, {OFFICE_AREA} · {PHONE}</span><span><a href={`mailto:${CONTACT_EMAIL}`} style={css("color:#C4B5FD")}>{CONTACT_EMAIL}</a> · <a href={FOUNDER_LINKEDIN} target="_blank" rel="noopener noreferrer" style={css("color:#C4B5FD")}>LinkedIn</a></span><span>OEP Licence No. {OEP_LICENCE}</span><span>{SITE_HOST}</span></div>
-      <div style={css("display:flex;flex-direction:column;gap:4px;max-width:420px")}><span style={css("color:#fff;font-weight:600")}>An AlmiWorld partner agency</span><span>AlmiWorld works directly with this licensed agency. Job seekers never pay a fee.</span><span style={css("color:#C4B5FD")}>Privacy notice (coming soon)</span><span style={css("color:#C4B5FD")}>Delete my data (coming soon)</span></div>
-      </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

@@ -6,7 +6,9 @@
 //     (src/app/admin/_actions/public-auth.ts, which may hold nothing else); or "use server" appears outside src/app/admin/_actions;
 //   - an admin API route does not call requireAdminApi() and answer 401;
 //   - the cron route does not check CRON_SECRET in constant time and refuse (401/503) without it;
-//   - a public sign-up or register page exists; or the proxy does not cover /admin and /api/admin.
+//   - a public sign-up or register page exists; or the proxy does not cover /admin and /api/admin;
+//   - RR-432: a public form route (src/app/api/intake/*) is not one of the five known ones, or does not go through guarded()
+//     (the per-IP rate limit), or reads staff sessions or stored files.
 //   tsx scripts/gates/admin-auth-gate.mts
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -59,8 +61,20 @@ for (const f of all.filter((x) => x.startsWith("src/app/api/admin/") && /\/route
 }
 const cron = read("src/app/api/cron/radar/route.ts");
 if (!/process\.env\.CRON_SECRET/.test(cron) || !/safeEqual\(/.test(cron) || !/status:\s*401/.test(cron) || !/status:\s*503/.test(cron)) v.push("src/app/api/cron/radar/route.ts: must refuse without CRON_SECRET (503) and on a wrong secret (401), compared in constant time");
+// RR-432: the public form routes — each named here, each rate-limited per IP, none can reach staff data or a stored file
+const INTAKE: Record<string, RegExp> = {
+  "src/app/api/intake/upload/route.ts": /guarded\("upload", req,[\s\S]*receiveChunk\(/,
+  "src/app/api/intake/read/route.ts": /guarded\("read", req,[\s\S]*readUpload\(/,
+  "src/app/api/intake/apply/route.ts": /guarded\("apply", req,[\s\S]*submitApplication\(/,
+  "src/app/api/intake/request/route.ts": /guarded\("request", req,[\s\S]*submitRequest\(/,
+  "src/app/api/intake/manage/route.ts": /guarded\("manage", req,[\s\S]*(viewByToken|deleteByToken)\(/,
+};
 for (const f of all.filter((x) => x.startsWith("src/app/api/") && /\/route\.ts$/.test(x))) {
-  if (!f.startsWith("src/app/api/admin/") && f !== "src/app/api/cron/radar/route.ts") v.push(`${f}: an API route outside /api/admin and the cron route — add it to this gate with its own check`);
+  if (f.startsWith("src/app/api/admin/") || f === "src/app/api/cron/radar/route.ts") continue;
+  if (!(f in INTAKE)) { v.push(`${f}: an API route outside /api/admin, the cron route and the five form routes — add it to this gate with its own check`); continue; }
+  const s = read(f);
+  if (!INTAKE[f].test(s)) v.push(`${f}: a public form route that does not go through guarded() (the per-IP rate limit) before its work`);
+  if (/requireAdmin|adminSession|storedFile|@\/lib\/auth\/session/.test(s)) v.push(`${f}: a public form route that touches staff sessions or stored files`);
 }
 
 // 4. no public sign-up; the proxy covers the admin

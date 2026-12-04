@@ -1,19 +1,21 @@
-RR-431 site proof · 2026-12-04T15:02:09.069Z · http://127.0.0.1:3433
+RR-431 site proof · 2026-12-04T15:45:03.209Z · http://127.0.0.1:3433
 PASS signed out GET /admin → sign-in — 307 /admin/login
 PASS signed out GET /admin/radar → sign-in — 307 /admin/login
+PASS signed out GET /admin/applications → sign-in — 307 /admin/login
+PASS signed out GET /admin/requests → sign-in — 307 /admin/login
 PASS signed out GET /admin/openings → sign-in — 307 /admin/login
 PASS signed out GET /admin/companies → sign-in — 307 /admin/login
-PASS signed out GET /admin/companies/cmx9442620004qo8k8regbzy0 → sign-in — 307 /admin/login
+PASS signed out GET /admin/companies/cmx95n8e10004qod0dtbm63h0 → sign-in — 307 /admin/login
 PASS signed out GET /admin/leads → sign-in — 307 /admin/login
 PASS signed out GET /admin/jobs → sign-in — 307 /admin/login
-PASS signed out GET /admin/jobs/cmx9442690008qo8kq542rc3a → sign-in — 307 /admin/login
+PASS signed out GET /admin/jobs/cmx95n8e90008qod0wfbsvegq → sign-in — 307 /admin/login
 PASS signed out GET /admin/runs → sign-in — 307 /admin/login
 PASS signed out GET /admin/settings → sign-in — 307 /admin/login
 PASS signed out GET /admin/team → sign-in — 307 /admin/login
 PASS forged cookie GET /admin → sign-in (the database check, past the proxy) — 307 /admin/login
 PASS forged cookie GET /admin/radar → sign-in (the database check, past the proxy) — 307 /admin/login
-PASS forged cookie GET /admin/openings → sign-in (the database check, past the proxy) — 307 /admin/login
-PASS forged cookie GET /admin/companies → sign-in (the database check, past the proxy) — 307 /admin/login
+PASS forged cookie GET /admin/applications → sign-in (the database check, past the proxy) — 307 /admin/login
+PASS forged cookie GET /admin/requests → sign-in (the database check, past the proxy) — 307 /admin/login
 PASS disabled account GET /admin → refused — 307 /admin/login
 PASS disabled account GET /admin/radar → refused — 307 /admin/login
 PASS signed out GET /api/admin/health → 401 — 401
@@ -22,17 +24,19 @@ PASS the sign-in page opens (and offers no sign-up) — 200
 PASS there is no sign-up page — 307
 PASS cron without a secret → refused — 401
 PASS cron with a wrong secret → refused — 401
-PASS cron with the right secret runs the fetch (the canary board is unknown → BROKEN, not 0 jobs) — 200 {"companies":1,"ok":0,"empty":0,"broken":1,"newOpenings":0,"skipped":0}
+PASS cron with the right secret runs the fetch (the canary board is unknown → BROKEN, not 0 jobs) — 200 {"retention":{"applications":0,"requests":0,"pendingUploads":0,"rateRows":0},"companies":1,"ok":0,"empty":0,"broken":1,"newOpenings":0,"skipped":0}
 PASS the canary company's health line says BROKEN with the 404 — BROKEN · HTTP 404 — board not found (check the careers link)
 PASS the broken fetch closed no opening — 1 open
 PASS signed in GET /admin → 200 — 200
 PASS signed in GET /admin/radar → 200 — 200
+PASS signed in GET /admin/applications → 200 — 200
+PASS signed in GET /admin/requests → 200 — 200
 PASS signed in GET /admin/openings → 200 — 200
 PASS signed in GET /admin/companies → 200 — 200
-PASS signed in GET /admin/companies/cmx9442620004qo8k8regbzy0 → 200 — 200
+PASS signed in GET /admin/companies/cmx95n8e10004qod0dtbm63h0 → 200 — 200
 PASS signed in GET /admin/leads → 200 — 200
 PASS signed in GET /admin/jobs → 200 — 200
-PASS signed in GET /admin/jobs/cmx9442690008qo8kq542rc3a → 200 — 200
+PASS signed in GET /admin/jobs/cmx95n8e90008qod0wfbsvegq → 200 — 200
 PASS signed in GET /admin/runs → 200 — 200
 PASS signed in GET /admin/settings → 200 — 200
 PASS signed in GET /admin/team → 200 — 200
@@ -45,7 +49,7 @@ PASS the home page read its jobs from the database (not the sample fallback) —
 PASS the public page does not show the radar opening (not even in its data scripts) — absent
 PASS the public page does not show a draft job — absent
 PASS a published job is shown, and the sample cards step aside — shown
-PASS the CV form is «Coming soon — email us your CV at hiring@thezestysolutions.com», no upload form — coming soon
+PASS RR-432: the CV card opens the real form («Send your CV» → /apply); «Coming soon» is gone — open
 PASS the concept banner is gone — gone
 PASS the [bracket] details still to come stay visible (licence, full address, phone) — brackets kept
 PASS the new hero, the founder section and the photo placeholder are shown — shown
@@ -54,4 +58,36 @@ PASS the canonical URL is the live address (SITE_URL in src/lib/site.ts) — htt
 PASS the job search filters published jobs (Dubai job, Pakistan filter → no match) — no match shown
 PASS with no published job, the three labelled sample cards are back — 3 sample cards
 PASS robots.txt disallows everything until launch — User-Agent: * Disallow: /
-all PASS (55 checks)
+PASS the AlmiWorld family bar with «Home» to almiworld.com tops the home page — bar shown
+PASS the footer says «Part of the AlmiWorld family», linked to almiworld.com — linked
+PASS the footer links the privacy notice; no «(coming soon)» is left — linked
+PASS a job card opens the candidate form with its job; «Request talent» opens the company form — links present
+PASS GET /apply shows every Content Pack §2B text (heading, sub-line, labels, choices, consent lines, AlmiCV line, button) — all shown
+PASS «Make one free on AlmiCV →» opens AlmiCV in a new tab — new tab
+PASS the candidate form has the family bar and links the privacy notice — yes
+PASS GET /request-talent shows every Content Pack §2A text (the job location appears only for on-site work) — all shown
+PASS the company form links the privacy notice — yes
+PASS GET /privacy shows the approved notice line for line, [brackets] kept — all lines
+PASS from a job card, the job is filled in — filled in
+PASS a draft job's id is not filled in (general CV drop) — general
+PASS a text file named .pdf is refused by its content (415) — 415
+PASS the fake CV PDF uploads (one piece) — 200
+PASS AlmiJob's CV reader runs in the BUILT server and reads the fake CV's name and email — name Testa Candidate · email testa.candidate@example.test · phone read
+PASS an application without the required consent is refused (400) and nothing is stored — 400, 0 rows
+PASS a full application is stored with its job, its CV, and a private manage secret answered once — 200 LIVE-PROOF Flutter Developer 34412
+PASS signed out: the CV download is refused (401), no bytes — 401, 28 bytes
+PASS forged cookie: the CV download is refused (401), no bytes — 401, 28 bytes
+PASS disabled account: the CV download is refused (401), no bytes — 401, 28 bytes
+PASS no public path serves a stored file — 404
+PASS signed in: the CV downloads byte for byte, as a no-store attachment — 200 attachment; filename="Fake CV.pdf" private, no-store
+PASS the admin lists the application with its job — listed
+PASS the application page has the ready-made replies (§6) with a «Copy» button — shown
+PASS signed out, an application page → sign-in — 307
+PASS the private link shows what we hold — 200
+PASS «Delete my data» on the private link deletes the application AND the CV — 200 {"apps":0,"files":0}
+PASS after deletion even staff find no CV (404) — 404
+PASS the honeypot: a bot gets 200 and nothing is stored — 200
+PASS a company request becomes a lead with the status «New request» — 200 NEW
+PASS the admin's request list filters by category and shows «New request» — listed
+PASS rate limit: one IP is refused (429) after its hourly limit — 2 of 32 refused
+all PASS (91 checks)

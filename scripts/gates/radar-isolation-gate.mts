@@ -55,8 +55,11 @@ while (queue.length) {
 const pj = readFileSync(join(ROOT, "src", "lib", "public-jobs.ts"), "utf8");
 const tables = [...pj.matchAll(/\bprisma\s*\.\s*(\w+)/g)].map((m) => m[1]);
 if (tables.some((t) => t !== "job")) v.push(`src/lib/public-jobs.ts reads ${[...new Set(tables)].join(", ")} — it may read the Job table only`);
-if (!/status:\s*"PUBLISHED"/.test(pj)) v.push("src/lib/public-jobs.ts does not limit jobs to status PUBLISHED");
-if (!/closingDate:\s*\{\s*gte:/.test(pj)) v.push("src/lib/public-jobs.ts does not drop jobs past their closing date");
+// RR-432: EVERY job query in the file (the list and the one job the candidate form fills in), not just one of them
+const queries = [...pj.matchAll(/\bprisma\s*\.\s*job\s*\.\s*\w+\(\s*\{\s*where:\s*\{([^}]*\{[^}]*\}[^}]*|[^}]*)\}/g)].map((m) => m[1]);
+if (queries.length !== (pj.match(/\bprisma\s*\.\s*job\s*\./g) ?? []).length) v.push("src/lib/public-jobs.ts: a job query without a where filter this gate can read");
+if (!queries.length || queries.some((w) => !/status:\s*"PUBLISHED"/.test(w))) v.push("src/lib/public-jobs.ts does not limit jobs to status PUBLISHED");
+if (!queries.length || queries.some((w) => !/closingDate:\s*\{\s*gte:/.test(w))) v.push("src/lib/public-jobs.ts does not drop jobs past their closing date");
 if (!seen.has("src/lib/public-jobs.ts")) v.push("the public home page does not read its jobs through src/lib/public-jobs.ts");
 
 if (v.length) {

@@ -182,23 +182,142 @@ enum JobStatus {
 }
 
 model Job {
-  id          String    @id @default(cuid())
-  companyId   String?
-  company     Company?  @relation(fields: [companyId], references: [id], onDelete: SetNull)
-  openingId   String?
-  opening     Opening?  @relation(fields: [openingId], references: [id], onDelete: SetNull)
-  status      JobStatus @default(DRAFT)
-  title       String
-  employer    String // the name shown publicly; "[Employer]" until the employer agrees to be named
-  location    String
-  workMode    String    @default("On-site") // On-site | Remote | Hybrid | Visa sponsored
-  skills      String[]  @default([])
-  description String    @default("")
-  closingDate DateTime? // required to publish
-  confirmedAt DateTime  @default(now()) // the employer confirmed the role to Zesty
-  publishedAt DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id           String        @id @default(cuid())
+  companyId    String?
+  company      Company?      @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  openingId    String?
+  opening      Opening?      @relation(fields: [openingId], references: [id], onDelete: SetNull)
+  status       JobStatus     @default(DRAFT)
+  title        String
+  employer     String // the name shown publicly; "[Employer]" until the employer agrees to be named
+  location     String
+  workMode     String        @default("On-site") // On-site | Remote | Hybrid | Visa sponsored
+  skills       String[]      @default([])
+  description  String        @default("")
+  closingDate  DateTime? // required to publish
+  confirmedAt  DateTime      @default(now()) // the employer confirmed the role to Zesty
+  publishedAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  applications Application[]
 
   @@index([status, closingDate])
+}
+
+// ── 4. the two forms (RR-432): candidate applications and employer requests ──────────────────────────────────────────────
+// The privacy notice (Content Pack §3) is made true here: CV files live ONLY in StoredFile (bytes in this database, never a URL;
+// the one way out is the signed-in admin download route). An application and its file are deleted together (ON DELETE CASCADE)
+// by the candidate's private link, by staff, or by the daily cron when expiresAt passes (6 months, 12 with the talent pool).
+
+enum PipelineStatus {
+  NEW // "New" for an application, "New request" for an employer request
+  REVIEWED
+  SHORTLISTED
+  INTERVIEW
+  PLACED
+  NOT_SELECTED
+}
+
+model Application {
+  id              String         @id @default(cuid())
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  expiresAt       DateTime // createdAt + 6 months, or + 12 months with the talent pool: the daily cron deletes it then
+  status          PipelineStatus @default(NEW)
+  notes           String         @default("")
+  fullName        String
+  phone           String
+  email           String?
+  location        String
+  category        String
+  experience      String
+  openTo          String[]
+  expectedSalary  String?
+  consentKeep     Boolean // the required consent line; never false in a stored row
+  talentPool      Boolean        @default(false)
+  readFromCv      Boolean        @default(false) // the fields were pre-filled from the CV and the candidate confirmed them
+  jobId           String?
+  job             Job?           @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  jobTitle        String? // the job's title when they applied (kept if the job closes)
+  manageTokenHash String         @unique // sha256 of the private "Manage or delete my application" link's secret
+  file            StoredFile?
+
+  @@index([status])
+  @@index([category])
+  @@index([expiresAt])
+}
+
+model TalentRequest {
+  id             String         @id @default(cuid())
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  lastContactAt  DateTime       @default(now()) // kept up to 2 years after the last contact (privacy notice)
+  status         PipelineStatus @default(NEW)
+  notes          String         @default("")
+  companyName    String
+  contactName    String
+  workEmail      String
+  phone          String
+  companyCountry String
+  roles          String
+  category       String
+  headcount      String
+  workType       String
+  jobLocation    String?
+  startDate      String?
+  budget         String?
+  budgetCurrency String?
+  jobDescription String?
+  heardFrom      String?
+  consent        Boolean
+  file           StoredFile?
+
+  @@index([status])
+  @@index([category])
+  @@index([lastContactAt])
+}
+
+enum FileKind {
+  PDF
+  DOC
+  DOCX
+  JPG
+  PNG
+}
+
+model StoredFile {
+  id            String         @id @default(cuid())
+  kind          FileKind // decided from the file's CONTENT, never from its name
+  name          String // a safe download name
+  size          Int
+  data          Bytes
+  createdAt     DateTime       @default(now())
+  applicationId String?        @unique
+  application   Application?   @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  requestId     String?        @unique
+  request       TalentRequest? @relation(fields: [requestId], references: [id], onDelete: Cascade)
+}
+
+// A file on its way in, sent in pieces: a Vercel request body is at most 4.5 MB and a CV may be 5 MB. It becomes a StoredFile
+// when the form is sent; the daily cron deletes any that were never sent after 24 hours.
+model PendingUpload {
+  id        String   @id @default(cuid())
+  keyHash   String   @unique // sha256 of the upload key, which only the uploading browser holds
+  purpose   String // "cv" | "jd"
+  name      String   @default("")
+  chunks    Int      @default(0)
+  size      Int      @default(0)
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// Rate limiting per IP without a paid service: one row per (route, IP, hour). The IP is kept only as a sha256; rows go after 2 days.
+model RateHit {
+  key       String   @id // route:sha256(ip):hour
+  count     Int      @default(1)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
