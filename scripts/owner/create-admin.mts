@@ -4,6 +4,7 @@
 // The database address and the password are typed into hidden prompts. Neither is printed, logged or stored anywhere but as
 // the bcrypt hash of the password in the database. A Neon address is reached over port 443 (scripts/owner/db-443.mts).
 import { hashPassword, passwordProblem } from "../../src/lib/auth/password.ts";
+import { SITE_URL } from "../../src/lib/site.ts";
 import { isNeon, ownerPrisma } from "./db-443.mts";
 import { arg, describeDb, hiddenPrompt, piped, writeAllowed } from "./prompt.mts";
 
@@ -54,7 +55,7 @@ try {
     process.exit(1);
   }
   await db.adminUser.create({ data: { email, name, role: "OWNER", passwordHash: await hashPassword(pw) } });
-  console.log(`Created the OWNER account ${email}. Sign in at /admin/login on the site (https://thezestysolutions.com/admin/login once its DNS is set)`);
+  console.log(`Created the OWNER account ${email}. Sign in at ${SITE_URL}/admin/login`);
 } catch (e) {
   const msg = e instanceof Error ? e.message.split("\n").filter((l) => !/postgres(ql)?:\/\//.test(l)).slice(-2).join(" ") : "unknown error";
   console.error(`Failed: ${msg}`);

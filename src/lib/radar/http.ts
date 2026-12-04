@@ -1,8 +1,9 @@
 // Polite reading of public job boards (spec §4.2): a user-agent that names Zesty Radar, a short timeout, ONE request per company
 // per run (the caller never retries inside a run), a size cap, and the provider's Retry-After honoured on 429.
+import { SITE_URL } from "../site";
 import type { AdapterOptions, FailKind } from "./types";
 
-export const USER_AGENT = "ZestyRadar/1.0 (+https://thezestysolutions.com; reads public job boards once a day)";
+export const USER_AGENT = `ZestyRadar/1.0 (+${SITE_URL}; reads public job boards once a day)`;
 export const TIMEOUT_MS = 20_000;
 export const MAX_BYTES = 20 * 1024 * 1024;
 

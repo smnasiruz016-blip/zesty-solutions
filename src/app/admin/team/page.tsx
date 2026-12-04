@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { requireAdmin } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { SITE_URL } from "@/lib/site";
 import { createInviteAction, revokeInviteAction, setUserDisabledAction } from "../_actions/radar";
 import { AdminShell, Flash, one, pkt, type SP } from "../_ui";
 
@@ -16,7 +17,7 @@ export default async function Team({ searchParams }: { searchParams: SP }) {
   ]);
   const token = isOwner ? one(sp.invite).slice(0, 100) : "";
   const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "thezestysolutions.com"}`;
+  const origin = h.get("host") ? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}` : SITE_URL;
   return (
     <AdminShell name={me.name} active="/admin/team">
       <h1>Team</h1>
