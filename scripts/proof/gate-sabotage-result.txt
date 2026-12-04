@@ -1,4 +1,4 @@
-RR-431/432 gate sabotage · 2026-12-04T15:45:09.809Z
+RR-431/432 gate sabotage · 2026-12-04T16:05:33.939Z
 PASS [isolation] the public home page lists radar openings (prisma.opening)
    RED exit 1: src/app/page.tsx:76 (reached from src/app/page.tsx): reads a radar/admin table or raw SQL — public pages read jobs only through src/lib/public-jobs.ts
    restored (sha256 716032f512b7…) · GREEN exit 0
