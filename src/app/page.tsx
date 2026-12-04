@@ -6,7 +6,7 @@
 // This page reads jobs ONLY through getPublicJobs() (published + not past the closing date). It never reads the radar.
 import type { Metadata } from "next";
 import { css } from "@/lib/css";
-import { getPublicJobs, type PublicJob } from "@/lib/public-jobs";
+import { getPublicJobs, readPublicJobs, type PublicJob } from "@/lib/public-jobs";
 import { COMPANY_NAME, CONTACT_EMAIL, FOUNDER_LINKEDIN, FOUNDER_NAME, FOUNDER_TITLE, OEP_LICENCE, OFFICE_ADDRESS, OFFICE_AREA, PHONE, SITE_HOST } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -68,7 +68,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.slice(0, 100) : "";
   const country = typeof sp.country === "string" ? sp.country.slice(0, 40) : "";
-  const all = await getPublicJobs();
+  const { jobs: all, source } = await readPublicJobs();
   const published = all?.length ?? 0;
   const shown = published ? ((await getPublicJobs({ q, country })) ?? []) : [];
   return (
@@ -144,7 +144,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       </ul>
       </section>
 
-      <section id="jobs" className="wrap sec" style={css("padding-top:64px;padding-bottom:24px;display:flex;flex-direction:column;gap:26px")}>
+      <section id="jobs" data-jobs-source={source} className="wrap sec" style={css("padding-top:64px;padding-bottom:24px;display:flex;flex-direction:column;gap:26px")}>
       <div style={css("display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between")}>
       <div style={css("display:flex;flex-direction:column;gap:8px")}><h2 style={css("margin:0;font-size:40px")}>Open jobs</h2><p style={css("margin:0;color:var(--muted);font-size:16px")}>Every job is confirmed with the employer before it is posted, and comes down on its closing date.</p></div>
       <form role="search" action="/#jobs" method="get" style={css("display:flex;flex-wrap:wrap;gap:8px")}>

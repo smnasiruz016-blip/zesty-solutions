@@ -103,6 +103,7 @@ check(/no-store|no-cache/.test(cc) && !/public|s-maxage/.test(cc) && /noindex/.t
 const home = await get("/");
 const h = await visible(home);
 check(home.status === 200, "GET / → 200", String(home.status));
+check(/data-jobs-source="db"/.test(h), "the home page read its jobs from the database (not the sample fallback)", (h.match(/data-jobs-source="(\w+)"/) ?? [])[1] ?? "missing");
 check(!h.includes("RADAR-CANARY") && !(await (await get("/")).text()).includes("RADAR-CANARY"), "the public page does not show the radar opening (not even in its data scripts)", h.includes("RADAR-CANARY") ? "LEAKED" : "absent");
 check(!h.includes("DRAFT-CANARY"), "the public page does not show a draft job", h.includes("DRAFT-CANARY") ? "LEAKED" : "absent");
 check(h.includes("LIVE-PROOF Flutter Developer") && !h.includes("Sample listing"), "a published job is shown, and the sample cards step aside", h.includes("LIVE-PROOF") ? "shown" : "missing");
