@@ -66,7 +66,7 @@ eq("§2B success message", APPLY.success, line(b, "Success message"));
 eq("§3 privacy notice", PRIVACY_MARKDOWN, section(/^# 3 · [^\n]*\n\n([\s\S]*?)\n*(?=^# \d+ · )/m).trim());
 
 // §6
-const r = section(/^# 6 · [^\n]*\n\n([\s\S]*)$/m);
+const r = section(/^# 6 · [^\n]*\n\n([\s\S]*?)\n*(?=^# \d+ · |(?![\s\S]))/m); // RR-432a: §7 follows §6 now
 eq("§6 ready-made replies", REPLIES.map((x) => ({ label: x.label, text: x.text })), [...r.matchAll(/^- \*\*(.+?):\*\* (.+)$/gm)].map((m) => ({ label: m[1], text: m[2].trim() })));
 
 // the forms print the constants, never their own copy of a label

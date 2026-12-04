@@ -1,4 +1,4 @@
-<!-- RR-432 · a WORD-FOR-WORD copy of sections 1, 2, 3 and 6 of C:\Projects\_handoffs\Zesty_Content_Pack_v1_2026-12-04.md
+<!-- RR-432 · a WORD-FOR-WORD copy of sections 1, 2, 3 and 6 (plus §7: the extra UI texts the owner approved on 4 Dec 2026) of C:\Projects\_handoffs\Zesty_Content_Pack_v1_2026-12-04.md
      (the owner's Content Pack v1, 4 Dec 2026). The site's form texts, privacy notice and ready-made replies must match it:
      scripts/gates/form-text-gate.mts fails the build when they do not. Change the Content Pack first, then copy it here again. -->
 
@@ -92,3 +92,58 @@ Fields and labels:
 - **Shortlisted:** Hi [Name], good news: your profile is shortlisted for [Job title]. Can we call you on [day] to discuss the next step?
 - **Not selected:** Hi [Name], thank you for your interest in [Job title]. This time the employer chose another candidate. With your permission, we will keep your CV for similar roles for 6 months.
 - **Employer, request received:** Hi [Name], thank you for your hiring request for [Role]. We are on it and will share suitable profiles within [X days].
+
+# 7 · Extra UI texts (APPROVED by the owner, 4 Dec 2026)
+
+Short texts the forms need that §2 does not give. They were listed in the RR-432 report and approved by the owner on 4 Dec 2026. {…} is filled in by the page.
+
+**Candidate form**
+- Applying for: {job title} — {employer} · {location}   (when the candidate comes from a job card)
+- Choose one   (empty category choice) · —   (empty optional choices)
+- Uploading your CV… · Reading your CV… · Uploaded: {file name} · Sending…
+- Save this private link now: it is shown only once. With it you can see or delete your application and CV at any time.
+- Copy the link
+
+**Company form**
+- Choose one · — · Uploading… · Sending…
+
+**Error lines**
+- Please check the highlighted field.
+- Please choose your CV file first.
+- Please tick the box to agree that we keep your CV for 6 months. We cannot accept your application without it.
+- Please tick the box to agree that we may use these details to answer your hiring request.
+- This file is larger than 5 MB. Please send a smaller file.
+- Please send your CV as PDF, DOC, DOCX, JPG or PNG.
+- Please attach the job description as PDF, DOC or DOCX.
+- The file is empty.
+- Please choose the file again.
+- Start the upload again.
+- The upload did not work. Please try again.
+- The upload stopped. Please check your connection and try again.
+- We could not reach the server. Please check your connection and try again.
+- Something went wrong. Please try again.
+- Something went wrong on our side. Please try again in a minute.
+- The form is not available right now. Please email hiring@thezestysolutions.com.
+- Too many tries from this connection. Please wait an hour and try again, or email hiring@thezestysolutions.com.
+
+**/my-application (Manage or delete my application)**
+- Open the private link you saved when you applied. Without it, email {email} with the subject "My data", and we will do it within 30 days.
+- One moment…
+- We hold the application of {name} for {job title}, sent on {date}, with your CV.
+- Delete my data
+- This deletes your application and your CV at once. It cannot be undone.
+- Your application and your CV are deleted. We no longer hold them.
+- We hold no application for this link. It may already be deleted. If you think we still hold your data, email {email} with the subject "My data".
+
+**Admin labels**
+- Candidate · Company · Role(s) · Category · Job · Status · Sent · Work type · Role contains · Notes · Save
+- Statuses: New (applications) / New request (requests) · Reviewed · Shortlisted · Interview · Placed · Not selected
+- Download CV ({kind}, {size} KB)
+- Delete this candidate · Delete candidate and CV · Delete this request · Delete request
+- Deletes the application and the CV at once. It cannot be undone.
+
+**Home page**
+- The CV card shows the §2B heading and sub-line with a "Send your CV" button (it replaced "Coming soon — email us your CV…").
+
+**Site wording, set by the RR-432a command (fully international; not part of the 4 Dec list above)**
+- We connect top tech talent from Pakistan with employers worldwide, through remote hiring, staff augmentation and onsite placements.

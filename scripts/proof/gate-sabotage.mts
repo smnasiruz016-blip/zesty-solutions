@@ -19,6 +19,8 @@ const GATES = {
   "form-text": [TSX, join(ROOT, "scripts", "gates", "form-text-gate.mts")],
   "db:consent": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^consent", "tests/db/intake.test.mts"],
   "db:retention": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^retention", "tests/db/intake.test.mts"],
+  "publish": [TSX, join(ROOT, "scripts", "gates", "publish-gate.mts")],
+  "unit:publish": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^publish", "tests/unit/job-publish.test.mts"],
   "db:delete-link": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^delete link", "tests/db/intake.test.mts"],
 } as const;
 const SAB_DB = process.env.SABOTAGE_DATABASE_URL ?? "";
@@ -99,6 +101,15 @@ const CASES: Case[] = [
     file: "src/lib/privacy-text.ts", mutate: (s) => swap(s, "- Applications: 6 months.", "- Applications: 9 months.") },
   { gate: "form-text", what: "a form types its own label instead of the Content Pack constant", expect: /ApplyForm\.tsx: the field «fullName» does not print its label/,
     file: "src/app/apply/ApplyForm.tsx", mutate: (s) => swap(s, "{F.fullName.label}", "Name") },
+  // ── RR-432a · no job is public without a closing date ──
+  { gate: "unit:publish", what: "the publish rule stops asking for a closing date", expect: /not ok \d+ - publish: a job without a closing date is refused/,
+    file: "src/lib/job-publish.ts", mutate: (s) => swap(s, "  if (!job.closingDate || Number.isNaN(job.closingDate.getTime())) return \"Every public job needs a closing date: add one, then publish.\";\n", "") },
+  { gate: "publish", what: "Publish saves without checking the publish rule", expect: /Publish does not ask publishProblem\(\) and stop on its answer/,
+    file: "src/app/admin/_actions/radar.ts", mutate: (s) => swap(s, "  if (problem) back(`/admin/jobs/${id}`, problem);", "  void problem;") },
+  { gate: "publish", what: "the owner's job loader publishes straight away", expect: /owner-loads\.mts:\d+: writes the job status PUBLISHED/,
+    file: "scripts/owner/owner-loads.mts", mutate: (s) => swap(s, 'data: { status: "DRAFT",', 'data: { status: "PUBLISHED",') },
+  { gate: "publish", what: "a public route publishes a job", expect: /src\/app\/api\/publish-now\/route\.ts:2: writes the job status PUBLISHED/,
+    plant: "src/app/api/publish-now/route.ts", content: 'import { prisma } from "@/lib/prisma";\nexport async function POST() { await prisma.job.updateMany({ data: { status: "PUBLISHED" } }); return Response.json({}); }\n' },
 ];
 
 const lines = [`RR-431/432 gate sabotage · ${new Date().toISOString()}`];

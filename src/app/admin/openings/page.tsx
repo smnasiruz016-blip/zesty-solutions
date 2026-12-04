@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Prisma, SalesStatus } from "@prisma/client";
 import { requireAdmin } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { CATEGORIES, categoryOf } from "@/lib/radar/category";
 import { itMatcher } from "@/lib/radar/keywords";
 import { getItKeywords } from "@/lib/radar/settings";
 import { contactCompanyAction, employerConfirmedAction } from "../_actions/radar";
@@ -19,6 +20,7 @@ export default async function Openings({ searchParams }: { searchParams: SP }) {
   const state = one(sp.state) === "closed" ? "closed" : "open";
   const all = one(sp.all) === "1";
   const text = one(sp.q).slice(0, 100);
+  const cat = (CATEGORIES as readonly string[]).includes(one(sp.cat)) ? one(sp.cat) : "";
 
   const where: Prisma.OpeningWhereInput = {
     closedAt: state === "open" ? null : { not: null },
@@ -32,8 +34,9 @@ export default async function Openings({ searchParams }: { searchParams: SP }) {
     getItKeywords(),
   ]);
   const isIT = itMatcher(keywords);
-  const shown = (all ? rows : rows.filter((o) => isIT(o.title))).slice(0, 500);
-  const from = `/admin/openings?${new URLSearchParams(Object.entries({ country, remote, status, state, all: all ? "1" : "", q: text }).filter(([, v]) => v)).toString()}`;
+  // RR-432a: a chosen category (Content Pack §1, read from the title) replaces the IT-only default
+  const shown = (cat ? rows.filter((o) => categoryOf(o.title) === cat) : all ? rows : rows.filter((o) => isIT(o.title))).slice(0, 500);
+  const from = `/admin/openings?${new URLSearchParams(Object.entries({ country, remote, status, state, all: all ? "1" : "", q: text, cat }).filter(([, v]) => v)).toString()}`;
 
   return (
     <AdminShell name={me.name} active="/admin/openings">
@@ -43,6 +46,7 @@ export default async function Openings({ searchParams }: { searchParams: SP }) {
         <div className="grid2">
           <label>Title contains<input type="search" name="q" defaultValue={text} /></label>
           <label>Country<input type="text" name="country" defaultValue={country} placeholder="e.g. Germany, Pakistan" /></label>
+          <label>Category<select name="cat" defaultValue={cat}><option value="">Any (IT roles unless ticked below)</option>{CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
           <label>Remote<select name="remote" defaultValue={remote}><option value="">Any</option><option value="yes">Remote only</option><option value="no">Not remote</option></select></label>
           <label>Company status<select name="status" defaultValue={status}><option value="">Any</option>{STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select></label>
           <label>Openings<select name="state" defaultValue={state}><option value="open">Open now</option><option value="closed">Closed (gone from the board)</option></select></label>
@@ -57,7 +61,7 @@ export default async function Openings({ searchParams }: { searchParams: SP }) {
             <tr key={o.id}>
               <td>
                 <strong>{o.url ? <a href={o.url} target="_blank" rel="noopener noreferrer nofollow">{o.title}</a> : o.title}</strong>
-                <div className="muted" style={{ fontSize: 13 }}>{[o.location, o.remote ? "Remote" : null, o.source === "MANUAL" ? "Manual lead" : null].filter(Boolean).join(" · ")}</div>
+                <div className="muted" style={{ fontSize: 13 }}><span className="chip" data-category={categoryOf(o.title)}>{categoryOf(o.title)}</span> {[o.location, o.remote ? "Remote" : null, o.source === "MANUAL" ? "Manual lead" : null].filter(Boolean).join(" · ")}</div>
               </td>
               <td><Link href={`/admin/companies/${o.company.id}`}>{o.company.name}</Link><div><span className="chip">{STATUS_LABEL[o.company.status]}</span></div></td>
               <td style={{ fontSize: 13 }}>first {pkt(o.firstSeenAt)}<br />last {pkt(o.lastSeenAt)}{o.closedAt ? <><br />closed {pktDay(o.closedAt)}</> : null}{o.baseline ? <><br /><span className="muted">open when added</span></> : null}</td>

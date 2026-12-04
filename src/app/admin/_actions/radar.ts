@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, requireOwner } from "@/lib/auth/session";
 import { hashToken, newToken } from "@/lib/auth/tokens";
+import { publishProblem } from "@/lib/job-publish";
 import { prisma } from "@/lib/prisma";
 import { addCompany, importCompaniesCsv } from "@/lib/radar/companies";
 import { detectBoard } from "@/lib/radar/detect";
@@ -236,11 +237,9 @@ export async function publishJobAction(formData: FormData) {
   await requireAdmin();
   const id = s(formData, "jobId", 60);
   const data = readJob(formData);
-  const startOfToday = new Date();
-  startOfToday.setUTCHours(0, 0, 0, 0);
-  if (!data.title || !data.location) back(`/admin/jobs/${id}`, "Title and location are needed to publish.");
-  if (!data.closingDate || data.closingDate < startOfToday) back(`/admin/jobs/${id}`, "Every public job needs a closing date that has not passed.");
-  if (formData.get("employerConfirmed") !== "on") back(`/admin/jobs/${id}`, "Tick «The employer confirmed this job to us» to publish.");
+  // RR-432a: the one publish rule (src/lib/job-publish.ts) — a job without a closing date is refused and nothing is saved
+  const problem = publishProblem(data, formData.get("employerConfirmed") === "on");
+  if (problem) back(`/admin/jobs/${id}`, problem);
   await prisma.job.update({ where: { id }, data: { ...data, status: "PUBLISHED", publishedAt: new Date() } });
   revalidatePath("/", "layout");
   back(`/admin/jobs/${id}`, "Published: it is on the public site until its closing date.");

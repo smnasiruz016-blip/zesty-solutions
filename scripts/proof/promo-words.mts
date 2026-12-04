@@ -23,7 +23,7 @@ const visible = decode(body.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/
 const APPROVED: [string, string][] = [
   ["name", "The Zesty Solutions"],
   ["hero", "Top Talent, Zero Hassle. That's Zesty."],
-  ["sub-line", "We connect top tech talent from Pakistan with companies in the Middle East, the US and Europe, through remote hiring, staff augmentation and onsite placements."],
+  ["sub-line", "We connect top tech talent from Pakistan with employers worldwide, through remote hiring, staff augmentation and onsite placements."],
   ["service 1", "Talent Acquisition Screened engineers, data and AI specialists for your open roles."],
   ["service 2", "Startup Hiring Your first key hires, found fast and fitted to how startups work."],
   ["service 3", "Team Scaling Staff augmentation when you need a team, not just one hire."],
@@ -52,6 +52,7 @@ const FORBIDDEN: [string, RegExp][] = [
   ["a follower count", /\bfollowers?\b/i],
   ["the [email] placeholder", /\[e-?mail\]/i],
   ["the old recruitment-lead line", /Recruitment lead/],
+  ["a limited set of regions (RR-432a: fully international, «employers worldwide»)", /Middle East, the US and Europe/],
   ["«coming soon» links in the footer (RR-432: the privacy notice is published)", /\(coming soon\)/i],
   ["the «Coming soon» CV card (RR-432: the form is open)", /Coming soon — email us your CV/],
 ];
