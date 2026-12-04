@@ -56,7 +56,14 @@ const sf = schema.match(/model StoredFile \{[\s\S]*?\n\}/)?.[0] ?? "";
 if (!/application\s+Application\?\s+@relation\(fields: \[applicationId\], references: \[id\], onDelete: Cascade\)/.test(sf)) v.push("prisma/schema.prisma: a CV must be deleted with its application (onDelete: Cascade)");
 if (!/request\s+TalentRequest\?\s+@relation\(fields: \[requestId\], references: \[id\], onDelete: Cascade\)/.test(sf)) v.push("prisma/schema.prisma: a job-description file must be deleted with its request (onDelete: Cascade)");
 if (!/await runRetention\(\)/.test(read("src/app/api/cron/radar/route.ts"))) v.push("src/app/api/cron/radar/route.ts: the daily cron must run runRetention()");
-if (!/"path": "\/api\/cron\/radar"/.test(read("vercel.json"))) v.push("vercel.json: the daily cron is gone");
+{
+  // Vercel's own build machine rewrites vercel.json before the build runs (the crons are taken out), so there the
+  // check can only be made by CI and the local full suite, which read the file as committed.
+  let crons: { path?: string }[] | undefined;
+  try { crons = (JSON.parse(read("vercel.json")) as { crons?: { path?: string }[] }).crons; } catch { crons = undefined; }
+  const hasCron = (crons ?? []).some((c) => c.path === "/api/cron/radar");
+  if (!hasCron && !(process.env.VERCEL === "1" && crons === undefined)) v.push("vercel.json: the daily cron is gone");
+}
 
 if (v.length) {
   console.error(`\n✗ PRIVATE FILES GATE FAILED — ${v.length} problem(s):\n`);
