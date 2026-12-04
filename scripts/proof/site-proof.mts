@@ -113,6 +113,8 @@ check(!h.includes("Concept preview"), "the concept banner is gone", h.includes("
 check(t.includes("OEP Licence No. [number]") && t.includes("[Full address], DHA Phase 8, Lahore · [Phone]"), "the [bracket] details still to come stay visible (licence, full address, phone)", "brackets kept");
 check(t.includes("Top Talent, Zero Hassle. That's Zesty.") && t.includes("About the founder") && /data-founder-photo="placeholder"/.test(h), "the new hero, the founder section and the photo placeholder are shown", "shown");
 check(/<meta name="robots" content="noindex, nofollow"/.test(h), "not indexed until the owner launches", /noindex/.test(h) ? "noindex" : "indexable");
+const canon = (h.match(/<link rel="canonical" href="([^"]+)"/) ?? [])[1] ?? "missing";
+check(canon === "https://thezestysolutions.almiworld.com", "the canonical URL is the live address (SITE_URL in src/lib/site.ts)", canon);
 const search = await visible(await get("/?q=flutter&country=Pakistan"));
 check(!search.includes("LIVE-PROOF") && search.includes("No open job matches that search"), "the job search filters published jobs (Dubai job, Pakistan filter → no match)", search.includes("No open job matches") ? "no match shown" : "?");
 await prisma.job.update({ where: { id: live.id }, data: { status: "CLOSED" } });

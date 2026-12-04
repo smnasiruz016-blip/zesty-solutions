@@ -1,12 +1,12 @@
-RR-431 site proof · 2026-12-04T14:48:26.830Z · http://127.0.0.1:3433
+RR-431 site proof · 2026-12-04T15:02:09.069Z · http://127.0.0.1:3433
 PASS signed out GET /admin → sign-in — 307 /admin/login
 PASS signed out GET /admin/radar → sign-in — 307 /admin/login
 PASS signed out GET /admin/openings → sign-in — 307 /admin/login
 PASS signed out GET /admin/companies → sign-in — 307 /admin/login
-PASS signed out GET /admin/companies/cmx93mfv20004qoj88te1wf1k → sign-in — 307 /admin/login
+PASS signed out GET /admin/companies/cmx9442620004qo8k8regbzy0 → sign-in — 307 /admin/login
 PASS signed out GET /admin/leads → sign-in — 307 /admin/login
 PASS signed out GET /admin/jobs → sign-in — 307 /admin/login
-PASS signed out GET /admin/jobs/cmx93mfv90008qoj8s3a7k8c1 → sign-in — 307 /admin/login
+PASS signed out GET /admin/jobs/cmx9442690008qo8kq542rc3a → sign-in — 307 /admin/login
 PASS signed out GET /admin/runs → sign-in — 307 /admin/login
 PASS signed out GET /admin/settings → sign-in — 307 /admin/login
 PASS signed out GET /admin/team → sign-in — 307 /admin/login
@@ -29,10 +29,10 @@ PASS signed in GET /admin → 200 — 200
 PASS signed in GET /admin/radar → 200 — 200
 PASS signed in GET /admin/openings → 200 — 200
 PASS signed in GET /admin/companies → 200 — 200
-PASS signed in GET /admin/companies/cmx93mfv20004qoj88te1wf1k → 200 — 200
+PASS signed in GET /admin/companies/cmx9442620004qo8k8regbzy0 → 200 — 200
 PASS signed in GET /admin/leads → 200 — 200
 PASS signed in GET /admin/jobs → 200 — 200
-PASS signed in GET /admin/jobs/cmx93mfv90008qoj8s3a7k8c1 → 200 — 200
+PASS signed in GET /admin/jobs/cmx9442690008qo8kq542rc3a → 200 — 200
 PASS signed in GET /admin/runs → 200 — 200
 PASS signed in GET /admin/settings → 200 — 200
 PASS signed in GET /admin/team → 200 — 200
@@ -50,7 +50,8 @@ PASS the concept banner is gone — gone
 PASS the [bracket] details still to come stay visible (licence, full address, phone) — brackets kept
 PASS the new hero, the founder section and the photo placeholder are shown — shown
 PASS not indexed until the owner launches — noindex
+PASS the canonical URL is the live address (SITE_URL in src/lib/site.ts) — https://thezestysolutions.almiworld.com
 PASS the job search filters published jobs (Dubai job, Pakistan filter → no match) — no match shown
 PASS with no published job, the three labelled sample cards are back — 3 sample cards
 PASS robots.txt disallows everything until launch — User-Agent: * Disallow: /
-all PASS (54 checks)
+all PASS (55 checks)

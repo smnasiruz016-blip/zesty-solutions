@@ -1,7 +1,8 @@
 # The Zesty Solutions
 
 The site of The Zesty Solutions ("Top Talent, Zero Hassle. That's Zesty."), a licensed IT recruitment agency and an
-AlmiWorld partner agency: **thezestysolutions.com** (primary). thezestysolutions.almiworld.com and www redirect to it.
+AlmiWorld partner agency: **thezestysolutions.almiworld.com** (live address for now). thezestysolutions.com follows when the
+site is complete: one line, `SITE_HOST` in `src/lib/site.ts`, plus the Vercel/GoDaddy steps in the RR-431b report §9.
 
 > This repository is **public**. Never commit secrets, `.env` files, candidate or company contact data, CVs or database dumps.
 > `scripts/gates/public-repo-gate.mjs` fails every build that would.

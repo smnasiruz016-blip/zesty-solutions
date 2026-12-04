@@ -11,5 +11,12 @@ export const CONTACT_EMAIL = "hiring@thezestysolutions.com";
 export const FOUNDER_NAME = "Saniha Nadeem";
 export const FOUNDER_TITLE = "Founder & CEO";
 export const FOUNDER_LINKEDIN = "https://www.linkedin.com/in/saniha-nadeem-157117186";
-/** The primary domain (owner decision, 4 Dec 2026); thezestysolutions.almiworld.com redirects to it. */
-export const SITE_HOST = "thezestysolutions.com";
+/**
+ * THE ONE SETTING for the site's public address: canonical URL (metadataBase), robots, the radar's user-agent, invite links,
+ * owner-script messages. Owner decision (RR-431c, 4 Dec 2026): the site goes live on the almiworld subdomain first; the .com
+ * follows when the site is complete. To switch, change this one line to "thezestysolutions.com" (and see
+ * _handoffs/RR-431b_report.md §9 for the Vercel/GoDaddy steps). tests/unit/site-url.test.mts fails if the host is written
+ * anywhere else.
+ */
+export const SITE_HOST = "thezestysolutions.almiworld.com";
+export const SITE_URL = `https://${SITE_HOST}`;
