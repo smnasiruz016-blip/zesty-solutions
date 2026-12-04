@@ -10,6 +10,7 @@ import { AlmiWorldBar } from "@/components/almiworld/AlmiWorldBar";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { css } from "@/lib/css";
 import { APPLY, NAMES } from "@/lib/forms-text";
+import { ALL_COUNTRIES, jobCountries } from "@/lib/job-country";
 import { getPublicJobs, readPublicJobs, type PublicJob } from "@/lib/public-jobs";
 import { COMPANY_NAME, FOUNDER_LINKEDIN, FOUNDER_NAME, FOUNDER_TITLE, OEP_LICENCE } from "@/lib/site";
 
@@ -17,7 +18,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "The Zesty Solutions — Top Talent, Zero Hassle",
-  description: "The Zesty Solutions connects top tech talent from Pakistan with companies in the Middle East, the US and Europe: remote hiring, staff augmentation and onsite placements. Applicants never pay a fee.",
+  description: "The Zesty Solutions connects top tech talent from Pakistan with employers worldwide: remote hiring, staff augmentation and onsite placements. Applicants never pay a fee.",
 };
 
 // Zesty_Content_2026-12-04.md — the four service cards, word for word
@@ -75,6 +76,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
   const { jobs: all, source } = await readPublicJobs();
   const published = all?.length ?? 0;
   const shown = published ? ((await getPublicJobs({ q, country })) ?? []) : [];
+  // RR-432a (8b): every country that has a published job, never a fixed short list (src/lib/job-country.ts)
+  const countryOptions = [ALL_COUNTRIES, ...jobCountries(all ?? [])];
+  if (country && !countryOptions.includes(country)) countryOptions.push(country);
   return (
     <>
       <AlmiWorldBar />
@@ -100,7 +104,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       <div style={css("flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:20px")}>
       <span className="pill" style={css("align-self:flex-start;background:#fff;border:1px solid var(--line)")}><span style={css("width:8px;height:8px;border-radius:50%;background:#3BB273")}></span>Licensed IT recruitment · Pakistan and abroad</span>
       <h1 style={css("margin:0;font-size:62px;line-height:1.02;letter-spacing:-0.03em")}>Top Talent, Zero Hassle.<br /><span style={css("background:linear-gradient(transparent 62%,#BBF7D0 62%);padding:0 4px")}>That&apos;s Zesty.</span></h1>
-      <p style={css("margin:0;font-size:19px;line-height:1.55;color:var(--ink2);max-width:540px")}>We connect top tech talent from Pakistan with companies in the Middle East, the US and Europe, through remote hiring, staff augmentation and onsite placements.</p>
+      <p style={css("margin:0;font-size:19px;line-height:1.55;color:var(--ink2);max-width:540px")}>We connect top tech talent from Pakistan with employers worldwide, through remote hiring, staff augmentation and onsite placements.</p>
       <div style={css("display:flex;flex-wrap:wrap;gap:12px")}><a href="#jobs" className="btn btn-zest">Browse open jobs →</a><a href="#apply" className="btn btn-ghost">Drop your CV</a></div>
       <ul style={css("margin:4px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--ink2)")}>
       <li style={css("display:flex;gap:8px;align-items:center")}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Applicants never pay a fee</li>
@@ -154,7 +158,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       <div style={css("display:flex;flex-direction:column;gap:8px")}><h2 style={css("margin:0;font-size:40px")}>Open jobs</h2><p style={css("margin:0;color:var(--muted);font-size:16px")}>Every job is confirmed with the employer before it is posted, and comes down on its closing date.</p></div>
       <form role="search" action="/#jobs" method="get" style={css("display:flex;flex-wrap:wrap;gap:8px")}>
       <label htmlFor="q" className="sr">Search jobs</label><input id="q" name="q" defaultValue={q} type="search" placeholder="Role, skill or city" style={css("height:48px;padding:0 16px;border:1.5px solid #D4CCE6;border-radius:14px;font:inherit;width:240px;background:#fff")} />
-      <label htmlFor="country" className="sr">Country</label><select id="country" name="country" defaultValue={country || "All countries"} style={css("height:48px;padding:0 12px;border:1.5px solid #D4CCE6;border-radius:14px;font:inherit;background:#fff")}><option>All countries</option><option>Pakistan</option><option>Abroad</option></select>
+      <label htmlFor="country" className="sr">Country</label><select id="country" name="country" defaultValue={country || ALL_COUNTRIES} style={css("height:48px;padding:0 12px;border:1.5px solid #D4CCE6;border-radius:14px;font:inherit;background:#fff")}>{countryOptions.map((c) => <option key={c}>{c}</option>)}</select>
       <button type="submit" className="btn" style={css("border:0;background:var(--ink);color:#fff;font:inherit;font-weight:600")}>Search</button>
       </form>
       </div>

@@ -1,7 +1,7 @@
-RR-431b approved words · 2026-12-04T16:05:33.137Z · source: Zesty_Content_2026-12-04.md
+RR-431b approved words · 2026-12-04T17:29:18.172Z · source: Zesty_Content_2026-12-04.md
 PASS name: «The Zesty Solutions»
 PASS hero: «Top Talent, Zero Hassle. That's Zesty.»
-PASS sub-line: «We connect top tech talent from Pakistan with companies in the Middle East, the US and …»
+PASS sub-line: «We connect top tech talent from Pakistan with employers worldwide, through remote hirin…»
 PASS service 1: «Talent Acquisition Screened engineers, data and AI specialists for your open roles.»
 PASS service 2: «Startup Hiring Your first key hires, found fast and fitted to how startups work.»
 PASS service 3: «Team Scaling Staff augmentation when you need a team, not just one hire.»
@@ -27,8 +27,9 @@ PASS gone — the concept banner
 PASS gone — a follower count
 PASS gone — the [email] placeholder
 PASS gone — the old recruitment-lead line
+PASS gone — a limited set of regions (RR-432a: fully international, «employers worldwide»)
 PASS gone — «coming soon» links in the footer (RR-432: the privacy notice is published)
 PASS gone — the «Coming soon» CV card (RR-432: the form is open)
 PASS LinkedIn link to the founder's profile
 PASS mailto link
-PASS: all 32 checks
+PASS: all 33 checks

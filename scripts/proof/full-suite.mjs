@@ -43,9 +43,10 @@ step("gate: radar isolation", [TSX, join(ROOT, "scripts", "gates", "radar-isolat
 step("gate: admin auth", [TSX, join(ROOT, "scripts", "gates", "admin-auth-gate.mts")]);
 step("gate: private files (RR-432)", [TSX, join(ROOT, "scripts", "gates", "private-files-gate.mts")]);
 step("gate: form text = Content Pack (RR-432)", [TSX, join(ROOT, "scripts", "gates", "form-text-gate.mts")]);
+step("gate: publish needs a closing date (RR-432a)", [TSX, join(ROOT, "scripts", "gates", "publish-gate.mts")]);
 step("unit tests", ["--import", "tsx", "--test", "tests/unit/*.test.mts"]);
 step("colour contrast (every text pair ≥ 4.5:1)", [TSX, join(ROOT, "scripts", "proof", "contrast.mts")]);
-step("database tests (local throwaway)", ["--import", "tsx", "--test", "--test-concurrency=1", "tests/db/radar.test.mts", "tests/db/intake.test.mts"], { ...clean, DATABASE_URL: TEST_DB });
+step("database tests (local throwaway)", ["--import", "tsx", "--test", "--test-concurrency=1", "tests/db/radar.test.mts", "tests/db/intake.test.mts", "tests/db/owner-loads.test.mts"], { ...clean, DATABASE_URL: TEST_DB });
 step("typecheck (tsc --noEmit)", [TSC, "--noEmit"]);
 step("prisma generate", [PRISMA, "generate"]);
 const built = step("next build (no database, as a preview)", [NEXT, "build"]);
