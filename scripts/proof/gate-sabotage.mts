@@ -25,7 +25,7 @@ const FAKE_MAIL = ["jane.doe", "@", "gmail.com"].join("");
 const LI = ["https://www.", "linked", "in.com"].join("");
 const CASES: Case[] = [
   { gate: "isolation", what: "the public home page lists radar openings (prisma.opening)", expect: /src\/app\/page\.tsx:\d+ .*reads a radar\/admin table/,
-    file: "src/app/page.tsx", mutate: (s) => swap(swap(s, 'import { css } from "@/lib/css";', 'import { css } from "@/lib/css";' + nl(s) + 'import { prisma } from "@/lib/prisma";'), "  const all = await getPublicJobs();", "  const leak = await prisma.opening.findMany({ take: 3 });" + nl(s) + "  const all = leak.length ? await getPublicJobs() : await getPublicJobs();") },
+    file: "src/app/page.tsx", mutate: (s) => swap(swap(s, 'import { css } from "@/lib/css";', 'import { css } from "@/lib/css";' + nl(s) + 'import { prisma } from "@/lib/prisma";'), "  const { jobs: all, source } = await readPublicJobs();", "  const leak = await prisma.opening.findMany({ take: 3 });" + nl(s) + "  const { jobs: all, source } = leak.length ? await readPublicJobs() : await readPublicJobs();") },
   { gate: "isolation", what: "the public home page imports the radar", expect: /reaches src\/lib\/radar\/.*must never read the radar/,
     file: "src/app/page.tsx", mutate: (s) => swap(s, 'import { css } from "@/lib/css";', 'import { css } from "@/lib/css";' + nl(s) + 'import "@/lib/radar/run";') },
   { gate: "isolation", what: "public-jobs.ts stops filtering on PUBLISHED (drafts would go public)", expect: /does not limit jobs to status PUBLISHED/,

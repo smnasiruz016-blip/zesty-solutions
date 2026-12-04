@@ -1,12 +1,12 @@
-RR-431 site proof · 2026-12-04T14:41:20.378Z · http://127.0.0.1:3433
+RR-431 site proof · 2026-12-04T14:48:26.830Z · http://127.0.0.1:3433
 PASS signed out GET /admin → sign-in — 307 /admin/login
 PASS signed out GET /admin/radar → sign-in — 307 /admin/login
 PASS signed out GET /admin/openings → sign-in — 307 /admin/login
 PASS signed out GET /admin/companies → sign-in — 307 /admin/login
-PASS signed out GET /admin/companies/cmx93dbp20004qol47m49w13z → sign-in — 307 /admin/login
+PASS signed out GET /admin/companies/cmx93mfv20004qoj88te1wf1k → sign-in — 307 /admin/login
 PASS signed out GET /admin/leads → sign-in — 307 /admin/login
 PASS signed out GET /admin/jobs → sign-in — 307 /admin/login
-PASS signed out GET /admin/jobs/cmx93dbpf0008qol4q1hamrhe → sign-in — 307 /admin/login
+PASS signed out GET /admin/jobs/cmx93mfv90008qoj8s3a7k8c1 → sign-in — 307 /admin/login
 PASS signed out GET /admin/runs → sign-in — 307 /admin/login
 PASS signed out GET /admin/settings → sign-in — 307 /admin/login
 PASS signed out GET /admin/team → sign-in — 307 /admin/login
@@ -29,10 +29,10 @@ PASS signed in GET /admin → 200 — 200
 PASS signed in GET /admin/radar → 200 — 200
 PASS signed in GET /admin/openings → 200 — 200
 PASS signed in GET /admin/companies → 200 — 200
-PASS signed in GET /admin/companies/cmx93dbp20004qol47m49w13z → 200 — 200
+PASS signed in GET /admin/companies/cmx93mfv20004qoj88te1wf1k → 200 — 200
 PASS signed in GET /admin/leads → 200 — 200
 PASS signed in GET /admin/jobs → 200 — 200
-PASS signed in GET /admin/jobs/cmx93dbpf0008qol4q1hamrhe → 200 — 200
+PASS signed in GET /admin/jobs/cmx93mfv90008qoj8s3a7k8c1 → 200 — 200
 PASS signed in GET /admin/runs → 200 — 200
 PASS signed in GET /admin/settings → 200 — 200
 PASS signed in GET /admin/team → 200 — 200
@@ -41,6 +41,7 @@ PASS the companies page shows BROKEN with the reason, never «0 jobs» — BROKE
 PASS signed in GET /api/admin/health → 200 — 200
 PASS admin pages are never cached for reuse (no-store / no-cache, never public) and noindex — private, no-store · noindex, nofollow
 PASS GET / → 200 — 200
+PASS the home page read its jobs from the database (not the sample fallback) — db
 PASS the public page does not show the radar opening (not even in its data scripts) — absent
 PASS the public page does not show a draft job — absent
 PASS a published job is shown, and the sample cards step aside — shown
@@ -52,4 +53,4 @@ PASS not indexed until the owner launches — noindex
 PASS the job search filters published jobs (Dubai job, Pakistan filter → no match) — no match shown
 PASS with no published job, the three labelled sample cards are back — 3 sample cards
 PASS robots.txt disallows everything until launch — User-Agent: * Disallow: /
-all PASS (53 checks)
+all PASS (54 checks)
