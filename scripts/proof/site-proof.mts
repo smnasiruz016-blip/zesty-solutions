@@ -106,9 +106,11 @@ check(home.status === 200, "GET / → 200", String(home.status));
 check(!h.includes("RADAR-CANARY") && !(await (await get("/")).text()).includes("RADAR-CANARY"), "the public page does not show the radar opening (not even in its data scripts)", h.includes("RADAR-CANARY") ? "LEAKED" : "absent");
 check(!h.includes("DRAFT-CANARY"), "the public page does not show a draft job", h.includes("DRAFT-CANARY") ? "LEAKED" : "absent");
 check(h.includes("LIVE-PROOF Flutter Developer") && !h.includes("Sample listing"), "a published job is shown, and the sample cards step aside", h.includes("LIVE-PROOF") ? "shown" : "missing");
-check(h.includes("Coming soon — email us your CV at [email]") && !/<form[^>]*>[\s\S]*type="file"/.test(h), "the CV form is «Coming soon — email us your CV at [email]», no upload form", h.includes("Coming soon — email us your CV") ? "coming soon" : "missing");
+const t = h.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#x27;|&apos;/g, "'"); // the words alone, without tags
+check(t.includes("Coming soon — email us your CV at hiring@thezestysolutions.com") && !/<form[^>]*>[\s\S]*type="file"/.test(h), "the CV form is «Coming soon — email us your CV at hiring@thezestysolutions.com», no upload form", t.includes("Coming soon — email us your CV") ? "coming soon" : "missing");
 check(!h.includes("Concept preview"), "the concept banner is gone", h.includes("Concept preview") ? "still there" : "gone");
-check(h.includes("OEP Licence No. [number]") && h.includes("[Office address] · [Phone] · [Email]"), "the [bracket] details stay visible", "brackets kept");
+check(t.includes("OEP Licence No. [number]") && t.includes("[Full address], DHA Phase 8, Lahore · [Phone]"), "the [bracket] details still to come stay visible (licence, full address, phone)", "brackets kept");
+check(t.includes("Top Talent, Zero Hassle. That's Zesty.") && t.includes("About the founder") && /data-founder-photo="placeholder"/.test(h), "the new hero, the founder section and the photo placeholder are shown", "shown");
 check(/<meta name="robots" content="noindex, nofollow"/.test(h), "not indexed until the owner launches", /noindex/.test(h) ? "noindex" : "indexable");
 const search = await visible(await get("/?q=flutter&country=Pakistan"));
 check(!search.includes("LIVE-PROOF") && search.includes("No open job matches that search"), "the job search filters published jobs (Dubai job, Pakistan filter → no match)", search.includes("No open job matches") ? "no match shown" : "?");

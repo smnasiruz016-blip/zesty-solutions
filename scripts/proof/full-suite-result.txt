@@ -1,13 +1,14 @@
-RR-431 full suite · 2026-12-04T13:45:16.876Z · node v24.15.0
-PASS gate: public repo (exit 0, 0 s) ✓ PUBLIC REPO GATE: 75 files checked — no secret, .env, dump, CV, data file, personal email or phone number; no email sender; no forbidden source.
-PASS gate: radar isolation (exit 0, 0 s) ✓ RADAR ISOLATION GATE: 3 public pages/routes and 8 files they reach — none reads the radar or the admin; public jobs come only from published, not-yet-closed jobs.
+RR-431 full suite · 2026-12-04T14:40:32.859Z · node v24.15.0
+PASS gate: public repo (exit 0, 0 s) ✓ PUBLIC REPO GATE: 81 files checked — no secret, .env, dump, CV, data file, personal email or phone number; no email sender; no forbidden source.
+PASS gate: radar isolation (exit 0, 0 s) ✓ RADAR ISOLATION GATE: 3 public pages/routes and 9 files they reach — none reads the radar or the admin; public jobs come only from published, not-yet-closed jobs.
 PASS gate: admin auth (exit 0, 0 s) ✓ ADMIN AUTH GATE: 11 admin pages, every server action and every admin API route check the staff session first; the cron route needs CRON_SECRET; no sign-up page.
-PASS unit tests (exit 0, 1 s) ℹ pass 44 | ℹ fail 0
-PASS database tests (local throwaway) (exit 0, 2 s) ℹ pass 7 | ℹ fail 0
-PASS typecheck (tsc --noEmit) (exit 0, 1 s) 
-PASS prisma generate (exit 0, 1 s) Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
-PASS next build (no database, as a preview) (exit 0, 10 s) ✓ Generating static pages using 15 workers (3/3) in 209ms | Route (app)
-PASS live site proof (next start + local database) (exit 0, 12 s) PASS robots.txt disallows everything until launch — User-Agent: * Disallow: / | all PASS (52 checks)
-PASS promo words (only the agreed changes) (exit 0, 0 s) PASS: every difference is one of the 14 agreed changes
-PASS gate sabotage (each gate RED once, then GREEN) (exit 0, 5 s) PASS [public-repo] an email-sending package added to package.json | 11/11 planted failures RED for the right reason, then GREEN
+PASS unit tests (exit 0, 1 s) ℹ pass 48 | ℹ fail 0
+PASS colour contrast (every text pair ≥ 4.5:1) (exit 0, 1 s) PASS 6.49:1  #166534 on #DCFCE7  — admin health: working | PASS 7.91:1  #5B21B6 on #F3EEFF  — admin health: empty
+PASS database tests (local throwaway) (exit 0, 5 s) ℹ pass 7 | ℹ fail 0
+PASS typecheck (tsc --noEmit) (exit 0, 4 s) 
+PASS prisma generate (exit 0, 3 s) Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+PASS next build (no database, as a preview) (exit 0, 31 s) ✓ Generating static pages using 15 workers (3/3) in 440ms | Route (app)
+PASS live site proof (next start + local database) (exit 0, 7 s) PASS robots.txt disallows everything until launch — User-Agent: * Disallow: / | all PASS (53 checks)
+PASS promo words (only the agreed changes) (exit 0, 0 s) PASS mailto link | PASS: all 26 checks
+PASS gate sabotage (each gate RED once, then GREEN) (exit 0, 11 s) PASS [public-repo] an email-sending package added to package.json | 14/14 planted failures RED for the right reason, then GREEN
 all steps PASS

@@ -1,16 +1,28 @@
-RR-431 promo words · 2026-12-04T13:45:46.198Z · 170 text lines in the promo, 166 on the site, 161 identical and in the same order
-  agreed - promo: Concept preview for discussion — not live yet. Items in [brackets] are details still to be filled in.
-  agreed + site:  Coming soon
-  agreed + site:  Coming soon — email us your CV at [email]
-  agreed + site:  The online CV form opens once our privacy notice is published. Until then, email your CV and we will reply. Free, and you can ask us to delete it any time.
-  agreed - promo: Full name
-  agreed - promo: Email or WhatsApp number
-  agreed - promo: Your CV (PDF, Word or a photo)
-  agreed - promo: I agree that Zesty Solutions may keep my CV for 6 months to match me with jobs, and share it with an employer only after asking me. I can delete it at any time.
-  agreed - promo: Keep me in the talent pool for 12 months (optional).
-  agreed - promo: Send my CV
-  agreed + site:  Privacy notice (coming soon)
-  agreed + site:  Delete my data (coming soon)
-  agreed - promo: Privacy notice
-  agreed - promo: Delete my data
-PASS: every difference is one of the 14 agreed changes
+RR-431b approved words · 2026-12-04T14:41:27.099Z · source: Zesty_Content_2026-12-04.md
+PASS name: «The Zesty Solutions»
+PASS hero: «Top Talent, Zero Hassle. That's Zesty.»
+PASS sub-line: «We connect top tech talent from Pakistan with companies in the Middle East, the US and …»
+PASS service 1: «Talent Acquisition Screened engineers, data and AI specialists for your open roles.»
+PASS service 2: «Startup Hiring Your first key hires, found fast and fitted to how startups work.»
+PASS service 3: «Team Scaling Staff augmentation when you need a team, not just one hire.»
+PASS service 4: «Global Talent Remote professionals from Pakistan for MENA and US companies.»
+PASS founder heading: «About the founder»
+PASS founder name: «Saniha Nadeem — Founder & CEO»
+PASS founder text: «Saniha is a Lahore-based recruiter and HR professional who has worked in human resource…»
+PASS founder quote: «"Recruitment is much more than matching CVs with job descriptions. It is about understa…»
+PASS photo placeholder: «Photo coming soon»
+PASS email: «hiring@thezestysolutions.com»
+PASS office area: «DHA Phase 8, Lahore»
+PASS CV form: «Coming soon — email us your CV at hiring@thezestysolutions.com»
+PASS bracket: OEP licence: «OEP Licence No. [number]»
+PASS bracket: full address: «[Full address], DHA Phase 8, Lahore»
+PASS bracket: phone: «[Phone]»
+PASS gone — the old name without «The»
+PASS gone — the old hero
+PASS gone — the concept banner
+PASS gone — a follower count
+PASS gone — the [email] placeholder
+PASS gone — the old recruitment-lead line
+PASS LinkedIn link to the founder's profile
+PASS mailto link
+PASS: all 26 checks

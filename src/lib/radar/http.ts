@@ -2,7 +2,7 @@
 // per run (the caller never retries inside a run), a size cap, and the provider's Retry-After honoured on 429.
 import type { AdapterOptions, FailKind } from "./types";
 
-export const USER_AGENT = "ZestyRadar/1.0 (+https://thezestysolutions.almiworld.com; reads public job boards once a day)";
+export const USER_AGENT = "ZestyRadar/1.0 (+https://thezestysolutions.com; reads public job boards once a day)";
 export const TIMEOUT_MS = 20_000;
 export const MAX_BYTES = 20 * 1024 * 1024;
 

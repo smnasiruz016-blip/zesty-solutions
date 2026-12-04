@@ -1,4 +1,4 @@
-// RR-431 · the full local suite, run once at the end: the three gates, unit tests, database tests, typecheck, a production
+// RR-431/431b · the full local suite, run once at the end: the three gates, unit tests, database tests, typecheck, a production
 // build WITHOUT a database (as a Vercel preview builds it), then the built site served locally against a throwaway database for
 // the live HTTP proof and the promo word check, and finally the gate sabotage (RED once, then GREEN).
 //   env: SUITE_DATABASE_URL=postgresql://postgres@127.0.0.1:PORT/zesty_test  SUITE_PROOF_DATABASE_URL=…/zesty_proof
@@ -41,7 +41,8 @@ function step(name, cmd, env = clean) {
 step("gate: public repo", [join(ROOT, "scripts", "gates", "public-repo-gate.mjs")]);
 step("gate: radar isolation", [TSX, join(ROOT, "scripts", "gates", "radar-isolation-gate.mts")]);
 step("gate: admin auth", [TSX, join(ROOT, "scripts", "gates", "admin-auth-gate.mts")]);
-step("unit tests", ["--import", "tsx", "--test", "tests/unit/adapters.test.mts", "tests/unit/radar-units.test.mts"]);
+step("unit tests", ["--import", "tsx", "--test", "tests/unit/*.test.mts"]);
+step("colour contrast (every text pair ≥ 4.5:1)", [TSX, join(ROOT, "scripts", "proof", "contrast.mts")]);
 step("database tests (local throwaway)", ["--import", "tsx", "--test", "--test-concurrency=1", "tests/db/radar.test.mts"], { ...clean, DATABASE_URL: TEST_DB });
 step("typecheck (tsc --noEmit)", [TSC, "--noEmit"]);
 step("prisma generate", [PRISMA, "generate"]);

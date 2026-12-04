@@ -7,8 +7,8 @@ const indexable = process.env.ZESTY_INDEXABLE === "1";
 
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${SITE_HOST}`),
-  title: "Zesty Solutions — IT Recruitment in Pakistan and Abroad",
-  description: "Zesty Solutions: licensed IT recruitment for developers, QA, data and cloud specialists — jobs in Pakistan and abroad. Applicants never pay a fee.",
+  title: "The Zesty Solutions — Top Talent, Zero Hassle",
+  description: "The Zesty Solutions connects top tech talent from Pakistan with companies in the Middle East, the US and Europe: remote hiring, staff augmentation and onsite placements. Applicants never pay a fee.",
   robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
 };
 

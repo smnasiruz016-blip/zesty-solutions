@@ -1,9 +1,22 @@
 // Hidden prompts for the owner's scripts: what is typed is never shown, printed, logged or stored.
 import { stdin, stdout } from "node:process";
 
+/** True when the answer comes from a pipe (another program), not a keyboard. Nothing piped is ever shown. */
+export const piped = !stdin.isTTY;
+
 export function hiddenPrompt(question: string): Promise<string> {
+  // Piped: read the first line of stdin, show nothing. Lets a value travel program → program without screen or disk.
+  if (piped) {
+    return new Promise((resolve, reject) => {
+      let buf = "";
+      stdin.setEncoding("utf8");
+      const finish = () => { stdin.removeAllListeners("data"); stdin.pause(); resolve(buf.split(/\r?\n/)[0] ?? ""); };
+      stdin.on("data", (c: string) => { buf += c; if (/\r?\n/.test(buf)) finish(); });
+      stdin.on("end", finish);
+      stdin.on("error", reject);
+    });
+  }
   return new Promise((resolve, reject) => {
-    if (!stdin.isTTY) return reject(new Error("run this in a terminal window (a hidden prompt needs a keyboard)"));
     stdout.write(question);
     stdin.setRawMode(true);
     stdin.resume();

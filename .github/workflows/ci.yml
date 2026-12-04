@@ -35,7 +35,9 @@ jobs:
       - name: gate — admin auth (every admin page, action and API checks the session)
         run: npx tsx scripts/gates/admin-auth-gate.mts
       - name: unit tests
-        run: node --import tsx --test tests/unit/adapters.test.mts tests/unit/radar-units.test.mts
+        run: node --import tsx --test "tests/unit/*.test.mts"
+      - name: colour contrast (every text pair at least 4.5:1)
+        run: npx tsx scripts/proof/contrast.mts
       - name: database tests (throwaway service database)
         env:
           DATABASE_URL: postgresql://postgres@127.0.0.1:5432/zesty_test

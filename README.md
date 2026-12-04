@@ -1,15 +1,16 @@
-# Zesty Solutions
+# The Zesty Solutions
 
-The site of Zesty Solutions, a licensed IT recruitment agency and an AlmiWorld partner agency:
-**thezestysolutions.almiworld.com**.
+The site of The Zesty Solutions ("Top Talent, Zero Hassle. That's Zesty."), a licensed IT recruitment agency and an
+AlmiWorld partner agency: **thezestysolutions.com** (primary). thezestysolutions.almiworld.com and www redirect to it.
 
 > This repository is **public**. Never commit secrets, `.env` files, candidate or company contact data, CVs or database dumps.
 > `scripts/gates/public-repo-gate.mjs` fails every build that would.
 
 ## What is in it
 
-- **Public home page** (`/`): the owner-approved promo, same look and words. Its [bracket] details come from
-  `src/lib/site.ts` and stay visible until the owner sends the real ones. The CV form says "Coming soon".
+- **Public home page** (`/`): the owner-approved promo layout, with the name, tagline, services, founder section, contact
+  details and violet/green brand of `C:\Projects\_handoffs\Zesty_Content_2026-12-04.md`. The details still to come
+  (OEP licence number, full address, phone) come from `src/lib/site.ts` and stay visible as [brackets]. The CV form says "Coming soon".
   The sample job cards stay labelled "Sample listing" until a real job is published. Jobs come only from published jobs
   whose closing date has not passed (`src/lib/public-jobs.ts`). The page is not indexed until `ZESTY_INDEXABLE=1`.
 - **Admin** (`/admin`): private, invited staff accounts only. There is no sign-up.
@@ -35,15 +36,18 @@ The site of Zesty Solutions, a licensed IT recruitment agency and an AlmiWorld p
 
 The values are never written here: only the names are listed.
 
-- `DATABASE_URL`: Neon pooled connection string, with `?sslmode=require&pgbouncer=true`.
-- `DATABASE_URL_UNPOOLED`: Neon direct connection string.
+- `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (and the other `POSTGRES_*`/`PG*` names): set by the Vercel Marketplace Neon
+  integration (database `zesty-solutions`). `src/lib/db-url.ts` adds `pgbouncer=true` to the pooled address and drops
+  `channel_binding` in code; nobody copies a connection string by hand.
 - `CRON_SECRET`: a long random value. Vercel Cron sends it, and the cron route refuses every call without it.
 - `ZESTY_INDEXABLE`: optional. Set it to `1` only at launch.
 
 ## Owner scripts
 
 Each script does a dry run by default. It writes only when BOTH the `--confirm` flag and `ZESTY_DB_WRITE=yes` are set.
-Secrets are typed into hidden prompts.
+Secrets are typed into hidden prompts. A Neon address is reached over **port 443** (`scripts/owner/db-443.mts`), because
+Neon does not answer on port 5432 from the owner's network. `migrate.mts` records migrations in Prisma's own
+`_prisma_migrations` table, exactly as `prisma migrate deploy` does.
 
 ```powershell
 npx.cmd tsx scripts/owner/migrate.mts                                    # dry run: pending migrations

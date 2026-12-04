@@ -11,7 +11,7 @@ export default async function LoginPage({ searchParams }: { searchParams: SP }) 
     <div className="center">
       <div className="panel">
         <h1>Zesty staff sign-in</h1>
-        <p className="muted" style={{ margin: 0 }}>For invited Zesty Solutions staff only. There is no public sign-up.</p>
+        <p className="muted" style={{ margin: 0 }}>For invited The Zesty Solutions staff only. There is no public sign-up.</p>
         <Flash error={one(sp.error).slice(0, 200)} />
         <form action={login} className="panel" style={{ border: 0, padding: 0 }}>
           <label>Email<input type="email" name="email" autoComplete="username" required /></label>

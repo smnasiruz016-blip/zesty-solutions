@@ -16,16 +16,16 @@ export default async function Team({ searchParams }: { searchParams: SP }) {
   ]);
   const token = isOwner ? one(sp.invite).slice(0, 100) : "";
   const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "thezestysolutions.almiworld.com"}`;
+  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "thezestysolutions.com"}`;
   return (
     <AdminShell name={me.name} active="/admin/team">
       <h1>Team</h1>
       <Flash msg={one(sp.msg).slice(0, 300)} />
       {token ? (
-        <div className="panel" style={{ borderColor: "#FF7A1A" }}>
+        <div className="panel" style={{ borderColor: "#6D28D9" }}>
           <h2>Invite link — shown once</h2>
           <p style={{ margin: 0 }}>Copy it and send it to the person yourself. It works once, for 72 hours. No email is sent by the system.</p>
-          <code style={{ wordBreak: "break-all", background: "#FFF4E8", padding: 10, borderRadius: 10 }}>{`${origin}/admin/invite/${token}`}</code>
+          <code style={{ wordBreak: "break-all", background: "#F5F3FF", padding: 10, borderRadius: 10 }}>{`${origin}/admin/invite/${token}`}</code>
         </div>
       ) : null}
       <table>

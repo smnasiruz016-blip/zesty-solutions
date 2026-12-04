@@ -2,10 +2,16 @@
 //   Dry run (default):  npx.cmd tsx scripts/owner/create-admin.mts --email you@example.com --name "Your Name"
 //   Write:              $env:ZESTY_DB_WRITE="yes"; npx.cmd tsx scripts/owner/create-admin.mts --email you@example.com --name "Your Name" --confirm
 // The database address and the password are typed into hidden prompts. Neither is printed, logged or stored anywhere but as
-// the bcrypt hash of the password in the database.
-import { PrismaClient } from "@prisma/client";
+// the bcrypt hash of the password in the database. A Neon address is reached over port 443 (scripts/owner/db-443.mts).
 import { hashPassword, passwordProblem } from "../../src/lib/auth/password.ts";
-import { arg, describeDb, hiddenPrompt, writeAllowed } from "./prompt.mts";
+import { isNeon, ownerPrisma } from "./db-443.mts";
+import { arg, describeDb, hiddenPrompt, piped, writeAllowed } from "./prompt.mts";
+
+// the owner types the address and the password at a keyboard: this script never takes them from a pipe
+if (piped) {
+  console.error("Run this in a terminal window and type the answers: create-admin never reads from a pipe. Nothing was done.");
+  process.exit(1);
+}
 
 const argv = process.argv.slice(2);
 const write = writeAllowed(argv);
@@ -16,15 +22,15 @@ if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !name) {
   process.exit(1);
 }
 
-const url = (await hiddenPrompt("Database address (Neon «pooled» connection string; hidden): ")).trim();
+const url = (await hiddenPrompt("Database address (Neon connection string; hidden): ")).trim();
 if (!/^postgres(ql)?:\/\//.test(url)) {
   console.error("That is not a postgres address. Nothing was done.");
   process.exit(1);
 }
-console.log(`Database: ${describeDb(url)}`);
+console.log(`Database: ${describeDb(url)}${isNeon(url) ? " · over port 443" : ""}`);
 console.log(write ? "Mode: WRITE (--confirm and ZESTY_DB_WRITE=yes are both set)" : "Mode: dry run (nothing is written)");
 
-const db = new PrismaClient({ datasources: { db: { url } } });
+const db = ownerPrisma(url); // Neon over port 443 (scripts/owner/db-443.mts)
 try {
   const existing = await db.adminUser.findUnique({ where: { email }, select: { id: true } });
   if (existing) {
@@ -48,7 +54,7 @@ try {
     process.exit(1);
   }
   await db.adminUser.create({ data: { email, name, role: "OWNER", passwordHash: await hashPassword(pw) } });
-  console.log(`Created the OWNER account ${email}. Sign in at https://thezestysolutions.almiworld.com/admin/login`);
+  console.log(`Created the OWNER account ${email}. Sign in at /admin/login on the site (https://thezestysolutions.com/admin/login once its DNS is set)`);
 } catch (e) {
   const msg = e instanceof Error ? e.message.split("\n").filter((l) => !/postgres(ql)?:\/\//.test(l)).slice(-2).join(" ") : "unknown error";
   console.error(`Failed: ${msg}`);

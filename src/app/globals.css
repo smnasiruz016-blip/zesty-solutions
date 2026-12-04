@@ -1,5 +1,5 @@
 /* The approved promo's stylesheet, word for word (C:\Projects\zesty-promo\index.html, 4 Dec 2026). Admin styles: admin.css. */
-:root{--ink:#14112B;--ink2:#3B3757;--muted:#5D5A78;--bg:#FFFBF3;--card:#FFFFFF;--line:#ECE6DA;--zest:#FF7A1A;--zest-d:#C2500A;--lime:#B9E23A;--violet:#5B3FD9;--soft:#FFF0E0}
+:root{--ink:#14112B;--ink2:#3B3757;--muted:#5D5A78;--bg:#FAF8FF;--card:#FFFFFF;--line:#E9E3F5;--zest:#6D28D9;--zest-d:#5B21B6;--lime:#4ADE80;--violet:#5B21B6;--soft:#F3EEFF}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--ink)}
@@ -9,13 +9,13 @@ img{max-width:100%;display:block}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:14px;font-weight:600;text-decoration:none;font-size:16px;transition:transform .15s ease,box-shadow .15s ease;cursor:pointer}
 .btn:hover{transform:translateY(-2px)}
-.btn-zest{background:var(--zest);color:#1A0A00;box-shadow:0 8px 20px rgba(255,122,26,.35)}
-.btn-zest:hover{color:#1A0A00;box-shadow:0 12px 26px rgba(255,122,26,.45)}
-.btn-ghost{background:#fff;color:var(--ink);border:1.5px solid #D9D1C2}
+.btn-zest{background:var(--zest);color:#FFFFFF;box-shadow:0 8px 20px rgba(109,40,217,.30)}
+.btn-zest:hover{color:#FFFFFF;box-shadow:0 12px 26px rgba(109,40,217,.40)}
+.btn-ghost{background:#fff;color:var(--ink);border:1.5px solid #D4CCE6}
 .btn-ghost:hover{color:var(--ink)}
 .pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px}
-.tag{font-size:13px;background:#F4EFE6;padding:4px 10px;border-radius:8px}
+.tag{font-size:13px;background:#F3F0FA;padding:4px 10px;border-radius:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .blob{position:absolute;border-radius:50%;z-index:0}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}

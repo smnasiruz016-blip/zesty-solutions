@@ -22,6 +22,7 @@ type Case = { gate: keyof typeof GATES; what: string; expect: RegExp } & ({ file
 // built from parts so this file never carries the literal it plants
 const FAKE_DB = ["postgresql://zesty", ":not-a-real-pass", "word@db.invalid.example/zesty"].join("");
 const FAKE_MAIL = ["jane.doe", "@", "gmail.com"].join("");
+const LI = ["https://www.", "linked", "in.com"].join("");
 const CASES: Case[] = [
   { gate: "isolation", what: "the public home page lists radar openings (prisma.opening)", expect: /src\/app\/page\.tsx:\d+ .*reads a radar\/admin table/,
     file: "src/app/page.tsx", mutate: (s) => swap(swap(s, 'import { css } from "@/lib/css";', 'import { css } from "@/lib/css";' + nl(s) + 'import { prisma } from "@/lib/prisma";'), "  const all = await getPublicJobs();", "  const leak = await prisma.opening.findMany({ take: 3 });" + nl(s) + "  const all = leak.length ? await getPublicJobs() : await getPublicJobs();") },
@@ -43,6 +44,13 @@ const CASES: Case[] = [
     plant: "leads/contacts.csv", content: `name,email\nJane Doe,${FAKE_MAIL}\n` },
   { gate: "public-repo", what: "a CV document added", expect: /docs\/candidate-cv\.pdf: a document/,
     plant: "docs/candidate-cv.pdf", content: "%PDF-1.4 fake\n" },
+  // RR-431b: the two narrow exemptions (the agency's business email domain, the founder's profile link in site.ts) stay narrow
+  { gate: "public-repo", what: "a LinkedIn jobs URL in the radar code (the profile-link exemption does not reach it)", expect: /src\/lib\/radar\/extra-source\.ts:1: a URL of a source the radar must not read/,
+    plant: "src/lib/radar/extra-source.ts", content: `export const SOURCE = "${LI}/jobs/search?keywords=developer";\n` },
+  { gate: "public-repo", what: "site.ts's LinkedIn link turned from a profile into a jobs page", expect: /src\/lib\/site\.ts:\d+: a URL of a source the radar must not read/,
+    file: "src/lib/site.ts", mutate: (s) => swap(s, `${LI}/in/saniha-nadeem-157117186`, `${LI}/jobs/view/123456`) },
+  { gate: "public-repo", what: "a personal email in place of the business mailbox", expect: /src\/lib\/site\.ts:\d+: an email address/,
+    file: "src/lib/site.ts", mutate: (s) => swap(s, '"hiring@thezestysolutions.com"', `"${FAKE_MAIL}"`) },
   { gate: "public-repo", what: "an email-sending package added to package.json", expect: /«nodemailer» sends email/,
     file: "package.json", mutate: (s) => swap(s, '"bcryptjs": "^3.0.3",', '"bcryptjs": "^3.0.3",' + nl(s) + '    "nodemailer": "^6.9.0",') },
 ];

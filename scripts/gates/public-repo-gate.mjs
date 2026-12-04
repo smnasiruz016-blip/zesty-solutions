@@ -52,7 +52,8 @@ const SECRETS = [
 ];
 // placeholders and fixed, non-personal addresses that may appear in code and docs
 // reserved test names (RFC 2606: example.*, *.example, *.invalid, *.test) and fixed, non-personal addresses
-const EMAIL_OK = /@(example\.(com|org|net)|([A-Za-z0-9-]+\.)*(example|invalid|test)|anthropic\.com|users\.noreply\.github\.com)$/i;
+// the agency's own business mailboxes (thezestysolutions.com, RR-431b) are public business details, not personal data
+const EMAIL_OK = /@(example\.(com|org|net)|([A-Za-z0-9-]+\.)*(example|invalid|test)|thezestysolutions\.com|anthropic\.com|users\.noreply\.github\.com)$/i;
 // a test line may carry an obviously fake email or phone number if it says so (never a secret: secrets have no exemption)
 const SYNTHETIC = /synthetic-test-data/;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
@@ -80,7 +81,10 @@ for (const d of Object.keys(deps)) if (/^(resend|nodemailer|@sendgrid\/|postmark
 const BANNED_SOURCE = /https?:\/\/[^\s"'`]*\b(linkedin\.com|jooble\.org|jooble\.com|adzuna\.|remotive\.(com|io))/i;
 for (const f of files.filter((x) => x.startsWith("src/"))) {
   const s = readFileSync(join(ROOT, f), "utf8");
-  s.split(/\r?\n/).forEach((line, i) => { if (BANNED_SOURCE.test(line)) v.push(`${f}:${i + 1}: a URL of a source the radar must not read (LinkedIn, Jooble, Adzuna, Remotive — spec §3)`); });
+  // one exception (RR-431b): the founder's public LinkedIn PROFILE link, in src/lib/site.ts only — a link people click, never a
+  // source the radar reads. Any other LinkedIn URL (jobs, search, company pages) and any LinkedIn URL elsewhere still fails.
+  const profileLink = (line) => f === "src/lib/site.ts" && /^\s*export const FOUNDER_LINKEDIN = "https:\/\/www\.linkedin\.com\/in\/[A-Za-z0-9-]+\/?";\s*$/.test(line);
+  s.split(/\r?\n/).forEach((line, i) => { if (BANNED_SOURCE.test(line) && !profileLink(line)) v.push(`${f}:${i + 1}: a URL of a source the radar must not read (LinkedIn, Jooble, Adzuna, Remotive — spec §3)`); });
 }
 
 if (v.length) {
