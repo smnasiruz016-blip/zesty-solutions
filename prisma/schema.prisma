@@ -72,6 +72,14 @@ enum Ats {
   ASHBY
   WORKABLE
   SMARTRECRUITERS
+  // RR-434: seven more public feeds (src/lib/radar/adapters-more.ts)
+  MANATAL
+  RECRUITEE
+  BREEZY
+  PERSONIO
+  BAMBOOHR
+  TEAMTAILOR
+  HIREHIVE
   MANUAL // no public board we can read: leads are added by hand
 }
 
@@ -110,6 +118,7 @@ model Company {
   baselineDoneAt      DateTime? // the first good fetch: jobs already open then are not "new"
   createdAt           DateTime    @default(now())
   updatedAt           DateTime    @updatedAt
+  contactedAt         DateTime? // RR-434: when the status became CONTACTED ("Follow up" after 5 days without a reply)
   openings            Opening[]
   jobs                Job[]
 
@@ -241,6 +250,9 @@ model Application {
   jobTitle        String? // the job's title when they applied (kept if the job closes)
   manageTokenHash String         @unique // sha256 of the private "Manage or delete my application" link's secret
   outreach        WorkerStatus   @default(NEW) // RR-433: the same contact steps as every other worker (admin "Workers")
+  contactedAt     DateTime? // RR-434: when outreach became contacted / replied / placed (Follow up, weekly summary)
+  repliedAt       DateTime?
+  placedAt        DateTime?
   file            StoredFile?
 
   @@index([status])
@@ -297,6 +309,8 @@ model StoredFile {
   application   Application?   @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   requestId     String?        @unique
   request       TalentRequest? @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  workerId      String?        @unique // RR-434: a CV uploaded in "Import workers" (bulk CV upload)
+  worker        Worker?        @relation(fields: [workerId], references: [id], onDelete: Cascade)
 }
 
 // A file on its way in, sent in pieces: a Vercel request body is at most 4.5 MB and a CV may be 5 MB. It becomes a StoredFile
@@ -367,6 +381,11 @@ model Worker {
   hnItemId     Int?         @unique // the post's id: a re-run never adds the same post twice
   hnMonth      String? // "December 2026", from the thread's title
   postUrl      String?
+  // RR-434
+  contactedAt  DateTime? // when the status became contacted ("Follow up" after 5 days without a reply)
+  repliedAt    DateTime?
+  placedAt     DateTime?
+  cvFile       StoredFile? // a CV from the bulk upload, stored privately like the Apply form's
 
   @@index([status])
   @@index([category])

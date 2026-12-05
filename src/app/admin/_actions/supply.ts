@@ -9,6 +9,7 @@ import { APPLY, CATEGORIES } from "@/lib/forms-text";
 import { prisma } from "@/lib/prisma";
 import { addManualWorker, parseWorkerKey } from "@/lib/supply/workers";
 import { WORKER_STATUSES } from "@/lib/supply/text";
+import { statusDates } from "@/lib/supply/follow-up";
 
 const s = (f: FormData, k: string, max = 2000) => String(f.get(k) ?? "").trim().slice(0, max);
 const go = (path: string, msg: string): never => redirect(`${path}?msg=${encodeURIComponent(msg)}`);
@@ -19,11 +20,39 @@ export async function updateWorker(formData: FormData) {
   const k = parseWorkerKey(key);
   const st = s(formData, "status", 20);
   if (!k || !(WORKER_STATUSES as string[]).includes(st)) go(`/admin/workers/${key}`, "Choose a status.");
-  const data = { notes: s(formData, "notes", 20_000) };
+  const now = new Date();
+  const before = k!.kind === "application"
+    ? await prisma.application.findUnique({ where: { id: k!.id }, select: { contactedAt: true, repliedAt: true, placedAt: true } })
+    : await prisma.worker.findUnique({ where: { id: k!.id }, select: { contactedAt: true, repliedAt: true, placedAt: true } });
+  // RR-434: the day a status was first reached ("Follow up" and the weekly summary read these)
+  const data = { notes: s(formData, "notes", 20_000), ...statusDates(st as WorkerStatus, before, now) };
   if (k!.kind === "application") await prisma.application.update({ where: { id: k!.id }, data: { ...data, outreach: st as WorkerStatus } });
   else await prisma.worker.update({ where: { id: k!.id }, data: { ...data, status: st as WorkerStatus } });
   revalidatePath("/admin/workers");
   go(`/admin/workers/${key}`, "Saved.");
+}
+
+/** RR-434 · "Mark contacted": one click on any worker. The status becomes contacted (a later status is kept) and the day is
+ * kept for "Follow up". Nothing is sent. */
+export async function markContacted(formData: FormData) {
+  await requireAdmin();
+  const key = s(formData, "key", 50);
+  const from = s(formData, "from", 200).startsWith("/admin") ? s(formData, "from", 200) : "/admin/workers";
+  const k = parseWorkerKey(key);
+  if (!k) go(from, "Not found.");
+  const now = new Date();
+  const after = (st: WorkerStatus): WorkerStatus => (st === "NEW" ? "CONTACTED" : st);
+  if (k!.kind === "application") {
+    const a = await prisma.application.findUnique({ where: { id: k!.id }, select: { outreach: true } });
+    if (!a) go(from, "Not found.");
+    await prisma.application.update({ where: { id: k!.id }, data: { outreach: after(a!.outreach), contactedAt: now } });
+  } else {
+    const w = await prisma.worker.findUnique({ where: { id: k!.id }, select: { status: true } });
+    if (!w) go(from, "Not found.");
+    await prisma.worker.update({ where: { id: k!.id }, data: { status: after(w!.status), contactedAt: now } });
+  }
+  revalidatePath("/admin", "layout");
+  go(from, "Marked contacted.");
 }
 
 export async function removeWorker(formData: FormData) {

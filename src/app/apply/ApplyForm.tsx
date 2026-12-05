@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { ACCEPT, MAX_FILE_BYTES } from "@/lib/intake/files";
 import { postJson, uploadFile } from "@/lib/intake/client-upload";
 import { parseResumeText } from "@/lib/intake/reader/resume-parser";
+import { ReferralLine } from "@/components/site/ReferralLine";
 import { ALMICV_URL, APPLY, CATEGORIES, NAMES } from "@/lib/forms-text";
 
 type Job = { id: string; title: string; employer: string; location: string } | null;
@@ -99,6 +100,7 @@ export function ApplyForm({ job }: { job: Job }) {
             <div className="zf-row"><button type="button" className="btn btn-ghost" onClick={() => navigator.clipboard?.writeText(manageLink)}>Copy the link</button></div>
           </div>
         ) : null}
+        <ReferralLine path={job ? `/apply?job=${encodeURIComponent(job.id)}` : "/apply"} />
       </div>
     );
   }

@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import "../forms.css";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { ReferralLine } from "@/components/site/ReferralLine";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { APPLY } from "@/lib/forms-text";
 import { getPublicJob } from "@/lib/public-jobs";
@@ -21,6 +22,7 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
         <h1>{APPLY.heading}</h1>
         <p className="zf-sub">{APPLY.subLine}</p>
         <ApplyForm job={job} />
+        {job ? <ReferralLine path={`/apply?job=${encodeURIComponent(job.id)}`} /> : null}
       </main>
       <SiteFooter />
     </>

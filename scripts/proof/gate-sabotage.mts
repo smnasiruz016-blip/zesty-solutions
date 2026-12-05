@@ -1,4 +1,4 @@
-// RR-431/432/433 · every gate is proven RED once, then GREEN. RR-433 adds the changed radar-isolation rule, the text gate and the
+// RR-431/432/433/434 · every gate is proven RED once, then GREEN. RR-434 adds the anonymous card, import, new-board and text gates. RR-433 adds the changed radar-isolation rule, the text gate and the
 // behaviour gates in tests/db/supply.test.mts (expired job, worker numbers below 25, Jobs worldwide fields, Hacker News). RR-432 adds the form gates: the two static gates (private files, form
 // text) and the behaviour gates in tests/db/intake.test.mts (consent, retention, delete link), which need a local throwaway database
 // (SABOTAGE_DATABASE_URL; without one those cases FAIL, they are never skipped).
@@ -29,6 +29,11 @@ const GATES = {
   "db:workers-shown": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^workers-shown:", "tests/db/supply.test.mts"],
   "db:worldwide": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^worldwide:", "tests/db/supply.test.mts"],
   "db:hn": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^hn:", "tests/db/supply.test.mts"],
+  // RR-434
+  "rr434-text": [TSX, join(ROOT, "scripts", "gates", "rr434-text-gate.mts")],
+  "unit:anon": ["--import", "tsx", "--test", "--test-reporter=tap", "tests/unit/anon-card.test.mts"],
+  "unit:adapters": ["--import", "tsx", "--test", "--test-reporter=tap", "tests/unit/adapters.test.mts"],
+  "db:import": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-concurrency=1", "--test-name-pattern=^import:", "tests/db/import.test.mts"],
 } as const;
 const SAB_DB = process.env.SABOTAGE_DATABASE_URL ?? "";
 const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
@@ -181,9 +186,40 @@ const CASES: Case[] = [
     file: "src/app/jobs-worldwide/page.tsx", mutate: (s) => swap(s, "{WORLDWIDE.label}</p>", "These jobs are posted by companies.</p>") },
   { gate: "admin-auth", what: "the Hacker News cron route without CRON_SECRET", expect: /src\/app\/api\/cron\/hn\/route\.ts: must refuse without CRON_SECRET/,
     file: "src/app/api/cron/hn/route.ts", mutate: (s) => swap(s, "  if (!safeEqual(auth, `Bearer ${secret}`)) return NextResponse.json({ error: \"unauthorized\" }, { status: 401 });", "") },
+  // ── RR-434 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  { gate: "unit:anon", what: "the anonymous card carries the name", expect: /not ok \d+ - the card is the owner.s text, filled from the record, with no name, contact or link/,
+    file: "src/lib/supply/anon.ts", mutate: (s) => swap(s, "\"[Category]\": category,", "\"[Category]\": `${category} (${w.name})`,") },
+  { gate: "unit:anon", what: "the anonymous card keeps contact-like skills (a link, an email, a phone number)", expect: /not ok \d+ - (the card is the owner|a skill that is the person)/,
+    file: "src/lib/supply/anon.ts", mutate: (s) => swap(s, "if (!s || CONTACTISH.test(s)) continue;", "if (!s) continue;") },
+  { gate: "unit:anon", what: "the card is offered for a Hacker News worker at new / contacted", expect: /not ok \d+ - NOT offered for a Hacker News worker at new or contacted/,
+    file: "src/lib/supply/anon.ts", mutate: (s) => swap(s, "new Set([\"REPLIED\", \"SHORTLISTED\", \"PLACED\"])", "new Set([\"NEW\", \"CONTACTED\", \"REPLIED\", \"SHORTLISTED\", \"PLACED\"])") },
+  { gate: "db:import", what: "the preview saves the rows", expect: /not ok \d+ - import: the preview saves nothing/,
+    file: "src/lib/supply/import-db.ts", mutate: (s) => swap(s, "  return sortRows(drafts, await existingContacts());", "  const seen = await existingContacts();" + nl(s) + "  await saveImport(drafts);" + nl(s) + "  return sortRows(drafts, seen);") },
+  { gate: "db:import", what: "import adds a duplicate by phone number", expect: /not ok \d+ - import: only new rows are saved/,
+    file: "src/lib/supply/import.ts", mutate: (s) => swap(s, "if (p.length >= 7 && seenP.has(p)) return", "if (false && p.length >= 7 && seenP.has(p)) return") },
+  { gate: "db:import", what: "import adds a duplicate by email", expect: /not ok \d+ - import: only new rows are saved/,
+    file: "src/lib/supply/import.ts", mutate: (s) => swap(s, "if (e && seenE.has(e)) return", "if (false && e && seenE.has(e)) return") },
+  { gate: "unit:adapters", what: "a Personio board that answers 404 reads as \"0 jobs\"", expect: /not ok \d+ - PERSONIO: 404 → broken/,
+    file: "src/lib/radar/adapters-more.ts", mutate: (s) => swap(s, "    if (!r.ok) return r;" + nl(s) + "    if (!/<workzag-jobs", "    if (!r.ok) return { ok: true, jobs: [] };" + nl(s) + "    if (!/<workzag-jobs") },
+  { gate: "unit:adapters", what: "a BambooHR answer without a job list (its home page) reads as \"0 jobs\"", expect: /not ok \d+ - (BAMBOOHR: HTTP 500|BambooHR: an unknown board)/,
+    file: "src/lib/radar/adapters-more.ts", mutate: (s) => swap(s, "if (!Array.isArray(result)) return bad(\"the answer has no job list\");", "if (!Array.isArray(result)) return { ok: true, jobs: [] };") },
+  { gate: "unit:adapters", what: "a failing Manatal / HireHive board reads as \"0 jobs\"", expect: /not ok \d+ - (MANATAL|HIREHIVE): (404 → broken|a timeout|HTTP 500|a network error)/,
+    file: "src/lib/radar/adapters-more.ts", mutate: (s) => swap(s, "  const r = await getJson(first, o);" + nl(s) + "  if (!r.ok) return r;", "  const r = await getJson(first, o);" + nl(s) + "  if (!r.ok) return { ok: true, jobs: [] };") },
+  { gate: "rr434-text", what: "one word of the anonymous card changed", expect: /anonymous card: /,
+    file: "src/lib/supply/text-rr434.ts", mutate: (s) => swap(s, "are shared only after the candidate agrees.", "are shared after the candidate agrees.") },
+  { gate: "rr434-text", what: "the import note changed", expect: /import note: /,
+    file: "src/lib/supply/text-rr434.ts", mutate: (s) => swap(s, "(for example, candidates who sent you their CV)", "(e.g. candidates who sent you their CV)") },
+  { gate: "rr434-text", what: "the referral line types its own copy", expect: /ReferralLine\.tsx: (does not print REFERRAL\.line|types an RR-434 text itself)/,
+    file: "src/components/site/ReferralLine.tsx", mutate: (s) => swap(s, "<p style={{ margin: 0 }}>{REFERRAL.line}</p>", "<p style={{ margin: 0 }}>" + ["Know someone who is", " looking for work? Send them this link."].join("") + "</p>") },
+  { gate: "isolation", what: "a public page imports the match score", expect: /reaches src\/lib\/supply\/score\.ts: a public page must never reach the workers/,
+    plant: "src/app/peek4/page.tsx", content: "import { matchScore } from \"@/lib/supply/score\";\nexport default function P() { return <pre>{String(matchScore)}</pre>; }\n" },
+  { gate: "isolation", what: "a public page imports the anonymous card", expect: /reaches src\/lib\/supply\/anon\.ts: a public page must never reach the workers/,
+    plant: "src/app/peek5/page.tsx", content: "import { anonCard } from \"@/lib/supply/anon\";\nexport default function P() { return <pre>{String(anonCard)}</pre>; }\n" },
+  { gate: "isolation", what: "a public page imports the import database code", expect: /reaches src\/lib\/supply\/import-db\.ts: a public page must never reach the workers/,
+    plant: "src/app/peek6/page.tsx", content: "import { existingContacts } from \"@/lib/supply/import-db\";\nexport default async function P() { return <pre>{(await existingContacts()).emails.size}</pre>; }\n" },
 ];
 
-const lines = [`RR-431/432/433 gate sabotage · ${new Date().toISOString()}`];
+const lines = [`RR-431/432/433/434 gate sabotage · ${new Date().toISOString()}`];
 let bad = 0;
 for (const c of CASES) {
   let red: { code: number; out: string };

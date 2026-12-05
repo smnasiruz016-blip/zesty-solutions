@@ -27,7 +27,8 @@ export type BoardResult =
     }
   | { ok: false; kind: FailKind; detail: string; retryAfterSec?: number };
 
-export type AdapterOptions = { fetchImpl?: typeof fetch; timeoutMs?: number };
+/** pauseMs: the wait between two pages of the same board (RR-434: polite paging; tests pass 0) */
+export type AdapterOptions = { fetchImpl?: typeof fetch; timeoutMs?: number; pauseMs?: number };
 
 export type Adapter = {
   ats: Exclude<Ats, "MANUAL">;

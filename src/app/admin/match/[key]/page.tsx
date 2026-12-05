@@ -4,10 +4,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
 import { mailto, toCompany, toWorkerAboutJob } from "@/lib/supply/contact";
-import { fits, RULES_TEXT } from "@/lib/supply/match";
+import { anonCard } from "@/lib/supply/anon";
+import { RULES_TEXT } from "@/lib/supply/match";
+import { byScore, matchScore, SCORE_TEXT } from "@/lib/supply/score";
 import { SOURCE_LABEL, WORKER_STATUS_LABEL } from "@/lib/supply/text";
 import { listDemand, listWorkers } from "@/lib/supply/workers";
+import { AnonCard } from "../../_anon";
 import { ContactButtons } from "../../_contact";
+import { MarkContacted } from "../../_mark";
 import { AdminShell } from "../../_ui";
 
 export default async function MatchPage({ params }: { params: Promise<{ key: string }> }) {
@@ -15,7 +19,7 @@ export default async function MatchPage({ params }: { params: Promise<{ key: str
   const { key } = await params;
   const d = (await listDemand()).find((x) => x.key === key);
   if (!d) notFound();
-  const workers = (await listWorkers()).filter((w) => fits(w, d));
+  const workers = byScore(await listWorkers(), (w) => matchScore(w, d)); // RR-434: highest score first
   const c = toCompany(d, workers.length);
   return (
     <AdminShell name={me.name} active="/admin/supply-demand">
@@ -28,19 +32,21 @@ export default async function MatchPage({ params }: { params: Promise<{ key: str
         <ContactButtons href={mailto(c)} text={c.body} label="company" />
       </div>
       <h2>Workers who fit ({workers.length})</h2>
-      <ul className="muted" style={{ fontSize: 13 }}>{RULES_TEXT.slice(0, 2).map((r) => <li key={r}>{r}</li>)}</ul>
+      <ul className="muted" style={{ fontSize: 13 }}>{[...RULES_TEXT.slice(0, 2), ...SCORE_TEXT].map((r) => <li key={r}>{r}</li>)}</ul>
       <table>
-        <thead><tr><th>Worker</th><th>Country</th><th>Source</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>Score</th><th>Worker</th><th>Country</th><th>Source</th><th>Status</th><th></th></tr></thead>
         <tbody>
-          {workers.slice(0, 200).map((w) => {
+          {workers.slice(0, 200).map(({ item: w, score }) => {
             const m = toWorkerAboutJob(w, d);
+            const card = anonCard({ ...w, experience: w.experience || null });
             return (
               <tr key={w.key}>
+                <td data-score={score}><strong>{score}</strong></td>
                 <td><strong><Link href={`/admin/workers/${w.key}`}>{w.name}</Link></strong></td>
                 <td>{w.country || "—"}</td>
                 <td>{SOURCE_LABEL[w.source]}</td>
                 <td><span className="chip">{WORKER_STATUS_LABEL[w.status]}</span></td>
-                <td><ContactButtons href={mailto(m)} text={m.body} label={w.key} /></td>
+                <td><div className="acts"><ContactButtons href={mailto(m)} text={m.body} label={w.key} /><MarkContacted workerKey={w.key} from={`/admin/match/${d.key}`} />{card ? <AnonCard card={card} companySubject={c.subject} companyBody={c.body} /> : null}</div></td>
               </tr>
             );
           })}

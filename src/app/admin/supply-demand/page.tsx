@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth/session";
 import { CATEGORIES } from "@/lib/forms-text";
 import { mailto, toCompany } from "@/lib/supply/contact";
 import { fits, isGap, RULES_TEXT, supplyDemand } from "@/lib/supply/match";
+import { SCORE_TEXT } from "@/lib/supply/score";
 import { LICENCE_NOTE } from "@/lib/supply/text";
 import { listDemand, listWorkers } from "@/lib/supply/workers";
 import { ContactButtons } from "../_contact";
@@ -28,14 +29,13 @@ export default async function SupplyDemand({ searchParams }: { searchParams: SP 
       <p className="panel" data-licence-note="" style={{ margin: 0, borderLeft: "5px solid #6D28D9" }}>{LICENCE_NOTE}</p>
       <div className="panel">
         <strong>How matching works</strong>
-        <ul style={{ margin: "6px 0 0" }}>{RULES_TEXT.map((r) => <li key={r}>{r}</li>)}</ul>
+        <ul style={{ margin: "6px 0 0" }}>{[...RULES_TEXT, ...SCORE_TEXT].map((r) => <li key={r}>{r}</li>)}</ul>
       </div>
       <p className="muted" style={{ margin: 0 }}>{demand.length} openings ({demand.filter((d) => d.kind === "job").length} Zesty jobs) · {workers.length} workers · {cells.filter((c) => isGap(c.openings, c.workers)).length} high-demand, low-supply cells.</p>
-      <form className="panel row" method="get" style={{ alignItems: "flex-end" }}>
+      <form className="panel filters" method="get">
         <label>Category<select name="category" defaultValue={category}><option value="">All</option>{CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
         <label className="inline"><input type="checkbox" name="gaps" value="1" defaultChecked={gapsOnly} /> High demand, low supply only</label>
-        <button className="z" type="submit">Filter</button>
-        <Link className="b g" href="/admin/supply-demand">Clear</Link>
+        <div className="filter-buttons"><button className="z" type="submit">Filter</button><Link className="b g" href="/admin/supply-demand">Clear</Link></div>
       </form>
       {inCell.length ? (
         <div className="panel">

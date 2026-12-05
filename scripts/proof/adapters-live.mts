@@ -17,13 +17,23 @@ const REAL: Record<keyof typeof ADAPTERS, [string, string][]> = {
   ASHBY: [["OpenAI", "openai"], ["Linear", "linear"]],
   WORKABLE: [["Hugging Face", "huggingface"], ["Blueground", "blueground"]],
   SMARTRECRUITERS: [["Bosch Group", "BoschGroup"], ["SmartRecruiters", "smartrecruiters"]],
+  // RR-434 · the seven new systems (boards confirmed live on 5 Dec 2026)
+  MANATAL: [["Manatal", "manatal"]],
+  RECRUITEE: [["bunq", "bunq"]],
+  BREEZY: [["Zameen.com", "zameen"]],
+  PERSONIO: [["Personio", "personio"]],
+  BAMBOOHR: [["Konfío", "konfio"]],
+  TEAMTAILOR: [["Tibber", "tibber"]],
+  HIREHIVE: [["HireHive", "hirehive"]],
 };
 const UNKNOWN = "zz-no-such-board-rr431";
+// BambooHR sends an unknown board to its home page (HTML): BROKEN as bad_answer, never "0 jobs"
+const UNKNOWN_KIND: Partial<Record<keyof typeof ADAPTERS, string>> = { BAMBOOHR: "bad_answer" };
 const isIT = itMatcher(DEFAULT_IT_KEYWORDS);
 const show = (r: BoardResult) =>
   r.ok ? (r.jobs.length ? `OK ${r.jobs.length} jobs${r.partial ? ` (first ${r.jobs.length} of ${r.total})` : ""}` : `EMPTY${r.emptyIsUnverified ? " (unverified: this provider answers a wrong name the same way)" : ""}`) : `BROKEN ${r.kind}: ${r.detail}`;
 
-const lines = [`RR-431 live adapter proof · ${new Date().toISOString()} · one request per board`];
+const lines = [`RR-431/434 live adapter proof · ${new Date().toISOString()} · one board at a time (big boards page by page, with a pause)`];
 let bad = 0;
 for (const [ats, boards] of Object.entries(REAL) as [keyof typeof ADAPTERS, [string, string][]][]) {
   const a = ADAPTERS[ats];
@@ -39,7 +49,7 @@ for (const [ats, boards] of Object.entries(REAL) as [keyof typeof ADAPTERS, [str
     lines.push(`  ${good && !personal ? "PASS" : "FAIL"} ${name} («${token}»): ${show(r)}${r.ok ? `, ${r.jobs.filter((j) => isIT(j.title)).length} IT by the default keywords, ${r.jobs.filter((j) => j.remote).length} remote, ${summaries.length} summaries (${personal} with personal data)` : ""} · ${ms} ms`);
   }
   const u = await a.fetchBoard(UNKNOWN);
-  const uGood = ats === "SMARTRECRUITERS" ? u.ok && u.jobs.length === 0 && u.emptyIsUnverified === true : !u.ok && u.kind === "not_found";
+  const uGood = ats === "SMARTRECRUITERS" ? u.ok && u.jobs.length === 0 && u.emptyIsUnverified === true : !u.ok && u.kind === (UNKNOWN_KIND[ats] ?? "not_found");
   if (!uGood) bad++;
   lines.push(`  ${uGood ? "PASS" : "FAIL"} unknown board «${UNKNOWN}»: ${show(u)}`);
   const to = await a.fetchBoard(boards[0][1], { timeoutMs: 1 });

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Company } from "@prisma/client";
 import { healthLine } from "@/lib/radar/health";
+import { CALL_FIRST, FOLLOW, IMPORT } from "@/lib/supply/text-rr434";
 import { logout } from "./_actions/public-auth";
 
 export function Flash({ msg, error }: { msg?: string; error?: string }) {
@@ -26,6 +27,9 @@ const NAV = [
   ["/admin/requests", "Requests"],
   ["/admin/workers", "Workers"],
   ["/admin/supply-demand", "Supply & Demand"],
+  ["/admin/call-first", CALL_FIRST.title],
+  ["/admin/follow-up", FOLLOW.followUp],
+  ["/admin/import", IMPORT.title],
   ["/admin/openings", "Openings"],
   ["/admin/companies", "Companies"],
   ["/admin/leads", "Manual leads"],

@@ -53,7 +53,8 @@ const COOKIE = { cookie: `zesty_admin=${token}` };
 
 // ── 1. signed out: every admin page and API is refused ────────────────────────────────────────────────────────────────────
 const PAGES = ["/admin", "/admin/radar", "/admin/applications", "/admin/requests", "/admin/openings", "/admin/companies", `/admin/companies/${company.id}`, "/admin/leads", "/admin/jobs", `/admin/jobs/${live.id}`, "/admin/runs", "/admin/settings", "/admin/team",
-  "/admin/workers", `/admin/workers/w_${hnWorker.id}`, "/admin/supply-demand", `/admin/match/opening_${canary.id}`]; // RR-433
+  "/admin/workers", `/admin/workers/w_${hnWorker.id}`, "/admin/supply-demand", `/admin/match/opening_${canary.id}`, // RR-433
+  "/admin/call-first", "/admin/follow-up", "/admin/import"]; // RR-434
 for (const p of PAGES) {
   const r = await get(p);
   check([307, 308].includes(r.status) && /\/admin\/login$/.test(r.headers.get("location") ?? ""), `signed out GET ${p} → sign-in`, `${r.status} ${r.headers.get("location") ?? ""}`);
@@ -70,6 +71,11 @@ for (const p of PAGES.slice(0, 2)) {
 const api = await get("/api/admin/health");
 check(api.status === 401, "signed out GET /api/admin/health → 401", String(api.status));
 const apiForged = await get("/api/admin/health", { headers: { cookie: `zesty_admin=${newToken()}` } });
+// RR-434: the bulk-CV routes are for signed-in staff only
+for (const p of ["/api/admin/cv-upload", "/api/admin/cv-read"]) {
+  const r = await fetch(BASE + p, { method: "POST", headers: { cookie: `zesty_admin=${newToken()}`, "content-type": "application/json" }, body: "{}", redirect: "manual" });
+  check(r.status === 401, `forged cookie POST ${p} → 401`, String(r.status));
+}
 check(apiForged.status === 401, "forged cookie GET /api/admin/health → 401", String(apiForged.status));
 const login = await get("/admin/login");
 check(login.status === 200 && /Zesty staff sign-in/.test(await visible(login)), "the sign-in page opens (and offers no sign-up)", String(login.status));
