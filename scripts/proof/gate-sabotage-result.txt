@@ -1,4 +1,4 @@
-RR-431/432/433 gate sabotage · 2026-12-05T11:50:53.429Z
+RR-431/432/433/434 gate sabotage · 2026-12-05T14:22:23.366Z
 PASS [isolation] the public home page lists radar openings (prisma.opening)
    RED exit 1: src/app/page.tsx:81 (reached from src/app/page.tsx): reads a radar/worker/admin table or raw SQL — public pages read radar openings only through src/lib/public-worldwide.ts and worker numbers only through src/lib/public-
    restored (sha256 161e0d350b74…) · GREEN exit 0
@@ -13,7 +13,7 @@ PASS [admin-auth] an admin page without requireAdmin() (Openings)
    restored (sha256 e98d1985a810…) · GREEN exit 0
 PASS [admin-auth] a server action without requireAdmin() (Fetch now)
    RED exit 1: src/app/admin/_actions/radar.ts: action fetchNowAll() does not call requireAdmin() — anyone could call it
-   restored (sha256 c3858a471e05…) · GREEN exit 0
+   restored (sha256 fd7e2b1fe1db…) · GREEN exit 0
 PASS [admin-auth] an admin API route without requireAdminApi()
    RED exit 1: src/app/api/admin/health/route.ts: an admin API route without requireAdminApi() and a 401 answer
    restored (sha256 c0200d316e3d…) · GREEN exit 0
@@ -40,7 +40,7 @@ PASS [public-repo] a personal email in place of the business mailbox
    restored (sha256 240f2ac460e5…) · GREEN exit 0
 PASS [public-repo] an email-sending package added to package.json
    RED exit 1: package.json: «nodemailer» sends email — the system sends no email in v1
-   restored (sha256 32922eb51ba1…) · GREEN exit 0
+   restored (sha256 6d2a545b26b0…) · GREEN exit 0
 PASS [private-files] the CV download stops checking the staff session
    RED exit 1: src/app/api/admin/files/[id]/route.ts: must check the staff session first (requireAdminApi, 401 without it)
    restored (sha256 f24e15c36223…) · GREEN exit 0
@@ -49,7 +49,7 @@ PASS [private-files] a public route reads stored CV bytes
    planted file removed · GREEN exit 0
 PASS [private-files] a CV stops being deleted with its application (no ON DELETE CASCADE)
    RED exit 1: prisma/schema.prisma: a CV must be deleted with its application (onDelete: Cascade)
-   restored (sha256 d15407dec1d6…) · GREEN exit 0
+   restored (sha256 944a228c727e…) · GREEN exit 0
 PASS [private-files] the forms log a CV's text
    RED exit 1: src/app/api/intake/read/route.ts:25: logs — the forms log only through src/lib/intake/log.ts (name and code, never content)
    restored (sha256 03adaa136176…) · GREEN exit 0
@@ -79,13 +79,13 @@ PASS [form-text] one word of the privacy notice changed
    restored (sha256 6a9039c3993f…) · GREEN exit 0
 PASS [form-text] a form types its own label instead of the Content Pack constant
    RED exit 1: src/app/apply/ApplyForm.tsx: the field «fullName» does not print its label from forms-text.ts (F.fullName.label)
-   restored (sha256 7c4d2857adc7…) · GREEN exit 0
+   restored (sha256 d22f9794cd68…) · GREEN exit 0
 PASS [unit:publish] the publish rule stops asking for a closing date
    RED exit 1: not ok 1 - publish: a job without a closing date is refused
    restored (sha256 5047b6264c8b…) · GREEN exit 0
 PASS [publish] Publish saves without checking the publish rule
    RED exit 1: src/app/admin/_actions/radar.ts: Publish does not ask publishProblem() and stop on its answer
-   restored (sha256 c3858a471e05…) · GREEN exit 0
+   restored (sha256 fd7e2b1fe1db…) · GREEN exit 0
 PASS [publish] the owner's job loader publishes straight away
    RED exit 1: scripts/owner/owner-loads.mts:78: writes the job status PUBLISHED — only the Publish action may, after the publish rule
    restored (sha256 e8de10ddc38b…) · GREEN exit 0
@@ -179,4 +179,49 @@ PASS [rr433-text] the Jobs worldwide page types its own label
 PASS [admin-auth] the Hacker News cron route without CRON_SECRET
    RED exit 1: src/app/api/cron/hn/route.ts: must refuse without CRON_SECRET (503) and on a wrong secret (401), compared in constant time
    restored (sha256 9508231ac9f4…) · GREEN exit 0
-60/60 planted failures RED for the right reason, then GREEN
+PASS [unit:anon] the anonymous card carries the name
+   RED exit 1: not ok 1 - the card is the owner's text, filled from the record, with no name, contact or link
+   restored (sha256 69ad46fba13c…) · GREEN exit 0
+PASS [unit:anon] the anonymous card keeps contact-like skills (a link, an email, a phone number)
+   RED exit 1: not ok 1 - the card is the owner's text, filled from the record, with no name, contact or link
+   restored (sha256 69ad46fba13c…) · GREEN exit 0
+PASS [unit:anon] the card is offered for a Hacker News worker at new / contacted
+   RED exit 1: not ok 4 - NOT offered for a Hacker News worker at new or contacted; offered once they replied, and for Apply-form and Manual workers
+   restored (sha256 69ad46fba13c…) · GREEN exit 0
+PASS [db:import] the preview saves the rows
+   RED exit 1: not ok 1 - import: the preview saves nothing
+   restored (sha256 95f84185e6b9…) · GREEN exit 0
+PASS [db:import] import adds a duplicate by phone number
+   RED exit 1: not ok 2 - import: only new rows are saved — never a duplicate by email or phone, not even on a second import of the same file
+   restored (sha256 53422d3e404d…) · GREEN exit 0
+PASS [db:import] import adds a duplicate by email
+   RED exit 1: not ok 2 - import: only new rows are saved — never a duplicate by email or phone, not even on a second import of the same file
+   restored (sha256 53422d3e404d…) · GREEN exit 0
+PASS [unit:adapters] a Personio board that answers 404 reads as "0 jobs"
+   RED exit 1: not ok 56 - PERSONIO: 404 → broken (not_found), never an empty list
+   restored (sha256 78b7415ba627…) · GREEN exit 0
+PASS [unit:adapters] a BambooHR answer without a job list (its home page) reads as "0 jobs"
+   RED exit 1: not ok 64 - BAMBOOHR: HTTP 500, 429 and a non-JSON answer → broken
+   restored (sha256 78b7415ba627…) · GREEN exit 0
+PASS [unit:adapters] a failing Manatal / HireHive board reads as "0 jobs"
+   RED exit 1: not ok 38 - MANATAL: 404 → broken (not_found), never an empty list
+   restored (sha256 78b7415ba627…) · GREEN exit 0
+PASS [rr434-text] one word of the anonymous card changed
+   RED exit 1: anonymous card: «"Candidate available — [Category]
+   restored (sha256 14e8459bff4b…) · GREEN exit 0
+PASS [rr434-text] the import note changed
+   RED exit 1: import note: «Above the button, word for word: "Only import people who gave their details to The Zesty S» is not in the command word for word
+   restored (sha256 14e8459bff4b…) · GREEN exit 0
+PASS [rr434-text] the referral line types its own copy
+   RED exit 1: src/components/site/ReferralLine.tsx: types an RR-434 text itself («Know someone who is looking fo…») — print the constant from src/lib/supply/text-rr434.ts
+   restored (sha256 3d1bda257c57…) · GREEN exit 0
+PASS [isolation] a public page imports the match score
+   RED exit 1: src/app/peek4/page.tsx reaches src/lib/supply/score.ts: a public page must never reach the workers (only the text constants)
+   planted file removed · GREEN exit 0
+PASS [isolation] a public page imports the anonymous card
+   RED exit 1: src/app/peek5/page.tsx reaches src/lib/supply/anon.ts: a public page must never reach the workers (only the text constants)
+   planted file removed · GREEN exit 0
+PASS [isolation] a public page imports the import database code
+   RED exit 1: src/app/peek6/page.tsx reaches src/lib/supply/import-db.ts: a public page must never reach the workers (only the text constants)
+   planted file removed · GREEN exit 0
+75/75 planted failures RED for the right reason, then GREEN

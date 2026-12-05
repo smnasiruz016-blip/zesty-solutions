@@ -4,7 +4,8 @@ import { CHUNK_BYTES, MAX_FILE_BYTES, type Purpose } from "./files";
 
 export type UploadResult = { ok: true; key: string } | { ok: false; error: string };
 
-export async function uploadFile(file: File, purpose: Purpose): Promise<UploadResult> {
+/** RR-434: url is the admin bulk-CV route (/api/admin/cv-upload) for staff; the public forms use the default */
+export async function uploadFile(file: File, purpose: Purpose, url = "/api/intake/upload"): Promise<UploadResult> {
   if (file.size === 0) return { ok: false, error: "The file is empty." };
   if (file.size > MAX_FILE_BYTES) return { ok: false, error: "This file is larger than 5 MB. Please send a smaller file." };
   let key = "";
@@ -14,7 +15,7 @@ export async function uploadFile(file: File, purpose: Purpose): Promise<UploadRe
     if (key) headers["x-upload-key"] = key;
     let r: Response;
     try {
-      r = await fetch("/api/intake/upload", { method: "POST", headers, body: piece });
+      r = await fetch(url, { method: "POST", headers, body: piece });
     } catch {
       return { ok: false, error: "The upload stopped. Please check your connection and try again." };
     }

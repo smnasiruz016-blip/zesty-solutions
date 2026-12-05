@@ -57,6 +57,20 @@ export function detectBoard(input: string): Detected {
     if (host.startsWith("api.")) return ok("SMARTRECRUITERS", seg[0] === "v1" && seg[1] === "companies" ? seg[2] : undefined);
     return ok("SMARTRECRUITERS", seg[0]);
   }
+  // RR-434 · Manatal: careers-page.com/acme · api.careers-page.com/open/v1/career-pages/acme · core.api.manatal.com/open/v3/career-page/acme
+  if (host === "careers-page.com") return ok("MANATAL", seg[0]);
+  if (host === "api.careers-page.com") return ok("MANATAL", seg[0] === "open" && seg[2] === "career-pages" ? seg[3] : undefined);
+  if (host === "core.api.manatal.com") return ok("MANATAL", seg[0] === "open" && seg[2] === "career-page" ? seg[3] : undefined);
+  // Recruitee, Breezy HR, BambooHR, Teamtailor, HireHive: the board is the sub-domain (acme.recruitee.com …)
+  const SUB: [RegExp, Exclude<Ats, "MANUAL">][] = [[/^([^.]+)\.recruitee\.com$/, "RECRUITEE"], [/^([^.]+)\.breezy\.hr$/, "BREEZY"], [/^([^.]+)\.bamboohr\.com$/, "BAMBOOHR"], [/^([^.]+)\.teamtailor\.com$/, "TEAMTAILOR"], [/^([^.]+)\.hirehive\.com$/, "HIREHIVE"]];
+  for (const [re, ats] of SUB) {
+    const m = re.exec(host);
+    if (m && !["app", "api", "help", "support", "career", "marketing", "jobs", "www"].includes(m[1])) return ok(ats, m[1]);
+  }
+  // Personio: acme.jobs.personio.de · acme.jobs.personio.com
+  { const m = /^([^.]+)\.jobs\.personio\.(de|com)$/.exec(host); if (m) return ok("PERSONIO", m[1]); }
+  if (/(^|\.)(myworkdayjobs|workday)\.com$/.test(host)) return { ats: null, reason: "Workday has no documented public job feed, so the radar does not read it — the company is kept for manual leads" };
+  if (/(^|\.)zohorecruit\.(com|eu|in)$/.test(host)) return { ats: null, reason: "Zoho Recruit has no clean public job feed, so the radar does not read it — the company is kept for manual leads" };
   if (/linkedin\.com$/.test(host)) return { ats: null, reason: "LinkedIn is never read by the radar (its terms forbid it) — add the lead by hand" };
-  return { ats: null, reason: "not a job board the radar can read (Greenhouse, Lever, Ashby, Workable, SmartRecruiters) — the company is kept for manual leads" };
+  return { ats: null, reason: "not a job board the radar can read (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Manatal, Recruitee, Breezy HR, Personio, BambooHR, Teamtailor, HireHive) — the company is kept for manual leads" };
 }

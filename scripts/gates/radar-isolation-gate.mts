@@ -50,7 +50,7 @@ const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'
 const WORLDWIDE = "src/lib/public-worldwide.ts";
 const STATS = "src/lib/public-stats.ts";
 const PURE_RADAR = new Set(["src/lib/radar/category.ts", "src/lib/radar/country-name.ts"]);
-const PURE_SUPPLY = new Set(["src/lib/supply/text.ts"]);
+const PURE_SUPPLY = new Set(["src/lib/supply/text.ts", "src/lib/supply/text-rr434.ts"]); // RR-434: the referral line's text only
 const DOOR_TABLES: Record<string, Set<string>> = { [WORLDWIDE]: new Set(["opening"]), [STATS]: new Set(["application", "worker"]) };
 const PRIVATE_TABLE = /\bprisma\s*\.\s*(opening|company|fetchRun|setting|worker|hnSeen|adminUser|adminSession|adminInvite)\b|\$queryRaw|\$executeRaw/g;
 

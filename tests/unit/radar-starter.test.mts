@@ -4,6 +4,18 @@ import assert from "node:assert/strict";
 import { detectBoard } from "../../src/lib/radar/detect.ts";
 import { careersUrl, STARTER, starterNote } from "../../scripts/owner/radar-starter-list.mts";
 import { parseJobsMarkdown, workModeOf } from "../../scripts/owner/owner-loads.mts";
+import { RR434 } from "../../scripts/owner/radar-list-rr434.mts";
+
+test("RR-434 list: no board twice, none already on the starter list; every careers link reads back to its provider and board", () => {
+  const first = new Set(STARTER.map((s) => `${s.ats}:${s.token.toLowerCase()}`));
+  const keys = RR434.map((s) => `${s.ats}:${s.token.toLowerCase()}`);
+  assert.equal(new Set(keys).size, keys.length);
+  for (const k of keys) assert.ok(!first.has(k), `${k} is already on the starter list`);
+  for (const s of RR434) {
+    assert.deepEqual(detectBoard(careersUrl(s.ats, s.token)), { ats: s.ats, token: s.token }, s.name);
+    assert.ok(s.country && s.tags.length, s.name);
+  }
+});
 
 test("starter list: 60–120 companies, no board twice", () => {
   assert.ok(STARTER.length >= 60 && STARTER.length <= 120, `${STARTER.length} companies`);

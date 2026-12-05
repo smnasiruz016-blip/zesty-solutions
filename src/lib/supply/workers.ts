@@ -33,6 +33,11 @@ export type WorkerRow = Supply & {
   remote: boolean | null;
   hnMonth: string | null;
   postUrl: string | null;
+  // RR-434
+  contactedAt: Date | null;
+  repliedAt: Date | null;
+  placedAt: Date | null;
+  expiresAt: Date | null;
 };
 
 /** key "a_<id>" is an application, "w_<id>" a Worker row */
@@ -42,7 +47,7 @@ export function parseWorkerKey(key: string): { kind: WorkerRow["kind"]; id: stri
   return m ? { kind: m[1] === "a" ? "application" : "worker", id: m[2] } : null;
 }
 
-const appSelect = { id: true, createdAt: true, fullName: true, phone: true, email: true, location: true, category: true, experience: true, openTo: true, outreach: true, notes: true } satisfies Prisma.ApplicationSelect;
+const appSelect = { id: true, createdAt: true, fullName: true, phone: true, email: true, location: true, category: true, experience: true, openTo: true, outreach: true, notes: true, contactedAt: true, repliedAt: true, placedAt: true, expiresAt: true } satisfies Prisma.ApplicationSelect;
 type AppPick = Prisma.ApplicationGetPayload<{ select: typeof appSelect }>;
 type WorkerPick = Prisma.WorkerGetPayload<object>;
 
@@ -51,6 +56,7 @@ function fromApplication(a: AppPick): WorkerRow {
     key: workerKey("application", a.id), kind: "application", id: a.id, name: a.fullName, source: "APPLY", country: countryName(jobCountry(a.location)), category: a.category,
     experience: `${a.experience} years`, openTo: a.openTo, email: a.email, phone: a.phone, link: null, status: a.outreach, notes: a.notes, createdAt: a.createdAt,
     location: a.location, skills: [], remote: null, hnMonth: null, postUrl: null,
+    contactedAt: a.contactedAt, repliedAt: a.repliedAt, placedAt: a.placedAt, expiresAt: a.expiresAt,
   };
 }
 function fromWorker(w: WorkerPick): WorkerRow {
@@ -58,6 +64,7 @@ function fromWorker(w: WorkerPick): WorkerRow {
     key: workerKey("worker", w.id), kind: "worker", id: w.id, name: w.name, source: w.source, country: w.country ?? "", category: w.category,
     experience: w.experience ?? "", openTo: w.openTo, email: w.contactEmail, phone: w.contactPhone, link: w.contactLink ?? w.postUrl, status: w.status, notes: w.notes,
     createdAt: w.createdAt, location: w.location ?? "", skills: w.skills, remote: w.remote, hnMonth: w.hnMonth, postUrl: w.postUrl,
+    contactedAt: w.contactedAt, repliedAt: w.repliedAt, placedAt: w.placedAt, expiresAt: w.expiresAt,
   };
 }
 

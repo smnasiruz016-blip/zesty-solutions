@@ -1,21 +1,24 @@
-RR-431 site proof · 2026-12-05T11:50:43.383Z · http://127.0.0.1:3433
+RR-431 site proof · 2026-12-05T14:22:13.619Z · http://127.0.0.1:3433
 PASS signed out GET /admin → sign-in — 307 /admin/login
 PASS signed out GET /admin/radar → sign-in — 307 /admin/login
 PASS signed out GET /admin/applications → sign-in — 307 /admin/login
 PASS signed out GET /admin/requests → sign-in — 307 /admin/login
 PASS signed out GET /admin/openings → sign-in — 307 /admin/login
 PASS signed out GET /admin/companies → sign-in — 307 /admin/login
-PASS signed out GET /admin/companies/cmxacprao0004qo2cyvdylbuc → sign-in — 307 /admin/login
+PASS signed out GET /admin/companies/cmxai4lnt0004qoq4yxsp974j → sign-in — 307 /admin/login
 PASS signed out GET /admin/leads → sign-in — 307 /admin/login
 PASS signed out GET /admin/jobs → sign-in — 307 /admin/login
-PASS signed out GET /admin/jobs/cmxacprba000eqo2conp0fua8 → sign-in — 307 /admin/login
+PASS signed out GET /admin/jobs/cmxai4log000eqoq4dr2jkpbs → sign-in — 307 /admin/login
 PASS signed out GET /admin/runs → sign-in — 307 /admin/login
 PASS signed out GET /admin/settings → sign-in — 307 /admin/login
 PASS signed out GET /admin/team → sign-in — 307 /admin/login
 PASS signed out GET /admin/workers → sign-in — 307 /admin/login
-PASS signed out GET /admin/workers/w_cmxacprb2000bqo2cn02iiy1f → sign-in — 307 /admin/login
+PASS signed out GET /admin/workers/w_cmxai4lo8000bqoq47w7f6ruv → sign-in — 307 /admin/login
 PASS signed out GET /admin/supply-demand → sign-in — 307 /admin/login
-PASS signed out GET /admin/match/opening_cmxacprar0006qo2cr0fgym0b → sign-in — 307 /admin/login
+PASS signed out GET /admin/match/opening_cmxai4lnw0006qoq4zipfge26 → sign-in — 307 /admin/login
+PASS signed out GET /admin/call-first → sign-in — 307 /admin/login
+PASS signed out GET /admin/follow-up → sign-in — 307 /admin/login
+PASS signed out GET /admin/import → sign-in — 307 /admin/login
 PASS forged cookie GET /admin → sign-in (the database check, past the proxy) — 307 /admin/login
 PASS forged cookie GET /admin/radar → sign-in (the database check, past the proxy) — 307 /admin/login
 PASS forged cookie GET /admin/applications → sign-in (the database check, past the proxy) — 307 /admin/login
@@ -23,6 +26,8 @@ PASS forged cookie GET /admin/requests → sign-in (the database check, past the
 PASS disabled account GET /admin → refused — 307 /admin/login
 PASS disabled account GET /admin/radar → refused — 307 /admin/login
 PASS signed out GET /api/admin/health → 401 — 401
+PASS forged cookie POST /api/admin/cv-upload → 401 — 401
+PASS forged cookie POST /api/admin/cv-read → 401 — 401
 PASS forged cookie GET /api/admin/health → 401 — 401
 PASS the sign-in page opens (and offers no sign-up) — 200
 PASS there is no sign-up page — 307
@@ -39,17 +44,20 @@ PASS signed in GET /admin/applications → 200 — 200
 PASS signed in GET /admin/requests → 200 — 200
 PASS signed in GET /admin/openings → 200 — 200
 PASS signed in GET /admin/companies → 200 — 200
-PASS signed in GET /admin/companies/cmxacprao0004qo2cyvdylbuc → 200 — 200
+PASS signed in GET /admin/companies/cmxai4lnt0004qoq4yxsp974j → 200 — 200
 PASS signed in GET /admin/leads → 200 — 200
 PASS signed in GET /admin/jobs → 200 — 200
-PASS signed in GET /admin/jobs/cmxacprba000eqo2conp0fua8 → 200 — 200
+PASS signed in GET /admin/jobs/cmxai4log000eqoq4dr2jkpbs → 200 — 200
 PASS signed in GET /admin/runs → 200 — 200
 PASS signed in GET /admin/settings → 200 — 200
 PASS signed in GET /admin/team → 200 — 200
 PASS signed in GET /admin/workers → 200 — 200
-PASS signed in GET /admin/workers/w_cmxacprb2000bqo2cn02iiy1f → 200 — 200
+PASS signed in GET /admin/workers/w_cmxai4lo8000bqoq47w7f6ruv → 200 — 200
 PASS signed in GET /admin/supply-demand → 200 — 200
-PASS signed in GET /admin/match/opening_cmxacprar0006qo2cr0fgym0b → 200 — 200
+PASS signed in GET /admin/match/opening_cmxai4lnw0006qoq4zipfge26 → 200 — 200
+PASS signed in GET /admin/call-first → 200 — 200
+PASS signed in GET /admin/follow-up → 200 — 200
+PASS signed in GET /admin/import → 200 — 200
 PASS «New today» lists the new opening with both buttons — listed
 PASS the companies page shows BROKEN with the reason, never «0 jobs» — BROKEN — HTTP 404 …
 PASS signed in GET /api/admin/health → 200 — 200
@@ -119,4 +127,4 @@ PASS the honeypot: a bot gets 200 and nothing is stored — 200
 PASS a company request becomes a lead with the status «New request» — 200 NEW
 PASS the admin's request list filters by category and shows «New request» — listed
 PASS rate limit: one IP is refused (429) after its hourly limit — 2 of 32 refused
-all PASS (120 checks)
+all PASS (128 checks)

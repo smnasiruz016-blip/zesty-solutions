@@ -16,8 +16,20 @@
 .adm .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .adm label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--ink2)}
 .adm label.inline{flex-direction:row;align-items:center;gap:8px;font-weight:500}
-.adm input[type=text],.adm input[type=email],.adm input[type=password],.adm input[type=url],.adm input[type=date],.adm input[type=search],.adm select,.adm textarea{font:inherit;font-weight:400;color:var(--ink);background:#fff;border:1.5px solid #D4CCE6;border-radius:10px;padding:9px 11px;min-height:42px}
+.adm input:not([type]),.adm input[type=tel],.adm input[type=number],.adm input[type=text],.adm input[type=email],.adm input[type=password],.adm input[type=url],.adm input[type=date],.adm input[type=search],.adm select,.adm textarea{font:inherit;font-weight:400;color:var(--ink);background:#fff;border:1.5px solid #D4CCE6;border-radius:10px;padding:9px 11px;min-height:42px}
 .adm textarea{min-height:120px;resize:vertical}
+/* RR-434: every text input and select the same height (an input with no type attribute was thinner) */
+.adm input:not([type]),.adm input[type=tel],.adm input[type=number],.adm input[type=text],.adm input[type=email],.adm input[type=password],.adm input[type=url],.adm input[type=date],.adm input[type=search],.adm select{height:42px;box-sizing:border-box;width:100%}
+.adm input[type=file]{font:inherit;font-weight:400;min-height:42px}
+/* RR-434: filter boxes: one neat row on a desktop (equal columns, the buttons at the end), stacked on a phone; no large empty areas */
+.adm .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 12px;align-items:end}
+.adm .panel.filters{display:grid;padding:14px 16px}
+.adm .filters label.inline{align-self:center}
+.adm .filter-buttons{display:flex;gap:8px;align-items:center}
+.adm .note{margin:0;background:#FFF7E6;border-left:4px solid var(--zest);border-radius:8px;padding:10px 12px;font-weight:500}
+.adm .signals{display:flex;flex-wrap:wrap;gap:6px}
+.adm .chip.sig{background:#EEE9FF;color:#2A1C80;font-weight:600}
+@media (max-width:640px){.adm .filters{grid-template-columns:1fr}.adm .filter-buttons>*{flex:1;justify-content:center}}
 .adm button,.adm .b{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 14px;min-height:40px;cursor:pointer;background:var(--ink);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .adm button.z,.adm .b.z{background:var(--zest);color:#FFFFFF}
 .adm button.g,.adm .b.g{background:#fff;color:var(--ink);border:1.5px solid #D4CCE6}
@@ -40,3 +52,8 @@
 .adm .op form{display:inline}
 .adm .stat{font-family:'Space Grotesk',Inter,sans-serif;font-size:30px;font-weight:700}
 .adm .center{max-width:440px;margin:60px auto;padding:0 20px}
+/* RR-434: the action buttons in a table row sit side by side in a compact block, not a tall column */
+.adm .acts{display:flex;flex-wrap:wrap;gap:6px;min-width:250px;align-items:flex-start}
+.adm td button,.adm td .b{min-height:32px;padding:5px 10px;font-size:13px}
+.adm .panel>button{align-self:flex-start}
+@media (max-width:640px){.adm table{display:block;overflow-x:auto;max-width:100%}.adm dl{grid-template-columns:1fr!important}.adm dd{overflow-wrap:anywhere}}

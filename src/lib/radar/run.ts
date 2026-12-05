@@ -77,8 +77,10 @@ export async function applyBoardResult(company: Pick<Company, "id" | "name" | "c
       ? r.emptyIsUnverified
         ? "the board answered with no jobs — this provider gives the same answer for a wrong company name, so check the link"
         : "the board answered with no open jobs"
-      : r.partial && r.total
-        ? `${n} jobs read (the first ${n} of ${r.total}; one request per run)`
+      : r.partial && r.total && r.total > n
+        ? `${n} jobs read (the first ${n} of ${r.total}; up to 1,000 per company, page by page)` // RR-434
+        : r.partial
+          ? `${n} jobs read (part of the board: not every page could be read, so openings not seen stay open)`
         : `${n} open jobs on the board`;
   await prisma.company.update({
     where: { id: company.id },

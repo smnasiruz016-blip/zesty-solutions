@@ -30,3 +30,6 @@
 .zf-doc ul{margin:0;padding-left:22px}
 .zf-doc p{margin:0}
 @media (max-width:700px){.zf{padding:18px}.zf-page h1{font-size:34px}}
+
+/* RR-434 · the referral line (Apply success screen, Zesty job pages) */
+.zf-ref{display:flex;flex-direction:column;gap:10px;margin-top:18px;padding:14px 16px;border:1px dashed #D4CCE6;border-radius:14px;background:#FBFAFE}

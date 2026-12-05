@@ -89,6 +89,7 @@ export async function updateCompanyAction(formData: FormData) {
     notes: String(formData.get("notes") ?? "").slice(0, 20_000),
     active: formData.get("active") === "on",
   };
+  if (data.status === "CONTACTED" && c!.status !== "CONTACTED") data.contactedAt = new Date(); // RR-434: "Follow up" after 5 days
   let msg = "Saved.";
   if (url !== c!.careersUrl) {
     const d = url ? detectBoard(url) : null;
@@ -127,7 +128,7 @@ export async function contactCompanyAction(formData: FormData) {
   const c = o!.company;
   await prisma.company.update({
     where: { id: c.id },
-    data: { status: c.status === "CLIENT" ? "CLIENT" : "CONTACTED", notes: withNote(c.notes, `${today()} — contacted about «${o!.title}» (${me.name})`) },
+    data: { status: c.status === "CLIENT" ? "CLIENT" : "CONTACTED", ...(c.status === "CLIENT" ? {} : { contactedAt: new Date() }), notes: withNote(c.notes, `${today()} — contacted about «${o!.title}» (${me.name})`) },
   });
   revalidatePath("/admin", "layout");
   back(from, `${c.name} marked as contacted, with a dated note.`);

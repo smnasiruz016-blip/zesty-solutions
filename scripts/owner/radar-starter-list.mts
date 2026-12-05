@@ -123,6 +123,14 @@ export function careersUrl(ats: StarterCompany["ats"], token: string): string {
   if (ats === "LEVER_EU") return `https://jobs.eu.lever.co/${t}`;
   if (ats === "ASHBY") return `https://jobs.ashbyhq.com/${t}`;
   if (ats === "WORKABLE") return `https://apply.workable.com/${t}/`;
+  // RR-434
+  if (ats === "MANATAL") return `https://www.careers-page.com/${t}`;
+  if (ats === "RECRUITEE") return `https://${t}.recruitee.com/`;
+  if (ats === "BREEZY") return `https://${t}.breezy.hr/`;
+  if (ats === "PERSONIO") return `https://${t}.jobs.personio.de/`;
+  if (ats === "BAMBOOHR") return `https://${t}.bamboohr.com/careers`;
+  if (ats === "TEAMTAILOR") return `https://${t}.teamtailor.com/jobs`;
+  if (ats === "HIREHIVE") return `https://${t}.hirehive.com/`;
   return `https://careers.smartrecruiters.com/${t}`;
 }
 

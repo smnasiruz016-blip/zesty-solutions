@@ -1,9 +1,11 @@
-// The five public job-board readers (spec §3). Each makes exactly ONE request for one board and returns either the jobs or a
+// The public job-board readers (spec §3; RR-434: twelve systems, seven in adapters-more.ts). Each reads one board — one request,
+// or (RR-434) page by page with a pause, up to 1,000 openings — and returns either the jobs or a
 // failure kind. A failure is never turned into "0 jobs": the caller marks the company BROKEN and keeps its openings as they were.
 // Endpoints confirmed live on 4 Dec 2026 (RR-431 report): a known board answers 200 with jobs; an unknown board answers 404 —
 // except SmartRecruiters, which answers a wrong name with an empty list (so its empty answer is flagged as unverified).
 import type { Ats } from "@prisma/client";
-import { getJson, obj, str } from "./http";
+import { MAX_PER_COMPANY, MORE_ADAPTERS } from "./adapters-more";
+import { getJson, obj, pause, str } from "./http";
 import { plainText } from "./summary";
 import type { Adapter, AdapterOptions, BoardJob, BoardResult } from "./types";
 
@@ -142,9 +144,10 @@ const workable: Adapter = {
   },
 };
 
-// ── SmartRecruiters: GET https://api.smartrecruiters.com/v1/companies/{id}/postings?limit=100 ────────────────────────────────
-// One request reads at most 100 postings. A bigger board is marked partial (openings not seen are not closed), and an empty
-// answer is unverified, because the API answers a wrong company name with an empty list too.
+// ── SmartRecruiters: GET https://api.smartrecruiters.com/v1/companies/{id}/postings?limit=100[&offset=N] ─────────────────────
+// RR-434: every page of a board is read, 100 postings a page, up to 1,000 per company, with a pause between pages. A bigger
+// board, or a page that fails, is marked partial (openings not seen are not closed). An empty answer is unverified, because
+// the API answers a wrong company name with an empty list too.
 export const SR_PAGE = 100;
 const smartrecruiters: Adapter = {
   ats: "SMARTRECRUITERS",
@@ -154,16 +157,21 @@ const smartrecruiters: Adapter = {
     const r = await getJson(this.endpoint(t), o);
     if (!r.ok) return r;
     const body = obj(r.json);
-    const content = body?.content;
-    if (!Array.isArray(content)) return bad("the answer has no posting list");
-    const total = typeof body?.totalFound === "number" ? body.totalFound : content.length;
-    return {
-      ok: true,
-      total,
-      partial: total > content.length,
-      emptyIsUnverified: true,
-      jobs: dedupe(
-        content.map((x): BoardJob => {
+    const first = body?.content;
+    if (!Array.isArray(first)) return bad("the answer has no posting list");
+    const total = typeof body?.totalFound === "number" ? body.totalFound : first.length;
+    const content: unknown[] = [...first];
+    let failed = false;
+    for (let offset = SR_PAGE; offset < Math.min(total, MAX_PER_COMPANY) && content.length >= offset; offset += SR_PAGE) {
+      await pause(o);
+      const rn = await getJson(`${this.endpoint(t)}&offset=${offset}`, o);
+      const page = rn.ok ? obj(rn.json)?.content : null;
+      if (!Array.isArray(page)) { failed = true; break; }
+      if (!page.length) break;
+      content.push(...page);
+    }
+    const jobs = dedupe(
+        content.slice(0, MAX_PER_COMPANY).map((x): BoardJob => {
           const j = obj(x) ?? {};
           const l = obj(j.location) ?? {};
           const loc = str(l.fullLocation) ?? ([str(l.city), str(l.region), str(l.country)].filter(Boolean).join(", ") || null);
@@ -179,8 +187,8 @@ const smartrecruiters: Adapter = {
             department: str(obj(j.department)?.label),
           };
         }),
-      ),
-    };
+    );
+    return { ok: true, total, partial: failed || total > jobs.length, emptyIsUnverified: true, jobs };
   },
 };
 
@@ -191,6 +199,7 @@ export const ADAPTERS: Record<Exclude<Ats, "MANUAL">, Adapter> = {
   ASHBY: ashby,
   WORKABLE: workable,
   SMARTRECRUITERS: smartrecruiters,
+  ...MORE_ADAPTERS, // RR-434: Manatal, Recruitee, Breezy HR, Personio, BambooHR, Teamtailor, HireHive
 };
 
 export const ATS_LABEL: Record<Ats, string> = {
@@ -200,6 +209,13 @@ export const ATS_LABEL: Record<Ats, string> = {
   ASHBY: "Ashby",
   WORKABLE: "Workable",
   SMARTRECRUITERS: "SmartRecruiters",
+  MANATAL: "Manatal",
+  RECRUITEE: "Recruitee",
+  BREEZY: "Breezy HR",
+  PERSONIO: "Personio",
+  BAMBOOHR: "BambooHR",
+  TEAMTAILOR: "Teamtailor",
+  HIREHIVE: "HireHive",
   MANUAL: "Manual (no public board)",
 };
 

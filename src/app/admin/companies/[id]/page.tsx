@@ -39,7 +39,7 @@ export default async function CompanyPage({ params, searchParams }: { params: Pr
         <label>Notes (company facts and your sales notes — no personal contact details)<textarea name="notes" defaultValue={c.notes} maxLength={20000} /></label>
         <button type="submit">Save</button>
       </form>
-      <h2>Openings ({c.openings.filter((o) => !o.closedAt).length} open)</h2>
+      <h2 id="openings">Openings ({c.openings.filter((o) => !o.closedAt).length} open)</h2>
       <table>
         <thead><tr><th>Opening</th><th>First seen</th><th>Last seen</th><th>Closed</th></tr></thead>
         <tbody>
