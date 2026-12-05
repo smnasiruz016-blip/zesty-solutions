@@ -1,4 +1,5 @@
-// RR-431/432 · every gate is proven RED once, then GREEN. RR-432 adds the form gates: the two static gates (private files, form
+// RR-431/432/433 · every gate is proven RED once, then GREEN. RR-433 adds the changed radar-isolation rule, the text gate and the
+// behaviour gates in tests/db/supply.test.mts (expired job, worker numbers below 25, Jobs worldwide fields, Hacker News). RR-432 adds the form gates: the two static gates (private files, form
 // text) and the behaviour gates in tests/db/intake.test.mts (consent, retention, delete link), which need a local throwaway database
 // (SABOTAGE_DATABASE_URL; without one those cases FAIL, they are never skipped).
 // Each case plants one real failure, runs the gate,
@@ -22,6 +23,12 @@ const GATES = {
   "publish": [TSX, join(ROOT, "scripts", "gates", "publish-gate.mts")],
   "unit:publish": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^publish", "tests/unit/job-publish.test.mts"],
   "db:delete-link": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^delete link", "tests/db/intake.test.mts"],
+  // RR-433
+  "rr433-text": [TSX, join(ROOT, "scripts", "gates", "rr433-text-gate.mts")],
+  "db:expired": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^expired:", "tests/db/supply.test.mts"],
+  "db:workers-shown": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^workers-shown:", "tests/db/supply.test.mts"],
+  "db:worldwide": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^worldwide:", "tests/db/supply.test.mts"],
+  "db:hn": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^hn:", "tests/db/supply.test.mts"],
 } as const;
 const SAB_DB = process.env.SABOTAGE_DATABASE_URL ?? "";
 const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
@@ -41,12 +48,13 @@ const FAKE_DB = ["postgresql://zesty", ":not-a-real-pass", "word@db.invalid.exam
 const FAKE_MAIL = ["jane.doe", "@", "gmail.com"].join("");
 const LI = ["https://www.", "linked", "in.com"].join("");
 const CASES: Case[] = [
-  { gate: "isolation", what: "the public home page lists radar openings (prisma.opening)", expect: /src\/app\/page\.tsx:\d+ .*reads a radar\/admin table/,
-    file: "src/app/page.tsx", mutate: (s) => swap(swap(s, 'import { css } from "@/lib/css";', 'import { css } from "@/lib/css";' + nl(s) + 'import { prisma } from "@/lib/prisma";'), "  const { jobs: all, source } = await readPublicJobs();", "  const leak = await prisma.opening.findMany({ take: 3 });" + nl(s) + "  const { jobs: all, source } = leak.length ? await readPublicJobs() : await readPublicJobs();") },
+  { gate: "isolation", what: "the public home page lists radar openings (prisma.opening)", expect: /src\/app\/page\.tsx:\d+ .*reads a radar\/worker\/admin table/,
+    file: "src/app/page.tsx", mutate: (s) => swap(swap(s, 'import { css } from "@/lib/css";', 'import { css } from "@/lib/css";' + nl(s) + 'import { prisma } from "@/lib/prisma";'), "  const [{ jobs: all, source }, openJobs, ww, workers] = await Promise.all([", "  const leak = await prisma.opening.findMany({ take: 3 });" + nl(s) + "  void leak;" + nl(s) + "  const [{ jobs: all, source }, openJobs, ww, workers] = await Promise.all([") },
   { gate: "isolation", what: "the public home page imports the radar", expect: /reaches src\/lib\/radar\/.*must never read the radar/,
     file: "src/app/page.tsx", mutate: (s) => swap(s, 'import { css } from "@/lib/css";', 'import { css } from "@/lib/css";' + nl(s) + 'import "@/lib/radar/run";') },
   { gate: "isolation", what: "public-jobs.ts stops filtering on PUBLISHED (drafts would go public)", expect: /does not limit jobs to status PUBLISHED/,
-    file: "src/lib/public-jobs.ts", mutate: (s) => swap(s, 'where: { status: "PUBLISHED", closingDate: { gte: startOfToday } }', "where: { closingDate: { gte: startOfToday } }") },
+    // RR-433: the same filter now appears in three queries; the count behind "X open jobs" is the one planted here
+    file: "src/lib/public-jobs.ts", mutate: (s) => swap(s, 'prisma.job.count({ where: { status: "PUBLISHED", closingDate: { gte: startOfToday } } })', "prisma.job.count({ where: { closingDate: { gte: startOfToday } } })") },
   { gate: "admin-auth", what: "an admin page without requireAdmin() (Openings)", expect: /src\/app\/admin\/openings\/page\.tsx: an admin page without await requireAdmin\(\)/,
     file: "src/app/admin/openings/page.tsx", mutate: (s) => swap(s, "const me = await requireAdmin();", 'const me = { name: "anyone" };') },
   { gate: "admin-auth", what: "a server action without requireAdmin() (Fetch now)", expect: /action fetchNowAll\(\) does not call requireAdmin\(\)/,
@@ -110,9 +118,72 @@ const CASES: Case[] = [
     file: "scripts/owner/owner-loads.mts", mutate: (s) => swap(s, 'data: { status: "DRAFT",', 'data: { status: "PUBLISHED",') },
   { gate: "publish", what: "a public route publishes a job", expect: /src\/app\/api\/publish-now\/route\.ts:2: writes the job status PUBLISHED/,
     plant: "src/app/api/publish-now/route.ts", content: 'import { prisma } from "@/lib/prisma";\nexport async function POST() { await prisma.job.updateMany({ data: { status: "PUBLISHED" } }); return Response.json({}); }\n' },
+  // ── RR-433 · point 1: the radar-isolation rule, changed deliberately — only the listed fields, through the one door ──
+  { gate: "isolation", what: "Jobs worldwide selects the opening's description (summary)", expect: /public-worldwide\.ts: selects the opening field «summary»/,
+    file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, "select: { title: true, url: true,", "select: { title: true, summary: true, url: true,") },
+  { gate: "isolation", what: "Jobs worldwide selects Saniha's note on a manual lead (sourceNote)", expect: /public-worldwide\.ts: selects the opening field «sourceNote»/,
+    file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, "select: { title: true, url: true,", "select: { title: true, sourceNote: true, url: true,") },
+  { gate: "isolation", what: "Jobs worldwide selects the company's prospect status", expect: /public-worldwide\.ts: selects the company field «status»/,
+    file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, "company: { select: { name: true, country: true } }", "company: { select: { name: true, country: true, status: true } }") },
+  { gate: "isolation", what: "Jobs worldwide reads every field (include)", expect: /public-worldwide\.ts: include reads every field/,
+    file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, "select: { title: true, url: true,", "include: { company: true }, select: { title: true, url: true,") },
+  { gate: "isolation", what: "Jobs worldwide keeps closed openings", expect: /without closedAt: null/,
+    file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, 'where: { source: "BOARD", closedAt: null, url:', 'where: { source: "BOARD", url:') },
+  { gate: "isolation", what: "Jobs worldwide shows manual leads too", expect: /without source: "BOARD"/,
+    file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, 'where: { source: "BOARD", closedAt: null, url:', 'where: { closedAt: null, url:') },
+  { gate: "isolation", what: "a page is handed one more opening field", expect: /hands a page the field «remote»/,
+    file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, "export type PublicOpening = { title: string;", "export type PublicOpening = { remote: boolean; title: string;") },
+  { gate: "isolation", what: "a public page reads the workers table", expect: /src\/app\/peek\/page\.tsx:\d+ .*reads a radar\/worker\/admin table/,
+    plant: "src/app/peek/page.tsx", content: 'import { prisma } from "@/lib/prisma";\nexport default async function P() { const w = await prisma.worker.findMany(); return <pre>{JSON.stringify(w)}</pre>; }\n' },
+  { gate: "isolation", what: "a public page imports the admin's worker list", expect: /reaches src\/lib\/supply\/workers\.ts: a public page must never reach the workers/,
+    plant: "src/app/peek2/page.tsx", content: 'import { listWorkers } from "@/lib/supply/workers";\nexport default async function P() { return <pre>{(await listWorkers()).length}</pre>; }\n' },
+  { gate: "isolation", what: "a public page reads an admin table (staff accounts)", expect: /src\/app\/peek3\/page\.tsx:\d+ .*reads a radar\/worker\/admin table/,
+    plant: "src/app/peek3/page.tsx", content: 'import { prisma } from "@/lib/prisma";\nexport default async function P() { return <pre>{await prisma.adminUser.count()}</pre>; }\n' },
+  { gate: "isolation", what: "the public worker numbers read rows instead of counts", expect: /public-stats\.ts: prisma\.worker\.findMany\(\) reads rows/,
+    file: "src/lib/public-stats.ts", mutate: (s) => swap(s, "    ]);\n    const byCountry", "    ]);\n    await prisma.worker.findMany({ take: 1 });\n    const byCountry") },
+  { gate: "isolation", what: "Jobs worldwide becomes indexable", expect: /jobs-worldwide\/page\.tsx: shows Jobs worldwide but is not noindex/,
+    file: "src/app/jobs-worldwide/page.tsx", mutate: (s) => swap(s, "robots: { index: false, follow: true }", "robots: { index: true, follow: true }") },
+  { gate: "isolation", what: "the sitemap lists Jobs worldwide", expect: /sitemap\.ts lists Jobs worldwide/,
+    file: "src/app/sitemap.ts", mutate: (s) => swap(s, '"/apply", "/request-talent"', '"/apply", "/jobs-worldwide", "/request-talent"') },
+  { gate: "db:worldwide", what: "Jobs worldwide keeps closed openings (behaviour)", expect: /not ok \d+ - worldwide: only open board openings/,
+    file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, 'where: { source: "BOARD", closedAt: null, url:', 'where: { source: "BOARD", url:') },
+  // ── point 2: an expired Zesty job leaves the public site ──
+  { gate: "db:expired", what: "the home page's count keeps expired jobs", expect: /not ok \d+ - expired: a published Zesty job past its closing date/,
+    file: "src/lib/public-jobs.ts", mutate: (s) => swap(s, 'return await prisma.job.count({ where: { status: "PUBLISHED", closingDate: { gte: startOfToday } } });', 'return await prisma.job.count({ where: { status: "PUBLISHED", closingDate: { gte: new Date(0) } } });') },
+  { gate: "db:expired", what: "the sitemap keeps expired jobs", expect: /not ok \d+ - expired: a published Zesty job past its closing date/,
+    file: "src/lib/public-jobs.ts", mutate: (s) => swap(s, 'return await prisma.job.findMany({ where: { status: "PUBLISHED", closingDate: { gte: startOfToday } }, select: { id: true, updatedAt: true }', 'return await prisma.job.findMany({ where: { status: "PUBLISHED", closingDate: { gte: new Date(0) } }, select: { id: true, updatedAt: true }') },
+  // ── point 7: worker numbers hidden below 25, counts only ──
+  { gate: "db:workers-shown", what: "worker numbers shown below 25", expect: /not ok \d+ - workers-shown: worker numbers stay hidden below 25/,
+    file: "src/lib/public-stats.ts", mutate: (s) => swap(s, "if (total < MIN_WORKERS_SHOWN) return null;", "if (total < 1) return null;") },
+  { gate: "db:workers-shown", what: "Hacker News posters counted as registered with us", expect: /not ok \d+ - workers-shown: worker numbers stay hidden below 25/,
+    file: "src/lib/public-stats.ts", mutate: (s) => swap(s, 'where: { source: "MANUAL" }, ', "") },
+  // ── point 4: Hacker News — no duplicates, nothing beyond the listed fields, removed stays removed, 30-day rule ──
+  { gate: "db:hn", what: "the feed keeps the whole post (notes)", expect: /not ok \d+ - hn: a re-run adds no duplicates and re-reads nothing; only the listed fields are stored/,
+    file: "src/lib/supply/hn.ts", mutate: (s) => swap(s, "        contactLink: p.link,", "        contactLink: p.link," + nl(s) + "        notes: item!.text!,") },
+  { gate: "db:hn", what: "the feed keeps a field beyond the list (experience)", expect: /not ok \d+ - hn: a re-run adds no duplicates and re-reads nothing; only the listed fields are stored/,
+    file: "src/lib/supply/hn.ts", mutate: (s) => swap(s, "        contactLink: p.link,", "        contactLink: p.link," + nl(s) + '        experience: "from post",') },
+  { gate: "db:hn", what: "the feed forgets what it already read (re-reads, re-adds a removed person)", expect: /not ok \d+ - hn: a person who was removed is never added again/,
+    file: "src/lib/supply/hn.ts", mutate: (s) => swap(s, "    if (seen.has(h)) { out.alreadyRead++; continue; }", "    if (seen.has(h) && false) { out.alreadyRead++; continue; }") },
+  { gate: "db:hn", what: "an uncontacted Hacker News worker is kept past 30 days", expect: /not ok \d+ - hn: a Hacker News worker not contacted within 30 days is deleted/,
+    file: "src/lib/intake/retention.ts", mutate: (s) => swap(s, "createdAt: { lte: new Date(now.getTime() - HN_UNCONTACTED_DAYS * 86_400_000) }", "createdAt: { lte: new Date(now.getTime() - 365 * 86_400_000) }") },
+  { gate: "db:hn", what: "the 30-day rule deletes contacted workers too", expect: /not ok \d+ - hn: a Hacker News worker not contacted within 30 days is deleted/,
+    file: "src/lib/intake/retention.ts", mutate: (s) => swap(s, 'where: { source: "HACKER_NEWS", status: "NEW", createdAt:', 'where: { source: "HACKER_NEWS", createdAt:') },
+  // ── point 9: every new text matches the command word for word ──
+  { gate: "rr433-text", what: "one word of the Jobs worldwide label changed", expect: /Jobs worldwide label/,
+    file: "src/lib/supply/text.ts", mutate: (s) => swap(s, "The Zesty Solutions is not the recruiter for these jobs.", "The Zesty Solutions is not the agency for these jobs.") },
+  { gate: "rr433-text", what: "the Hacker News first-contact text changed", expect: /toHnWorker text/,
+    file: "src/lib/supply/text.ts", mutate: (s) => swap(s, "We never charge job seekers.", "We never charge candidates.") },
+  { gate: "rr433-text", what: "the licence note changed", expect: /licence note/,
+    file: "src/lib/supply/text.ts", mutate: (s) => swap(s, "(for example, SLBFE for Sri Lanka)", "(for example, the SLBFE)") },
+  { gate: "rr433-text", what: "the privacy paragraph is missing from the notice", expect: /must come right after «What we collect»/,
+    file: "src/lib/privacy-text.ts", mutate: (s) => swap(s, "**Public 'available for hire' posts.**", "**Public posts.**") },
+  { gate: "rr433-text", what: "the Jobs worldwide page types its own label", expect: /does not print WORLDWIDE\.label/,
+    file: "src/app/jobs-worldwide/page.tsx", mutate: (s) => swap(s, "{WORLDWIDE.label}</p>", "These jobs are posted by companies.</p>") },
+  { gate: "admin-auth", what: "the Hacker News cron route without CRON_SECRET", expect: /src\/app\/api\/cron\/hn\/route\.ts: must refuse without CRON_SECRET/,
+    file: "src/app/api/cron/hn/route.ts", mutate: (s) => swap(s, "  if (!safeEqual(auth, `Bearer ${secret}`)) return NextResponse.json({ error: \"unauthorized\" }, { status: 401 });", "") },
 ];
 
-const lines = [`RR-431/432 gate sabotage · ${new Date().toISOString()}`];
+const lines = [`RR-431/432/433 gate sabotage · ${new Date().toISOString()}`];
 let bad = 0;
 for (const c of CASES) {
   let red: { code: number; out: string };

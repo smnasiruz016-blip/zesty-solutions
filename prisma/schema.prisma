@@ -240,6 +240,7 @@ model Application {
   job             Job?           @relation(fields: [jobId], references: [id], onDelete: SetNull)
   jobTitle        String? // the job's title when they applied (kept if the job closes)
   manageTokenHash String         @unique // sha256 of the private "Manage or delete my application" link's secret
+  outreach        WorkerStatus   @default(NEW) // RR-433: the same contact steps as every other worker (admin "Workers")
   file            StoredFile?
 
   @@index([status])
@@ -317,6 +318,66 @@ model PendingUpload {
 model RateHit {
   key       String   @id // route:sha256(ip):hour
   count     Int      @default(1)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// ── 5. workers — the supply side (RR-433) ────────────────────────────────────────────────────────────────────────────────
+// The admin "Workers" list is ONE list: the candidate applications above (source "Apply") plus these rows, added by hand
+// (MANUAL) or read from the monthly Hacker News "Who wants to be hired?" thread (HACKER_NEWS). A Hacker News row holds ONLY
+// what the person wrote in their own post: handle, location, remote yes/no, skills (mapped to a category), the link to the
+// post and the contact they published (tests/db/supply.test.mts fails on any other column filled). Every row is deleted
+// automatically 6 months after it was added (expiresAt), like an application. The system never sends anything to anyone.
+
+enum WorkerSource {
+  MANUAL
+  HACKER_NEWS
+}
+
+enum WorkerStatus {
+  NEW
+  CONTACTED
+  REPLIED
+  SHORTLISTED
+  PLACED
+  NOT_INTERESTED
+}
+
+model Worker {
+  id           String       @id @default(cuid())
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  expiresAt    DateTime // createdAt + 6 months: the daily cron deletes the row then
+  source       WorkerSource
+  status       WorkerStatus @default(NEW)
+  notes        String       @default("")
+  name         String // a name (MANUAL) or the Hacker News handle
+  location     String? // as written
+  country      String?
+  category     String
+  skills       String[]     @default([])
+  experience   String?
+  openTo       String[]     @default([]) // the Apply form's choices: "Jobs in Pakistan" · "Jobs abroad" · "Remote jobs"
+  remote       Boolean?
+  contactEmail String?
+  contactPhone String? // WhatsApp
+  contactLink  String?
+  // HACKER_NEWS only
+  hnItemId     Int?         @unique // the post's id: a re-run never adds the same post twice
+  hnMonth      String? // "December 2026", from the thread's title
+  postUrl      String?
+
+  @@index([status])
+  @@index([category])
+  @@index([expiresAt])
+}
+
+// Posts of the "Who wants to be hired?" thread already read, kept as sha256 of the post id only (never the post): the feed
+// reads each post once, never re-adds a person who was removed, and never re-reads a post without a contact. Deleted after
+// 6 months.
+model HnSeen {
+  idHash    String   @id
   createdAt DateTime @default(now())
 
   @@index([createdAt])

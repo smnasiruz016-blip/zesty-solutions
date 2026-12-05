@@ -68,6 +68,7 @@ export default async function Openings({ searchParams }: { searchParams: SP }) {
               <td>
                 {!o.closedAt ? (
                   <div className="row">
+                    <Link className="b g" href={`/admin/match/opening_${o.id}`}>Workers who fit</Link>
                     <form action={contactCompanyAction}><input type="hidden" name="openingId" value={o.id} /><input type="hidden" name="from" value={from} /><button className="g" type="submit">Contact company</button></form>
                     <form action={employerConfirmedAction}><input type="hidden" name="openingId" value={o.id} /><button className="v" type="submit">Employer confirmed</button></form>
                   </div>

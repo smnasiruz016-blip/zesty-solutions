@@ -1,4 +1,4 @@
-RR-431b approved words · 2026-12-04T17:29:18.172Z · source: Zesty_Content_2026-12-04.md
+RR-431b approved words · 2026-12-05T11:50:52.586Z · source: Zesty_Content_2026-12-04.md
 PASS name: «The Zesty Solutions»
 PASS hero: «Top Talent, Zero Hassle. That's Zesty.»
 PASS sub-line: «We connect top tech talent from Pakistan with employers worldwide, through remote hirin…»
@@ -18,6 +18,9 @@ PASS CV form sub-line: «Free for you, always. Upload your CV in any format: PDF
 PASS CV form button: «Send your CV»
 PASS company form button: «Request talent»
 PASS family line: «Part of the AlmiWorld family»
+PASS RR-433 Zesty jobs: «Zesty jobs»
+PASS RR-433 Jobs worldwide label: «These jobs are posted by the companies on their own career pages. Apply directly on the…»
+PASS RR-433 Live job market: «Live job market Openings tracked every morning from company career pages, and candidate…»
 PASS bracket: OEP licence: «OEP Licence No. [number]»
 PASS bracket: full address: «[Full address], DHA Phase 8, Lahore»
 PASS bracket: phone: «[Phone]»
@@ -32,4 +35,4 @@ PASS gone — «coming soon» links in the footer (RR-432: the privacy notice is
 PASS gone — the «Coming soon» CV card (RR-432: the form is open)
 PASS LinkedIn link to the founder's profile
 PASS mailto link
-PASS: all 33 checks
+PASS: all 36 checks

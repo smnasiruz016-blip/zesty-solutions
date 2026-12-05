@@ -11,7 +11,11 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { css } from "@/lib/css";
 import { APPLY, NAMES } from "@/lib/forms-text";
 import { ALL_COUNTRIES, jobCountries } from "@/lib/job-country";
-import { getPublicJobs, readPublicJobs, type PublicJob } from "@/lib/public-jobs";
+import { countPublicJobs, getPublicJobs, readPublicJobs, type PublicJob } from "@/lib/public-jobs";
+import { readWorkerNumbers } from "@/lib/public-stats";
+import { readWorldwide } from "@/lib/public-worldwide";
+import { WORLDWIDE } from "@/lib/supply/text";
+import { LiveMarket } from "@/components/site/LiveMarket";
 import { COMPANY_NAME, FOUNDER_LINKEDIN, FOUNDER_NAME, FOUNDER_TITLE, OEP_LICENCE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -73,7 +77,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.slice(0, 100) : "";
   const country = typeof sp.country === "string" ? sp.country.slice(0, 40) : "";
-  const { jobs: all, source } = await readPublicJobs();
+  const [{ jobs: all, source }, openJobs, ww, workers] = await Promise.all([readPublicJobs(), countPublicJobs(), readWorldwide(), readWorkerNumbers()]);
   const published = all?.length ?? 0;
   const shown = published ? ((await getPublicJobs({ q, country })) ?? []) : [];
   // RR-432a (8b): every country that has a published job, never a fixed short list (src/lib/job-country.ts)
@@ -90,6 +94,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       <nav aria-label="Main" style={css("display:flex;flex-wrap:wrap;gap:4px;align-items:center")}>
       <a href="#services" style={css("padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:500")}>Services</a>
       <a href="#jobs" style={css("padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:500")}>Jobs</a>
+      <a href="/jobs-worldwide" style={css("padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:500")}>{WORLDWIDE.name}</a>
       <a href="#how" style={css("padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:500")}>How it works</a>
       <a href="#employers" style={css("padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:500")}>For employers</a>
       <a href="#about" style={css("padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:500")}>About</a>
@@ -155,7 +160,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
 
       <section id="jobs" data-jobs-source={source} className="wrap sec" style={css("padding-top:64px;padding-bottom:24px;display:flex;flex-direction:column;gap:26px")}>
       <div style={css("display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between")}>
-      <div style={css("display:flex;flex-direction:column;gap:8px")}><h2 style={css("margin:0;font-size:40px")}>Open jobs</h2><p style={css("margin:0;color:var(--muted);font-size:16px")}>Every job is confirmed with the employer before it is posted, and comes down on its closing date.</p></div>
+      <div style={css("display:flex;flex-direction:column;gap:8px")}><h2 style={css("margin:0;font-size:40px")}>{WORLDWIDE.zestyName}</h2>{openJobs > 0 ? <span className="pill" data-open-jobs={openJobs} style={css("align-self:flex-start;background:#DCFCE7;color:#166534")}>{openJobs} open {openJobs === 1 ? "job" : "jobs"}</span> : null}<p style={css("margin:0;color:var(--muted);font-size:16px")}>Every job is confirmed with the employer before it is posted, and comes down on its closing date.</p></div>
       <form role="search" action="/#jobs" method="get" style={css("display:flex;flex-wrap:wrap;gap:8px")}>
       <label htmlFor="q" className="sr">Search jobs</label><input id="q" name="q" defaultValue={q} type="search" placeholder="Role, skill or city" style={css("height:48px;padding:0 16px;border:1.5px solid #D4CCE6;border-radius:14px;font:inherit;width:240px;background:#fff")} />
       <label htmlFor="country" className="sr">Country</label><select id="country" name="country" defaultValue={country || ALL_COUNTRIES} style={css("height:48px;padding:0 12px;border:1.5px solid #D4CCE6;border-radius:14px;font:inherit;background:#fff")}>{countryOptions.map((c) => <option key={c}>{c}</option>)}</select>
@@ -166,6 +171,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       {published === 0 ? <SampleJobs /> : shown.length ? shown.map((job) => <JobCard key={job.id} job={job} />) : <p style={css("margin:0;color:var(--muted)")}>No open job matches that search right now.</p>}
       </div>
       </section>
+
+      <section aria-label={WORLDWIDE.name} className="wrap" style={css("padding-top:8px")}>
+      <a href="/jobs-worldwide" className="card" data-worldwide-teaser="" style={css("padding:22px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;text-decoration:none;color:var(--ink);background:linear-gradient(120deg,#F3EEFF,#F0FDF4)")}>
+      <span style={css("display:flex;flex-direction:column;gap:6px;flex:1 1 320px;min-width:0")}><span className="disp" style={css("font-size:24px;font-weight:700")}>{WORLDWIDE.name}{ww ? ` · ${ww.numbers.openings.toLocaleString("en-US")}` : ""}</span><span style={css("font-size:15px;color:var(--ink2);line-height:1.5")}>{WORLDWIDE.label}</span></span>
+      <span className="btn btn-zest">{WORLDWIDE.name} →</span>
+      </a>
+      </section>
+
+      <LiveMarket market={ww?.numbers ?? null} workers={workers} />
 
       <section id="how" className="wrap sec" style={css("padding-top:72px;padding-bottom:64px;display:flex;flex-direction:column;gap:28px")}>
       <h2 style={css("margin:0;font-size:40px")}>How it works</h2>

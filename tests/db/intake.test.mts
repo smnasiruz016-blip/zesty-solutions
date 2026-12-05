@@ -128,7 +128,7 @@ test("retention: requests 2 years after the last contact, unsent uploads after 2
   await prisma.pendingUpload.updateMany({ data: { createdAt: new Date("2026-12-03T00:00:00Z") } });
   await prisma.rateHit.create({ data: { key: "apply:old:1", createdAt: new Date("2026-12-01T00:00:00Z") } });
   const r = await runRetention(new Date("2026-12-05T04:00:00Z"));
-  assert.deepEqual(r, { applications: 0, requests: 1, pendingUploads: 1, rateRows: 1 });
+  assert.deepEqual(r, { applications: 0, requests: 1, pendingUploads: 1, rateRows: 1, workers: 0, hnUncontacted: 0, hnSeen: 0 }); // RR-433: worker counters
   assert.equal(await prisma.talentRequest.count(), 1);
 });
 

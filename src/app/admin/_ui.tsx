@@ -24,6 +24,8 @@ const NAV = [
   ["/admin/radar", "New today"],
   ["/admin/applications", "Applications"],
   ["/admin/requests", "Requests"],
+  ["/admin/workers", "Workers"],
+  ["/admin/supply-demand", "Supply & Demand"],
   ["/admin/openings", "Openings"],
   ["/admin/companies", "Companies"],
   ["/admin/leads", "Manual leads"],

@@ -1,8 +1,10 @@
 // RR-432 · the privacy notice, APPROVED by the owner on 4 Dec 2026: Content Pack §3, character for character, as Markdown. The page
 // /privacy renders exactly this; scripts/gates/form-text-gate.mts fails the build if it differs from docs/content-pack-v1.md §3.
 // [Brackets] stay visible until Saniha gives the details.
+// RR-433 (owner approved 5 Dec 2026): the paragraph "Public 'available for hire' posts" after "What we collect", word for word
+// (also checked against the RR-433 command by scripts/gates/rr433-text-gate.mts), and "Last updated" set to the deploy date.
 export const PRIVACY_MARKDOWN = `**Privacy notice — The Zesty Solutions**
-*Last updated: [date of launch]*
+*Last updated: 5 December 2026*
 
 **Who we are.** The Zesty Solutions is a recruitment agency based in Lahore, Pakistan ([full address], hiring@thezestysolutions.com). We decide how your information is used. Our website runs on technology provided by AlmiWorld, which stores the data for us and does not use it for anything else.
 
@@ -10,6 +12,8 @@ export const PRIVACY_MARKDOWN = `**Privacy notice — The Zesty Solutions**
 - **Job seekers:** the details in the application form and your CV.
 - **Employers:** the details in the request form.
 - We do not collect more than the form asks for.
+
+**Public 'available for hire' posts.** We also read public posts in which people say they are looking for work, such as the monthly "Who wants to be hired?" thread on Hacker News. We keep only what the person wrote in that post. If we contact you because of such a post, we tell you where we found it. We delete your details if you ask, and automatically after 6 months.
 
 **Why we use it.** Only to match people with jobs and to answer hiring requests. We never sell your information and never use it for advertising.
 

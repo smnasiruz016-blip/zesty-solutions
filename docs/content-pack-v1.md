@@ -1,6 +1,9 @@
 <!-- RR-432 · a WORD-FOR-WORD copy of sections 1, 2, 3 and 6 (plus §7: the extra UI texts the owner approved on 4 Dec 2026) of C:\Projects\_handoffs\Zesty_Content_Pack_v1_2026-12-04.md
      (the owner's Content Pack v1, 4 Dec 2026). The site's form texts, privacy notice and ready-made replies must match it:
-     scripts/gates/form-text-gate.mts fails the build when they do not. Change the Content Pack first, then copy it here again. -->
+     scripts/gates/form-text-gate.mts fails the build when they do not. Change the Content Pack first, then copy it here again.
+     RR-433 (5 Dec 2026): §3 gained the owner-approved paragraph "Public 'available for hire' posts" (word for word from the
+     RR-433 command, docs/rr-433-command.md) and "Last updated" became the deploy date. -->
+
 
 # 1 · Job categories (site filter + radar setting)
 
@@ -59,7 +62,7 @@ Fields and labels:
 # 3 · Privacy notice (APPROVED by the owner, 4 Dec 2026)
 
 **Privacy notice — The Zesty Solutions**
-*Last updated: [date of launch]*
+*Last updated: 5 December 2026*
 
 **Who we are.** The Zesty Solutions is a recruitment agency based in Lahore, Pakistan ([full address], hiring@thezestysolutions.com). We decide how your information is used. Our website runs on technology provided by AlmiWorld, which stores the data for us and does not use it for anything else.
 
@@ -67,6 +70,8 @@ Fields and labels:
 - **Job seekers:** the details in the application form and your CV.
 - **Employers:** the details in the request form.
 - We do not collect more than the form asks for.
+
+**Public 'available for hire' posts.** We also read public posts in which people say they are looking for work, such as the monthly "Who wants to be hired?" thread on Hacker News. We keep only what the person wrote in that post. If we contact you because of such a post, we tell you where we found it. We delete your details if you ask, and automatically after 6 months.
 
 **Why we use it.** Only to match people with jobs and to answer hiring requests. We never sell your information and never use it for advertising.
 
