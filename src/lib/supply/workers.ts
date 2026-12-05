@@ -8,6 +8,7 @@ import { jobCountry } from "@/lib/job-country";
 import { prisma } from "@/lib/prisma";
 import { categoryOf } from "@/lib/radar/category";
 import { countryName, openingCountry } from "@/lib/radar/country-name";
+import { openWhere } from "@/lib/radar/open";
 import type { Demand, Supply } from "./match";
 import { SOURCE_LABEL } from "./text";
 
@@ -92,14 +93,14 @@ export async function listDemand(now = new Date()): Promise<Demand[]> {
   const startOfToday = new Date(now);
   startOfToday.setUTCHours(0, 0, 0, 0);
   const [openings, jobs] = await Promise.all([
-    prisma.opening.findMany({ where: { closedAt: null, company: { active: true } }, select: { id: true, title: true, url: true, location: true, country: true, remote: true, company: { select: { name: true, country: true } } }, orderBy: { firstSeenAt: "desc" } }),
-    prisma.job.findMany({ where: { status: "PUBLISHED", closingDate: { gte: startOfToday } }, select: { id: true, title: true, employer: true, location: true, workMode: true } }),
+    prisma.opening.findMany({ where: { ...openWhere(now), company: { active: true } }, select: { id: true, title: true, url: true, location: true, country: true, remote: true, firstSeenAt: true, company: { select: { name: true, country: true } } }, orderBy: { firstSeenAt: "desc" } }),
+    prisma.job.findMany({ where: { status: "PUBLISHED", closingDate: { gte: startOfToday } }, select: { id: true, title: true, employer: true, location: true, workMode: true, publishedAt: true, createdAt: true } }),
   ]);
   return [
-    ...jobs.map((j): Demand => ({ key: `job_${j.id}`, kind: "job", title: j.title, company: j.employer, location: j.location, country: countryName(jobCountry(j.location)), category: categoryOf(j.title), remote: j.workMode === "Remote", url: null })),
+    ...jobs.map((j): Demand => ({ key: `job_${j.id}`, kind: "job", title: j.title, company: j.employer, location: j.location, country: countryName(jobCountry(j.location)), category: categoryOf(j.title), remote: j.workMode === "Remote", url: null, firstSeenAt: j.publishedAt ?? j.createdAt })),
     ...openings.map((o): Demand => {
       const country = openingCountry({ country: o.country, location: o.location, remote: o.remote, companyCountry: o.company.country });
-      return { key: `opening_${o.id}`, kind: "opening", title: o.title, company: o.company.name, location: o.location ?? (o.remote ? "Remote" : country), country, category: categoryOf(o.title), remote: o.remote, url: o.url };
+      return { key: `opening_${o.id}`, kind: "opening", title: o.title, company: o.company.name, location: o.location ?? (o.remote ? "Remote" : country), country, category: categoryOf(o.title), remote: o.remote, url: o.url, firstSeenAt: o.firstSeenAt };
     }),
   ];
 }

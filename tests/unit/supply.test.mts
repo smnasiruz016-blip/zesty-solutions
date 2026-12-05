@@ -27,7 +27,7 @@ test("match: a high-demand, low-supply cell needs 10+ openings and under 1 worke
   assert.equal(isGap(9, 0), false);
   assert.equal(isGap(100, 9), true);
   const cells = supplyDemand([job(), job(), job({ country: "Pakistan" })], [{ country: "Pakistan", category: "Tech & IT" }]);
-  assert.deepEqual(cells[0], { country: "Germany", category: "Tech & IT", openings: 2, workers: 0 });
+  assert.deepEqual(cells[0], { country: "Germany", category: "Tech & IT", openings: 2, workers: 0, alsoCounted: 0 });
 });
 
 test("contact: missing values stay visible as [brackets]", () => {

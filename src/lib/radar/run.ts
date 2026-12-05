@@ -1,11 +1,16 @@
 // The daily fetch (spec §4.2–4.3, §4.6). One run reads each due company's board ONCE, then records:
 //   - new openings (first seen), openings still there (last seen), openings gone from the board (closed on);
-//   - the company's health line: OK, EMPTY or BROKEN, with the reason. A broken fetch never closes openings and never
-//     reads as "0 jobs"; the company backs off (next try after 1, 3, then 7 days; a 429's Retry-After is honoured).
+//   - the company's health line: OK, EMPTY or BROKEN, with the reason. A broken fetch never reads as "0 jobs".
+// RR-435 (src/lib/radar/open.ts):
+//   - an opening is closed when it is missing from 2 successful FULL reads of its board in a row (a partial read never counts);
+//   - an opening not seen for 7 days is closed, whatever the read type (also on a partial, broken or paused board);
+//   - a board broken on 3 daily runs in a row is PAUSED: kept, shown in the admin with its reason, and tried again weekly
+//     (the first two failures are retried on the next daily run; a 429's Retry-After is honoured).
 // Runs do not overlap, and a manual "Fetch now" is refused within 10 minutes of the last run (polite to the boards).
 import type { Company, FetchTrigger, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { fetchBoard } from "./adapters";
+import { MISSED_FULL_READS, staleWhere } from "./open";
 import { safeSummary } from "./summary";
 import type { AdapterOptions, BoardResult } from "./types";
 
@@ -14,27 +19,34 @@ export const CONCURRENCY = 3;
 export const MANUAL_COOLDOWN_MS = 10 * 60_000;
 export const STALE_RUN_MS = 15 * 60_000;
 const DAY = 86_400_000;
+export const PAUSE_AFTER_FAILURES = 3; // RR-435: broken on 3 daily runs in a row → paused
+export const PAUSED_RETRY_DAYS = 7; // … and tried again weekly
 
-/** days to wait before the next try, after n consecutive failures */
+/** days to wait before the next try, after n consecutive failures (RR-435: daily, then weekly once paused) */
 export function backoffDays(failures: number): number {
-  if (failures <= 1) return 0; // the next daily run tries again
-  if (failures === 2) return 1;
-  if (failures === 3) return 3;
-  return 7;
+  return failures >= PAUSE_AFTER_FAILURES ? PAUSED_RETRY_DAYS : 0;
+}
+
+/** RR-435: close the board openings not seen for 7 days (one company, or all); returns how many were closed */
+export async function closeStale(now: Date, companyId?: string): Promise<number> {
+  return (await prisma.opening.updateMany({ where: staleWhere(now, companyId), data: { closedAt: now } })).count;
 }
 
 export type CompanyOutcome = { companyId: string; name: string; health: "OK" | "EMPTY" | "BROKEN"; detail: string; jobs: number; newOpenings: number; closed: number };
 
 /** Store one board answer for one company. Exported for the tests (they pass a recorded answer instead of the network). */
-export async function applyBoardResult(company: Pick<Company, "id" | "name" | "consecutiveFailures" | "baselineDoneAt">, r: BoardResult, now = new Date()): Promise<CompanyOutcome> {
+export async function applyBoardResult(company: Pick<Company, "id" | "name" | "consecutiveFailures" | "baselineDoneAt"> & { pausedAt?: Date | null }, r: BoardResult, now = new Date()): Promise<CompanyOutcome> {
   if (!r.ok) {
     const failures = company.consecutiveFailures + 1;
-    const waitMs = r.kind === "rate_limited" && r.retryAfterSec ? Math.max(r.retryAfterSec * 1000, DAY) : backoffDays(failures) * DAY;
+    const paused = failures >= PAUSE_AFTER_FAILURES;
+    const waitDays = backoffDays(failures) * DAY;
+    const waitMs = r.kind === "rate_limited" && r.retryAfterSec ? Math.max(r.retryAfterSec * 1000, DAY, waitDays) : waitDays;
     await prisma.company.update({
       where: { id: company.id },
-      data: { lastFetchAt: now, lastFetchHealth: "BROKEN", lastFetchDetail: r.detail.slice(0, 300), consecutiveFailures: failures, nextFetchAfter: waitMs ? new Date(now.getTime() + waitMs) : null },
+      data: { lastFetchAt: now, lastFetchHealth: "BROKEN", lastFetchDetail: r.detail.slice(0, 300), consecutiveFailures: failures, nextFetchAfter: waitMs ? new Date(now.getTime() + waitMs) : null, pausedAt: paused ? (company.pausedAt ?? now) : null },
     });
-    return { companyId: company.id, name: company.name, health: "BROKEN", detail: r.detail, jobs: 0, newOpenings: 0, closed: 0 };
+    const closed = await closeStale(now, company.id); // RR-435: unseen for 7 days → closed, also on a broken board
+    return { companyId: company.id, name: company.name, health: "BROKEN", detail: r.detail, jobs: 0, newOpenings: 0, closed };
   }
 
   const baseline = !company.baselineDoneAt; // the first good fetch: what is open now is not "new today"
@@ -62,13 +74,16 @@ export async function applyBoardResult(company: Pick<Company, "id" | "name" | "c
       });
   }
   if (fresh.length) await prisma.opening.createMany({ data: fresh, skipDuplicates: true });
-  if (seenIds.length) await prisma.opening.updateMany({ where: { id: { in: seenIds } }, data: { lastSeenAt: now, closedAt: null } });
-  // gone from the board → closed today. Not when the read was partial (we did not see the whole board).
+  if (seenIds.length) await prisma.opening.updateMany({ where: { id: { in: seenIds } }, data: { lastSeenAt: now, closedAt: null, missedReads: 0 } });
+  // RR-435: missing from a FULL read → one more miss; missing from 2 full reads in a row → closed today. A partial read (we did
+  // not see the whole board) counts nothing; such an opening is closed only once it has not been seen for 7 days (below).
   let closed = 0;
   if (!r.partial) {
-    const seenExt = r.jobs.map((j) => j.externalId);
-    closed = (await prisma.opening.updateMany({ where: { companyId: company.id, source: "BOARD", closedAt: null, externalId: { notIn: seenExt } }, data: { closedAt: now } })).count;
+    const missing = { companyId: company.id, source: "BOARD" as const, closedAt: null, externalId: { notIn: r.jobs.map((j) => j.externalId) } };
+    await prisma.opening.updateMany({ where: missing, data: { missedReads: { increment: 1 } } });
+    closed = (await prisma.opening.updateMany({ where: { ...missing, missedReads: { gte: MISSED_FULL_READS } }, data: { closedAt: now } })).count;
   }
+  closed += await closeStale(now, company.id);
 
   const n = r.jobs.length;
   const health = n > 0 ? "OK" : "EMPTY";
@@ -84,12 +99,12 @@ export async function applyBoardResult(company: Pick<Company, "id" | "name" | "c
         : `${n} open jobs on the board`;
   await prisma.company.update({
     where: { id: company.id },
-    data: { lastFetchAt: now, lastFetchHealth: health, lastFetchDetail: detail, lastJobCount: n, consecutiveFailures: 0, nextFetchAfter: null, baselineDoneAt: company.baselineDoneAt ?? now },
+    data: { lastFetchAt: now, lastFetchHealth: health, lastFetchDetail: detail, lastJobCount: n, consecutiveFailures: 0, nextFetchAfter: null, pausedAt: null, baselineDoneAt: company.baselineDoneAt ?? now },
   });
   return { companyId: company.id, name: company.name, health, detail, jobs: n, newOpenings: baseline ? 0 : fresh.length, closed };
 }
 
-export type RunResult = { refused?: string; runId?: string; outcomes: CompanyOutcome[]; skipped: number };
+export type RunResult = { refused?: string; runId?: string; outcomes: CompanyOutcome[]; skipped: number; staleClosed?: number };
 
 /**
  * Fetch the due companies (or the given ones). trigger CRON: every active company whose back-off has passed.
@@ -107,7 +122,7 @@ export async function runRadar(opts: { trigger: FetchTrigger; companyIds?: strin
   const where: Prisma.CompanyWhereInput = opts.companyIds
     ? { id: { in: opts.companyIds }, ats: { not: "MANUAL" }, OR: [{ lastFetchAt: null }, { lastFetchAt: { lt: new Date(now.getTime() - MANUAL_COOLDOWN_MS) } }] }
     : { active: true, ats: { not: "MANUAL" }, boardToken: { not: null }, OR: [{ nextFetchAfter: null }, { nextFetchAfter: { lte: now } }] };
-  const companies = await prisma.company.findMany({ where, orderBy: [{ lastFetchAt: { sort: "asc", nulls: "first" } }], select: { id: true, name: true, ats: true, boardToken: true, consecutiveFailures: true, baselineDoneAt: true } });
+  const companies = await prisma.company.findMany({ where, orderBy: [{ lastFetchAt: { sort: "asc", nulls: "first" } }], select: { id: true, name: true, ats: true, boardToken: true, consecutiveFailures: true, baselineDoneAt: true, pausedAt: true } });
   if (opts.companyIds && !companies.length) return { refused: "this company was fetched less than 10 minutes ago, or has no board to read", outcomes: [], skipped: 0 };
 
   const run = await prisma.fetchRun.create({ data: { trigger: opts.trigger, startedAt: now } });
@@ -133,8 +148,11 @@ export async function runRadar(opts: { trigger: FetchTrigger; companyIds?: strin
       }
     }
   }
+  let staleClosed = 0;
   try {
     await Promise.all(Array.from({ length: Math.min(CONCURRENCY, companies.length || 1) }, worker));
+    // RR-435: also the boards not read in this run (paused, backed off, inactive): unseen for 7 days → closed
+    if (!opts.companyIds) staleClosed = await closeStale(new Date());
   } finally {
     await prisma.fetchRun.update({
       where: { id: run.id },
@@ -146,10 +164,10 @@ export async function runRadar(opts: { trigger: FetchTrigger; companyIds?: strin
         broken: outcomes.filter((o) => o.health === "BROKEN").length,
         skipped,
         newOpenings: outcomes.reduce((a, o) => a + o.newOpenings, 0),
-        closed: outcomes.reduce((a, o) => a + o.closed, 0),
-        note: skipped ? `${skipped} companies left for the next run (time budget)` : null,
+        closed: outcomes.reduce((a, o) => a + o.closed, 0) + staleClosed,
+        note: [skipped ? `${skipped} companies left for the next run (time budget)` : "", staleClosed ? `${staleClosed} openings on boards not read today closed (not seen for 7 days)` : ""].filter(Boolean).join(" · ") || null,
       },
     });
   }
-  return { runId: run.id, outcomes, skipped };
+  return { runId: run.id, outcomes, skipped, staleClosed };
 }

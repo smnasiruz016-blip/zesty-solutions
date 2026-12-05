@@ -119,6 +119,7 @@ model Company {
   createdAt           DateTime    @default(now())
   updatedAt           DateTime    @updatedAt
   contactedAt         DateTime? // RR-434: when the status became CONTACTED ("Follow up" after 5 days without a reply)
+  pausedAt            DateTime? // RR-435: broken on 3 daily runs in a row → paused (kept, shown with its reason, tried again weekly)
   openings            Opening[]
   jobs                Job[]
 
@@ -148,12 +149,14 @@ model Opening {
   lastSeenAt  DateTime      @default(now())
   closedAt    DateTime? // the day it disappeared from the board
   baseline    Boolean       @default(false) // already open when the company was added: not "new"
+  missedReads Int           @default(0) // RR-435: full reads of its board in a row that did not list it (2 → closed)
   createdAt   DateTime      @default(now())
   jobs        Job[]
 
   @@unique([companyId, externalId])
   @@index([firstSeenAt])
   @@index([closedAt])
+  @@index([lastSeenAt])
 }
 
 enum FetchTrigger {

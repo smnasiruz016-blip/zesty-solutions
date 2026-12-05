@@ -12,19 +12,13 @@ const ago = (d: number) => new Date(now.getTime() - d * DAY);
 const job = (o: Partial<{ category: string; country: string; remote: boolean }> = {}) => ({ key: "o1", kind: "opening" as const, title: "T", company: "C", location: "", url: null, category: "Tech & IT", country: "Pakistan", remote: false, ...o });
 const worker = (o: Partial<{ country: string; category: string; openTo: string[]; experience: string | null; remote: boolean | null }> = {}) => ({ key: "w1", country: "Pakistan", category: "Tech & IT", openTo: [] as string[], experience: "5 years", remote: null, ...o });
 
-test("score: category is the main weight; then place; then experience; 0 = no match, exactly like fits()", () => {
-  assert.equal(matchScore(worker(), job()), 100);
-  assert.equal(matchScore(worker({ experience: "1 years" }), job()), 93);
-  assert.equal(matchScore(worker({ experience: null }), job()), 91);
-  assert.equal(matchScore(worker({ category: "Marketing" }), job()), 0);
+test("score (RR-435 model): 0 when the worker cannot take the job; byScore keeps the order and the minimum", () => {
+  // the full RR-435 score is proven in tests/unit/supply-fit.test.mts
   assert.equal(matchScore(worker({ country: "India" }), job()), 0);
-  assert.equal(matchScore(worker({ country: "India", openTo: ["Jobs abroad"] }), job()), 90);
-  assert.equal(matchScore(worker({ country: "India" }), job({ remote: true })), 90);
-  assert.equal(matchScore(worker({ country: "India", openTo: ["Remote jobs"] }), job({ remote: true })), 100);
-  for (const w of [worker(), worker({ country: "India" }), worker({ category: "HR & Recruitment" }), worker({ country: "UK", openTo: ["Jobs abroad"] })])
-    for (const d of [job(), job({ remote: true }), job({ country: "UK" })]) assert.equal(matchScore(w, d) > 0, fits(w, d));
-  const sorted = byScore([worker({ experience: "0 years" }), worker(), worker({ category: "Marketing" })], (w) => matchScore(w, job()));
-  assert.deepEqual(sorted.map((x) => x.score), [100, 89]);
+  assert.equal(matchScore(worker(), job()) > 0, fits(worker(), job()));
+  const sorted = byScore([worker({ experience: "0 years" }), worker(), worker({ country: "India" })], (w) => matchScore(w, job()));
+  assert.deepEqual(sorted.map((x) => x.score), [70, 59]);
+  assert.deepEqual(byScore([worker({ experience: "0 years" }), worker()], (w) => matchScore(w, job()), 60).map((x) => x.score), [70]);
 });
 
 test("Supply & Demand: a worker open to remote also counts in the Remote row, and still in their own country", () => {

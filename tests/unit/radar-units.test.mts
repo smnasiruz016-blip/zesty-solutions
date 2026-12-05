@@ -92,5 +92,5 @@ test("health line: BROKEN shows the reason and never «0 jobs»; empty is «empt
 });
 
 test("back-off after failures: next run, then 1, 3 and 7 days", () => {
-  assert.deepEqual([1, 2, 3, 4, 9].map(backoffDays), [0, 1, 3, 7, 7]);
+  assert.deepEqual([1, 2, 3, 4, 9].map(backoffDays), [0, 0, 7, 7, 7]); // RR-435: daily, then paused and tried weekly
 });

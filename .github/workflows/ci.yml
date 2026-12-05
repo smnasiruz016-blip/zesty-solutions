@@ -44,6 +44,8 @@ jobs:
         run: npx tsx scripts/gates/rr433-text-gate.mts
       - name: gate — RR-434 texts (every new text matches the owner's command word for word)
         run: npx tsx scripts/gates/rr434-text-gate.mts
+      - name: gate — RR-435 texts (every new text matches the owner's command word for word)
+        run: npx tsx scripts/gates/rr435-text-gate.mts
       - name: unit tests
         run: node --import tsx --test "tests/unit/*.test.mts"
       - name: colour contrast (every text pair at least 4.5:1)
@@ -51,7 +53,7 @@ jobs:
       - name: database tests (throwaway service database)
         env:
           DATABASE_URL: postgresql://postgres@127.0.0.1:5432/zesty_test
-        run: node --import tsx --test --test-concurrency=1 tests/db/radar.test.mts tests/db/intake.test.mts tests/db/owner-loads.test.mts tests/db/supply.test.mts tests/db/import.test.mts
+        run: node --import tsx --test --test-concurrency=1 tests/db/radar.test.mts tests/db/intake.test.mts tests/db/owner-loads.test.mts tests/db/supply.test.mts tests/db/import.test.mts tests/db/stale.test.mts
       - name: typecheck
         run: npx tsc --noEmit
       - name: gate sabotage (each gate RED once, then GREEN)

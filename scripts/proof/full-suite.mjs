@@ -33,7 +33,7 @@ function step(name, cmd, env = clean) {
   if (!ok) failed++;
   const last = out.filter((l) => /✓|✗|PASS|FAIL|^ℹ (pass|fail)|planted|checks\)|Compiled|Route|error/i.test(l)).slice(-2).join(" | ") || out.slice(-1)[0] || "";
   lines.push(`${ok ? "PASS" : "FAIL"} ${name} (exit ${r.status}, ${Math.round((Date.now() - t) / 1000)} s) ${last.slice(0, 260)}`);
-  if (!ok) lines.push(...out.slice(-20).map((l) => `     ${l.slice(0, 220)}`));
+  if (!ok) lines.push(...out.filter((l) => /^FAIL|^✗|^not ok/.test(l)).slice(0, 15).map((l) => `   ✗ ${l.slice(0, 400)}`), ...out.slice(-20).map((l) => `     ${l.slice(0, 220)}`)); // RR-435: the reason, not only the tail
   console.log(lines[lines.length - 1]);
   return ok;
 }
@@ -46,9 +46,10 @@ step("gate: form text = Content Pack (RR-432)", [TSX, join(ROOT, "scripts", "gat
 step("gate: publish needs a closing date (RR-432a)", [TSX, join(ROOT, "scripts", "gates", "publish-gate.mts")]);
 step("gate: RR-433 texts = the owner's command (RR-433)", [TSX, join(ROOT, "scripts", "gates", "rr433-text-gate.mts")]);
 step("gate: RR-434 texts = the owner's command (RR-434)", [TSX, join(ROOT, "scripts", "gates", "rr434-text-gate.mts")]);
+step("gate: RR-435 texts = the owner's command (RR-435)", [TSX, join(ROOT, "scripts", "gates", "rr435-text-gate.mts")]);
 step("unit tests",["--import", "tsx", "--test", "tests/unit/*.test.mts"]);
 step("colour contrast (every text pair ≥ 4.5:1)", [TSX, join(ROOT, "scripts", "proof", "contrast.mts")]);
-step("database tests (local throwaway)", ["--import", "tsx", "--test", "--test-concurrency=1", "tests/db/radar.test.mts", "tests/db/intake.test.mts", "tests/db/owner-loads.test.mts", "tests/db/supply.test.mts", "tests/db/import.test.mts"], { ...clean, DATABASE_URL: TEST_DB });
+step("database tests (local throwaway)", ["--import", "tsx", "--test", "--test-concurrency=1", "tests/db/radar.test.mts", "tests/db/intake.test.mts", "tests/db/owner-loads.test.mts", "tests/db/supply.test.mts", "tests/db/import.test.mts", "tests/db/stale.test.mts"], { ...clean, DATABASE_URL: TEST_DB });
 step("typecheck (tsc --noEmit)", [TSC, "--noEmit"]);
 step("prisma generate", [PRISMA, "generate"]);
 const built = step("next build (no database, as a preview)", [NEXT, "build"]);

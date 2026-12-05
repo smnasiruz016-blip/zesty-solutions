@@ -5,6 +5,7 @@ import type { Prisma, SalesStatus } from "@prisma/client";
 import { requireAdmin } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { ATS_LABEL } from "@/lib/radar/adapters";
+import { openWhere } from "@/lib/radar/open";
 import { addCompanyAction, fetchNowAll, fetchNowCompany, importCsvAction } from "../_actions/radar";
 import { AdminShell, Flash, Health, one, STATUS_LABEL, type SP } from "../_ui";
 
@@ -23,7 +24,7 @@ export default async function Companies({ searchParams }: { searchParams: SP }) 
     where,
     orderBy: [{ lastFetchHealth: "desc" }, { name: "asc" }], // BROKEN first, then EMPTY, OK, NEVER (enum order)
     take: 1000,
-    include: { _count: { select: { openings: { where: { closedAt: null } } } } },
+    include: { _count: { select: { openings: { where: openWhere(new Date()) } } } }, // RR-435: open = src/lib/radar/open.ts
   });
   return (
     <AdminShell name={me.name} active="/admin/companies">
