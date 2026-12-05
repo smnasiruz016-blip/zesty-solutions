@@ -43,16 +43,20 @@ test("first fetch is the baseline; then new, still-open and closed openings are 
   const t1 = new Date("2026-12-02T04:00:00Z");
   const r2 = await applyBoardResult(await fresh(id), ok([job("A"), job("C")]), t1);
   assert.equal(r2.newOpenings, 1);
-  assert.equal(r2.closed, 1);
+  assert.equal(r2.closed, 0, "RR-435: missing from ONE full read is not enough");
+  assert.deepEqual(await open(id), ["A", "B", "C"]);
+  const t1b = new Date("2026-12-02T16:00:00Z");
+  const r2b = await applyBoardResult(await fresh(id), ok([job("A"), job("C")]), t1b);
+  assert.equal(r2b.closed, 1, "missing from 2 full reads in a row → closed");
   assert.deepEqual(await open(id), ["A", "C"]);
   const b = await prisma.opening.findFirstOrThrow({ where: { companyId: id, externalId: "B" } });
-  assert.equal(b.closedAt?.toISOString(), t1.toISOString(), "closed on the day it disappeared");
+  assert.equal(b.closedAt?.toISOString(), t1b.toISOString(), "closed on the second full read it was missing from");
   const c = await prisma.opening.findFirstOrThrow({ where: { companyId: id, externalId: "C" } });
   assert.equal(c.baseline, false);
   assert.equal(c.firstSeenAt.toISOString(), t1.toISOString());
   const aRow = await prisma.opening.findFirstOrThrow({ where: { companyId: id, externalId: "A" } });
   assert.equal(aRow.firstSeenAt.toISOString(), t0.toISOString());
-  assert.equal(aRow.lastSeenAt.toISOString(), t1.toISOString());
+  assert.equal(aRow.lastSeenAt.toISOString(), t1b.toISOString());
 
   // B comes back: it is open again (not a second row)
   await applyBoardResult(await fresh(id), ok([job("A"), job("B"), job("C")]), new Date("2026-12-03T04:00:00Z"));
@@ -60,7 +64,7 @@ test("first fetch is the baseline; then new, still-open and closed openings are 
   assert.equal(await prisma.opening.count({ where: { companyId: id } }), 3);
 });
 
-test("a broken fetch is BROKEN, closes nothing, and backs off 1, 3, then 7 days", async () => {
+test("a broken fetch is BROKEN, closes nothing; tried again daily, and after 3 daily failures PAUSED and tried weekly (RR-435)", async () => {
   const a = await addCompany({ name: "Beta", careersUrl: "https://boards.greenhouse.io/beta" });
   const id = a.ok ? a.id : "";
   await applyBoardResult(await fresh(id), ok([job("1"), job("2")]), new Date("2026-12-01T04:00:00Z"));
@@ -76,14 +80,16 @@ test("a broken fetch is BROKEN, closes nothing, and backs off 1, 3, then 7 days"
     assert.match(c.lastFetchDetail ?? "", /404/);
     assert.equal(c.lastJobCount, 2, "a broken fetch does not overwrite the last real count with 0");
     days.push(c.nextFetchAfter ? Math.round((c.nextFetchAfter.getTime() - at.getTime()) / 86_400_000) : null);
+    assert.equal(!!c.pausedAt, k >= 3, `paused only from the 3rd failure in a row (failure ${k})`);
   }
-  assert.deepEqual(days, [null, 1, 3, 7]);
+  assert.deepEqual(days, [null, null, 7, 7]);
   assert.deepEqual(await open(id), ["1", "2"], "openings stay open while the board is broken");
   await applyBoardResult(await fresh(id), ok([job("1")]), new Date("2026-12-09T04:00:00Z"));
   const back = await fresh(id);
   assert.equal(back.lastFetchHealth, "OK");
   assert.equal(back.consecutiveFailures, 0);
   assert.equal(back.nextFetchAfter, null);
+  assert.equal(back.pausedAt, null, "a good read un-pauses the board");
 });
 
 test("an empty board is EMPTY (not broken) and closes what disappeared; a partial read closes nothing", async () => {
@@ -96,6 +102,8 @@ test("an empty board is EMPTY (not broken) and closes what disappeared; a partia
   const e = await applyBoardResult(await fresh(id), ok([], { emptyIsUnverified: true }), new Date("2026-12-03T04:00:00Z"));
   assert.equal(e.health, "EMPTY");
   assert.match(e.detail, /check the link/);
+  assert.deepEqual(await open(id), ["x", "y"], "each missed 1 full read so far (the partial read did not count)");
+  await applyBoardResult(await fresh(id), ok([], { emptyIsUnverified: true }), new Date("2026-12-04T04:00:00Z"));
   assert.deepEqual(await open(id), []);
 });
 

@@ -34,6 +34,11 @@ const GATES = {
   "unit:anon": ["--import", "tsx", "--test", "--test-reporter=tap", "tests/unit/anon-card.test.mts"],
   "unit:adapters": ["--import", "tsx", "--test", "--test-reporter=tap", "tests/unit/adapters.test.mts"],
   "db:import": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-concurrency=1", "--test-name-pattern=^import:", "tests/db/import.test.mts"],
+  // RR-435
+  "rr435-text": [TSX, join(ROOT, "scripts", "gates", "rr435-text-gate.mts")],
+  "unit:fit": ["--import", "tsx", "--test", "--test-reporter=tap", "tests/unit/supply-fit.test.mts"],
+  "unit:slots": ["--import", "tsx", "--test", "--test-reporter=tap", "tests/unit/supply-slots.test.mts"],
+  "db:stale": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-concurrency=1", "--test-name-pattern=^stale:", "tests/db/stale.test.mts"],
 } as const;
 const SAB_DB = process.env.SABOTAGE_DATABASE_URL ?? "";
 const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
@@ -133,9 +138,9 @@ const CASES: Case[] = [
   { gate: "isolation", what: "Jobs worldwide reads every field (include)", expect: /public-worldwide\.ts: include reads every field/,
     file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, "select: { title: true, url: true,", "include: { company: true }, select: { title: true, url: true,") },
   { gate: "isolation", what: "Jobs worldwide keeps closed openings", expect: /without closedAt: null/,
-    file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, 'where: { source: "BOARD", closedAt: null, url:', 'where: { source: "BOARD", url:') },
+    file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, 'where: { source: "BOARD", closedAt: null, lastSeenAt:', 'where: { source: "BOARD", lastSeenAt:') },
   { gate: "isolation", what: "Jobs worldwide shows manual leads too", expect: /without source: "BOARD"/,
-    file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, 'where: { source: "BOARD", closedAt: null, url:', 'where: { closedAt: null, url:') },
+    file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, 'where: { source: "BOARD", closedAt: null, lastSeenAt:', 'where: { closedAt: null, lastSeenAt:') },
   { gate: "isolation", what: "a page is handed one more opening field", expect: /hands a page the field «remote»/,
     file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, "export type PublicOpening = { title: string;", "export type PublicOpening = { remote: boolean; title: string;") },
   { gate: "isolation", what: "a public page reads the workers table", expect: /src\/app\/peek\/page\.tsx:\d+ .*reads a radar\/worker\/admin table/,
@@ -151,7 +156,7 @@ const CASES: Case[] = [
   { gate: "isolation", what: "the sitemap lists Jobs worldwide", expect: /sitemap\.ts lists Jobs worldwide/,
     file: "src/app/sitemap.ts", mutate: (s) => swap(s, '"/apply", "/request-talent"', '"/apply", "/jobs-worldwide", "/request-talent"') },
   { gate: "db:worldwide", what: "Jobs worldwide keeps closed openings (behaviour)", expect: /not ok \d+ - worldwide: only open board openings/,
-    file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, 'where: { source: "BOARD", closedAt: null, url:', 'where: { source: "BOARD", url:') },
+    file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, 'where: { source: "BOARD", closedAt: null, lastSeenAt:', 'where: { source: "BOARD", lastSeenAt:') },
   // ── point 2: an expired Zesty job leaves the public site ──
   { gate: "db:expired", what: "the home page's count keeps expired jobs", expect: /not ok \d+ - expired: a published Zesty job past its closing date/,
     file: "src/lib/public-jobs.ts", mutate: (s) => swap(s, 'return await prisma.job.count({ where: { status: "PUBLISHED", closingDate: { gte: startOfToday } } });', 'return await prisma.job.count({ where: { status: "PUBLISHED", closingDate: { gte: new Date(0) } } });') },
@@ -217,9 +222,43 @@ const CASES: Case[] = [
     plant: "src/app/peek5/page.tsx", content: "import { anonCard } from \"@/lib/supply/anon\";\nexport default function P() { return <pre>{String(anonCard)}</pre>; }\n" },
   { gate: "isolation", what: "a public page imports the import database code", expect: /reaches src\/lib\/supply\/import-db\.ts: a public page must never reach the workers/,
     plant: "src/app/peek6/page.tsx", content: "import { existingContacts } from \"@/lib/supply/import-db\";\nexport default async function P() { return <pre>{(await existingContacts()).emails.size}</pre>; }\n" },
+  // ── RR-435 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  // gate 1: the category summary's totals equal the sums of the country table
+  { gate: "unit:slots", what: "the category summary counts a remote-open worker twice", expect: /not ok \d+ - summary: the category totals equal the sums of the country table/,
+    file: "src/lib/supply/match.ts", mutate: (s) => swap(s, "r.workers += c.workers - c.alsoCounted;", "r.workers += c.workers;") },
+  { gate: "unit:slots", what: "the category summary leaves out the jobs of unknown countries", expect: /not ok \d+ - summary: the category totals equal the sums of the country table/,
+    file: "src/lib/supply/match.ts", mutate: (s) => swap(s, "r.jobs += c.openings;", "r.jobs += c.country === \"unknown\" ? 0 : c.openings;") },
+  // gate 2: "Workers who fit" never counts a worker below 60
+  { gate: "unit:fit", what: "Workers who fit counts workers from 50", expect: /not ok \d+ - fit: Workers who fit never counts a worker below 60/,
+    file: "src/lib/supply/score.ts", mutate: (s) => swap(s, "byScore(workers, (w) => matchScore(w, d), FIT_MIN);", "byScore(workers, (w) => matchScore(w, d), 50);") },
+  { gate: "unit:fit", what: "the fit threshold lowered to 50", expect: /not ok \d+ - fit: Workers who fit never counts a worker below 60/,
+    file: "src/lib/supply/score.ts", mutate: (s) => swap(s, "export const FIT_MIN = 60;", "export const FIT_MIN = 50;") },
+  // gate 3: an opening missing from 2 full reads or unseen for 7 days is shown nowhere public
+  { gate: "db:stale", what: "an opening needs 3 missed full reads to close", expect: /not ok \d+ - stale: an opening missing from 2 full reads in a row is closed/,
+    file: "src/lib/radar/open.ts", mutate: (s) => swap(s, "export const MISSED_FULL_READS = 2;", "export const MISSED_FULL_READS = 3;") },
+  { gate: "db:stale", what: "Jobs worldwide and the live numbers list openings unseen for 7 days", expect: /not ok \d+ - stale: an opening not seen for 7 days is shown nowhere/,
+    file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, "lastSeenAt: { gte: staleBefore(now) }, url:", "url:") },
+  { gate: "isolation", what: "the public opening query without the 7-day rule", expect: /without lastSeenAt: \{ gte: staleBefore\(now\) \}/,
+    file: "src/lib/public-worldwide.ts", mutate: (s) => swap(s, "lastSeenAt: { gte: staleBefore(now) }, url:", "url:") },
+  { gate: "db:stale", what: "Supply & Demand counts openings unseen for 7 days", expect: /not ok \d+ - stale: an opening not seen for 7 days is shown nowhere/,
+    file: "src/lib/supply/workers.ts", mutate: (s) => swap(s, "where: { ...openWhere(now), company: { active: true } }", "where: { closedAt: null, company: { active: true } }") },
+  { gate: "db:stale", what: "the run no longer closes openings unseen for 7 days", expect: /not ok \d+ - stale: an opening not seen for 7 days is shown nowhere/,
+    file: "src/lib/radar/run.ts", mutate: (s) => swap(s, "if (!opts.companyIds) staleClosed = await closeStale(new Date());", "") },
+  // gate 4: the slot page's numbers equal its table's row
+  { gate: "unit:slots", what: "the slot page forgets the Remote rule for workers", expect: /not ok \d+ - slot: the slot page.s numbers equal its country table row/,
+    file: "src/lib/supply/match.ts", mutate: (s) => swap(s, "!!s.category && norm(s.category) === norm(category) && workerSlots(s).some((x) => norm(x.country) === norm(country));", "!!s.category && norm(s.category) === norm(category) && norm(slotCountry(s.country)) === norm(country);") },
+  { gate: "unit:slots", what: "the slot page drops the jobs with no country", expect: /not ok \d+ - slot: the slot page.s numbers equal its country table row/,
+    file: "src/lib/supply/match.ts", mutate: (s) => swap(s, "export const jobInSlot = (d: Pick<Demand, \"country\" | \"category\">, country: string, category: string) => norm(slotCountry(d.country)) === norm(country)", "export const jobInSlot = (d: Pick<Demand, \"country\" | \"category\">, country: string, category: string) => norm(d.country) === norm(country)") },
+  // gate 5: every new text matches the command
+  { gate: "rr435-text", what: "one status word changed", expect: /status words: /,
+    file: "src/lib/supply/text-rr435.ts", mutate: (s) => swap(s, "balanced: \"Balanced\"", "balanced: \"In balance\"") },
+  { gate: "rr435-text", what: "the slot page types its own heading line", expect: /slot\/page\.tsx: (does not print slotHeading\(|types an RR-435 text itself)/,
+    file: "src/app/admin/supply-demand/slot/page.tsx", mutate: (s) => swap(s, "{slotHeading(country || \"unknown\", category || \"—\", v.jobs, v.workers)}", "{country} · {category}: {v.jobs}" + [" jobs available", " · "].join("") + "{v.workers} workers available") },
+  { gate: "rr435-text", what: "the company button says only «Email»", expect: /slot\/page\.tsx: does not print emailLabel=\{SLOT\.emailCompany\}/,
+    file: "src/app/admin/supply-demand/slot/page.tsx", mutate: (s) => swap(s, " emailLabel={SLOT.emailCompany} />", " />") },
 ];
 
-const lines = [`RR-431/432/433/434 gate sabotage · ${new Date().toISOString()}`];
+const lines = [`RR-431/432/433/434/435 gate sabotage · ${new Date().toISOString()}`];
 let bad = 0;
 for (const c of CASES) {
   let red: { code: number; out: string };

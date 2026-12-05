@@ -1,13 +1,15 @@
 // RR-433 · THE ONLY door from the Job Radar to the public site: "Jobs worldwide" and the "Live job market" numbers.
 // Owner decision (5 Dec 2026): radar openings are real jobs, shown publicly when clearly labelled as the companies' own jobs.
 // What may pass, and nothing else (scripts/gates/radar-isolation-gate.mts reads this file and fails the build otherwise):
-//   - only openings still on the company's own job board today (source BOARD, closedAt null) with a link to the posting;
+//   - only openings still on the company's own job board (source BOARD, closedAt null, AND seen within the last 7 days — RR-435,
+//     src/lib/radar/open.ts) with a link to the posting;
 //   - per opening ONLY: title, company name, city/country, category (worked out from the title), the company's own link;
 //   - for the counts: the opening's country fields, remote, firstSeenAt and baseline — counted here, never shown per opening.
 // Never: the summary or any description, Saniha's notes, the company's sales status, manual leads, closed openings.
 import { prisma } from "@/lib/prisma";
 import { categoryOf, type Category } from "@/lib/radar/category";
 import { openingCountry } from "@/lib/radar/country-name";
+import { staleBefore } from "@/lib/radar/open";
 
 export type PublicOpening = { title: string; company: string; place: string; country: string; category: Category; url: string };
 
@@ -20,9 +22,10 @@ export type MarketNumbers = {
 
 const WEEK = 7 * 86_400_000;
 
-async function readOpenOpenings() {
+async function readOpenOpenings(now: Date) {
   return prisma.opening.findMany({
-    where: { source: "BOARD", closedAt: null, url: { not: null }, company: { active: true } },
+    // the same rule as src/lib/radar/open.ts openBoardWhere, spelled out so the isolation gate can read it
+    where: { source: "BOARD", closedAt: null, lastSeenAt: { gte: staleBefore(now) }, url: { not: null }, company: { active: true } },
     orderBy: { firstSeenAt: "desc" },
     select: { title: true, url: true, location: true, country: true, remote: true, firstSeenAt: true, baseline: true, company: { select: { name: true, country: true } } },
   });
@@ -33,7 +36,7 @@ export async function readWorldwide(now = new Date()): Promise<{ openings: Publi
   if (!process.env.DATABASE_URL) return null;
   let rows: Awaited<ReturnType<typeof readOpenOpenings>>;
   try {
-    rows = await readOpenOpenings();
+    rows = await readOpenOpenings(now);
   } catch (e) {
     console.error(`public-worldwide: database read failed (${(e as { name?: string }).name ?? "Error"} ${(e as { code?: string }).code ?? ""})`);
     return null;

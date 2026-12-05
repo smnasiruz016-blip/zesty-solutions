@@ -49,7 +49,7 @@ const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'
 
 const WORLDWIDE = "src/lib/public-worldwide.ts";
 const STATS = "src/lib/public-stats.ts";
-const PURE_RADAR = new Set(["src/lib/radar/category.ts", "src/lib/radar/country-name.ts"]);
+const PURE_RADAR = new Set(["src/lib/radar/category.ts", "src/lib/radar/country-name.ts", "src/lib/radar/open.ts"]); // RR-435: open.ts = the "open" rule (constants and dates only)
 const PURE_SUPPLY = new Set(["src/lib/supply/text.ts", "src/lib/supply/text-rr434.ts"]); // RR-434: the referral line's text only
 const DOOR_TABLES: Record<string, Set<string>> = { [WORLDWIDE]: new Set(["opening"]), [STATS]: new Set(["application", "worker"]) };
 const PRIVATE_TABLE = /\bprisma\s*\.\s*(opening|company|fetchRun|setting|worker|hnSeen|adminUser|adminSession|adminInvite)\b|\$queryRaw|\$executeRaw/g;
@@ -61,11 +61,11 @@ while (queue.length) {
   const r = rel(file);
   if (seen.has(r)) continue;
   seen.set(r, via);
-  if (r.startsWith("src/lib/radar/") && !PURE_RADAR.has(r)) v.push(`${via} reaches ${r}: a public page must never read the radar (only the pure helpers category.ts and country-name.ts)`);
+  if (r.startsWith("src/lib/radar/") && !PURE_RADAR.has(r)) v.push(`${via} reaches ${r}: a public page must never read the radar (only the pure helpers category.ts, country-name.ts and open.ts)`);
   if (r.startsWith("src/lib/supply/") && !PURE_SUPPLY.has(r)) v.push(`${via} reaches ${r}: a public page must never reach the workers (only the text constants)`);
   if (r.startsWith("src/app/admin/")) v.push(`${via} reaches ${r}: a public page must never import admin code`);
   const src = readFileSync(file, "utf8");
-  if ((PURE_RADAR.has(r) || PURE_SUPPLY.has(r)) && /prisma|@\/lib\/radar\/(?!category|country-name)|fetch\(/.test(code(src))) v.push(`${r}: a helper public pages may use must stay pure (no database, no network)`);
+  if ((PURE_RADAR.has(r) || PURE_SUPPLY.has(r)) && /prisma|@\/lib\/radar\/(?!category|country-name|open)|fetch\(/.test(code(src))) v.push(`${r}: a helper public pages may use must stay pure (no database, no network)`);
   code(src).split(/\r?\n/).forEach((l, i) => {
     for (const m of l.matchAll(PRIVATE_TABLE)) {
       const table = m[1];
@@ -112,6 +112,7 @@ else {
     const w = where ? block(arg, where.index + where[0].length - 1) : "";
     if (!/source:\s*"BOARD"/.test(w)) v.push(`${WORLDWIDE}: an opening query without source: "BOARD" — manual leads (Saniha's own notes) would go public`);
     if (!/closedAt:\s*null/.test(w)) v.push(`${WORLDWIDE}: an opening query without closedAt: null — closed openings would stay public`);
+    if (!/lastSeenAt:\s*\{\s*gte:\s*staleBefore\(/.test(w)) v.push(`${WORLDWIDE}: an opening query without lastSeenAt: { gte: staleBefore(now) } — an opening not seen for 7 days would stay public (RR-435)`);
     const sel = /\bselect\s*:\s*\{/.exec(arg.replace(w, ""));
     const s = sel ? block(arg.replace(w, ""), sel.index + sel[0].length - 1) : "";
     if (!s) { v.push(`${WORLDWIDE}: an opening query without a select naming its fields`); continue; }

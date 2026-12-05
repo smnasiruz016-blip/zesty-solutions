@@ -44,6 +44,8 @@ const canary = await prisma.opening.create({ data: { companyId: company.id, exte
 // RR-433 · what must NOT reach a public page: a closed opening, a manual lead with Saniha's note, the company's notes, a worker
 await prisma.company.update({ where: { id: company.id }, data: { notes: "NOTES-CANARY", status: "CLIENT" } });
 await prisma.opening.create({ data: { companyId: company.id, externalId: "c2", title: "CLOSED-CANARY Tester", url: "https://jobs.lever.co/x/c2", closedAt: new Date() } });
+// RR-435: still marked open, but not seen for 8 days (a board cut off by the page limit) → shown nowhere
+await prisma.opening.create({ data: { companyId: company.id, externalId: "c3", title: "STALE-CANARY Analyst", url: "https://jobs.lever.co/x/c3", lastSeenAt: new Date(Date.now() - 8 * 86_400_000) } });
 await prisma.opening.create({ data: { companyId: company.id, externalId: "m1", source: "MANUAL", title: "MANUAL-CANARY Lead", sourceNote: "SOURCENOTE-CANARY", url: "https://example.test/m1" } });
 const hnWorker = await prisma.worker.create({ data: { source: "HACKER_NEWS", name: "WORKER-CANARY", category: "Tech & IT", country: "Pakistan", contactEmail: "worker.canary@example.test", hnItemId: 1, hnMonth: "December 2026", postUrl: "https://news.ycombinator.com/item?id=1", expiresAt: new Date(Date.now() + 86_400_000) } });
 await prisma.job.create({ data: { title: "EXPIRED-CANARY Developer", employer: "[Employer]", location: "Lahore, Pakistan", status: "PUBLISHED", publishedAt: new Date(), closingDate: new Date(Date.now() - 2 * 86_400_000) } });
@@ -54,6 +56,7 @@ const COOKIE = { cookie: `zesty_admin=${token}` };
 // ── 1. signed out: every admin page and API is refused ────────────────────────────────────────────────────────────────────
 const PAGES = ["/admin", "/admin/radar", "/admin/applications", "/admin/requests", "/admin/openings", "/admin/companies", `/admin/companies/${company.id}`, "/admin/leads", "/admin/jobs", `/admin/jobs/${live.id}`, "/admin/runs", "/admin/settings", "/admin/team",
   "/admin/workers", `/admin/workers/w_${hnWorker.id}`, "/admin/supply-demand", `/admin/match/opening_${canary.id}`, // RR-433
+  "/admin/supply-demand/slot?country=Pakistan&category=Tech%20%26%20IT", // RR-435
   "/admin/call-first", "/admin/follow-up", "/admin/import"]; // RR-434
 for (const p of PAGES) {
   const r = await get(p);
@@ -140,7 +143,7 @@ check(!search.includes("LIVE-PROOF") && search.includes("No open job matches tha
 {
   const { WORLDWIDE, LIVE, LICENCE_NOTE, CONTACT } = await import("../../src/lib/supply/text.ts");
   const flat = (html: string) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/\s+/g, " ");
-  const PRIVATE = /SUMMARY-CANARY|NOTES-CANARY|SOURCENOTE-CANARY|MANUAL-CANARY|CLOSED-CANARY|WORKER-CANARY|worker\.canary|EXPIRED-CANARY/;
+  const PRIVATE = /SUMMARY-CANARY|NOTES-CANARY|SOURCENOTE-CANARY|MANUAL-CANARY|CLOSED-CANARY|STALE-CANARY|WORKER-CANARY|worker\.canary|EXPIRED-CANARY/;
   check(/data-open-jobs="1"/.test(h) && t.includes("1 open job"), "the home page counts ONLY published, unexpired Zesty jobs (1: the expired and the draft are not counted)", (h.match(/data-open-jobs="(\d+)"/) ?? [])[1] ?? "no number");
   check(t.includes(WORLDWIDE.zestyName) && h.indexOf(WORLDWIDE.zestyName) < h.indexOf('data-worldwide-teaser'), "«Zesty jobs» comes first, «Jobs worldwide» after it", "order kept");
   const wwRes = await get("/jobs-worldwide");
@@ -159,7 +162,7 @@ check(!search.includes("LIVE-PROOF") && search.includes("No open job matches tha
   const liveRes = await get("/live-job-market");
   const lv = await liveRes.text();
   const lvt = flat(lv);
-  const tracked = await prisma.opening.count({ where: { source: "BOARD", closedAt: null, url: { not: null } } });
+  const tracked = await prisma.opening.count({ where: { source: "BOARD", closedAt: null, url: { not: null }, lastSeenAt: { gte: new Date(Date.now() - 7 * 86_400_000) } } }); // RR-435: not the STALE-CANARY
   check(liveRes.status === 200 && lvt.includes(LIVE.heading) && lvt.includes(LIVE.note), "GET /live-job-market → 200 with the heading and note word for word", String(liveRes.status));
   check(new RegExp(`data-live-number="openings"[^>]*>${tracked}<`).test(lv), "openings tracked today = the database count, not rounded", `${tracked} in the database`);
   check(!/data-live-number="workers"/.test(lv) && !/data-live="workers-/.test(lv), "fewer than 25 candidates: no worker number or graph is shown", "hidden");
@@ -171,6 +174,13 @@ check(!search.includes("LIVE-PROOF") && search.includes("No open job matches tha
   check(flat(wk).includes("WORKER-CANARY") && wk.includes(CONTACT.whatsapp) && /href="mailto:worker\.canary@example\.test\?subject=Your%20%22available%20for%20hire%22%20post%20on%20Hacker%20News/.test(wk), "admin Workers: the Hacker News worker with «Email» (first-contact text) and «Copy for WhatsApp»", "shown");
   const sd = flat(await (await get("/admin/supply-demand", { headers: COOKIE })).text());
   check(sd.includes(LICENCE_NOTE) && sd.includes("Pakistan") && sd.includes("How matching works"), "admin Supply & Demand: the table, the matching rules and the licence note word for word", "shown");
+  // RR-435: the category summary, the clearer country table, and a slot page whose heading equals its row
+  const sdHtml = await (await get("/admin/supply-demand", { headers: COOKIE })).text();
+  const row = /data-cell="Pakistan\|Tech &amp; IT" data-jobs="(\d+)" data-workers="(\d+)"/.exec(sdHtml);
+  check(/data-category-summary/.test(sdHtml) && sd.includes("Gap (jobs per worker)") && sdHtml.includes('href="/admin/supply-demand/slot?country=Pakistan&amp;category=Tech+%26+IT">View</a>') && !!row && !sd.includes("STALE-CANARY"), "admin Supply & Demand: the category summary, the country table with Status and View, no stale opening", row ? `Pakistan · Tech & IT: ${row[1]} jobs, ${row[2]} workers` : "row missing");
+  const slotHtml = await (await get("/admin/supply-demand/slot?country=Pakistan&category=Tech%20%26%20IT", { headers: COOKIE })).text();
+  const head = /data-slot-heading="" data-jobs="(\d+)" data-workers="(\d+)"/.exec(slotHtml);
+  check(!!row && !!head && head[1] === row[1] && head[2] === row[2] && flat(slotHtml).includes(`Pakistan · Tech & IT: ${row[1]} jobs available · ${row[2]} workers available`) && flat(slotHtml).includes("WORKER-CANARY") && slotHtml.includes("Email company"), "the slot page: heading = its row, the jobs by company and the workers side by side, «Email company»", head ? `${head[1]} jobs · ${head[2]} workers` : "no heading");
   const mt = await (await get(`/admin/match/opening_${canary.id}`, { headers: COOKIE })).text();
   check(flat(mt).includes("WORKER-CANARY") && /mailto:\?subject=Candidates%20for%20your%20RADAR-CANARY%20Software%20Engineer%20role/.test(mt), "an opening lists the worker who fits (same category and country) and the text to the company", "shown");
 }

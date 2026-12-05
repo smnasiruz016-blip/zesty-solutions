@@ -9,7 +9,8 @@ import { categoryOf } from "@/lib/radar/category";
 import { openingCountry } from "@/lib/radar/country-name";
 import { BURST_DAYS, BURST_MIN, callFirst, HARD_DAYS } from "@/lib/supply/call-first";
 import { mailto, toCompany } from "@/lib/supply/contact";
-import { matchScore } from "@/lib/supply/score";
+import { fitsJob } from "@/lib/supply/score";
+import { openWhere } from "@/lib/radar/open";
 import { CALL_FIRST } from "@/lib/supply/text-rr434";
 import { listWorkers } from "@/lib/supply/workers";
 import { ContactButtons } from "../_contact";
@@ -20,15 +21,15 @@ export default async function CallFirst() {
   const now = new Date();
   const [openings, workers] = await Promise.all([
     prisma.opening.findMany({
-      where: { closedAt: null, company: { active: true } },
+      where: { ...openWhere(now), company: { active: true } }, // RR-435: open = src/lib/radar/open.ts
       select: { id: true, title: true, location: true, country: true, remote: true, firstSeenAt: true, baseline: true, companyId: true, company: { select: { name: true, country: true, status: true } } },
     }),
     listWorkers(),
   ]);
   const scored = openings.map((o) => {
     const country = openingCountry({ country: o.country, location: o.location, remote: o.remote, companyCountry: o.company.country });
-    const d = { category: categoryOf(o.title), country, remote: o.remote };
-    const fitting = workers.filter((w) => matchScore(w, d) > 0).length;
+    const d = { title: o.title, category: categoryOf(o.title), country, remote: o.remote };
+    const fitting = workers.filter((w) => fitsJob(w, d)).length; // RR-435: score 60+
     return { o, fitting, d: { title: o.title, company: o.company.name, location: o.location ?? (o.remote ? "Remote" : country) } };
   });
   const rows = callFirst(scored.map((x) => ({ companyId: x.o.companyId, firstSeenAt: x.o.firstSeenAt, baseline: x.o.baseline, fitting: x.fitting })), now);

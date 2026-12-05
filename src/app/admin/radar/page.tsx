@@ -31,7 +31,7 @@ export default async function NewToday({ searchParams }: { searchParams: SP }) {
       where: { closedAt: null, baseline: false, firstSeenAt: { gte: since } },
       orderBy: [{ firstSeenAt: "desc" }],
       take: 1000,
-      include: { company: { select: { id: true, name: true, status: true, country: true, ats: true, lastFetchAt: true, lastFetchHealth: true, lastFetchDetail: true, consecutiveFailures: true, nextFetchAfter: true } } },
+      include: { company: { select: { id: true, name: true, status: true, country: true, ats: true, lastFetchAt: true, lastFetchHealth: true, lastFetchDetail: true, consecutiveFailures: true, nextFetchAfter: true, pausedAt: true } } },
     }),
     getItKeywords(),
   ]);

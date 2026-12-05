@@ -13,7 +13,7 @@ export function Flash({ msg, error }: { msg?: string; error?: string }) {
   );
 }
 
-export function Health({ c }: { c: Pick<Company, "ats" | "lastFetchAt" | "lastFetchHealth" | "lastFetchDetail" | "consecutiveFailures" | "nextFetchAfter"> }) {
+export function Health({ c }: { c: Pick<Company, "ats" | "lastFetchAt" | "lastFetchHealth" | "lastFetchDetail" | "consecutiveFailures" | "nextFetchAfter"> & { pausedAt?: Date | null } }) {
   const h = healthLine(c);
   return <span className={`health ${h.tone}`} data-health={c.lastFetchHealth}>{h.text}</span>;
 }
