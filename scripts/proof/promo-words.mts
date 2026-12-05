@@ -41,6 +41,10 @@ const APPROVED: [string, string][] = [
   ["CV form button", "Send your CV"],
   ["company form button", "Request talent"],
   ["family line", "Part of the AlmiWorld family"],
+  // RR-433: the agreed additions — "Zesty jobs" first, then "Jobs worldwide" with its label, then the "Live job market"
+  ["RR-433 Zesty jobs", "Zesty jobs"],
+  ["RR-433 Jobs worldwide label", "These jobs are posted by the companies on their own career pages. Apply directly on the company's website. The Zesty Solutions is not the recruiter for these jobs."],
+  ["RR-433 Live job market", "Live job market Openings tracked every morning from company career pages, and candidates registered with us. Updated daily."],
   ["bracket: OEP licence", "OEP Licence No. [number]"],
   ["bracket: full address", "[Full address], DHA Phase 8, Lahore"],
   ["bracket: phone", "[Phone]"],

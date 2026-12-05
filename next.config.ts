@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // RR-433: "Jobs worldwide" lists the companies' own openings (aggregated): never indexed (scripts/gates/radar-isolation-gate.mts)
+        source: "/jobs-worldwide",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
+      },
+      {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },

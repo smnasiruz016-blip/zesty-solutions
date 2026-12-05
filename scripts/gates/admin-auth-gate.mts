@@ -5,7 +5,7 @@
 //   - a server action does not call requireAdmin()/requireOwner() first — except login, logout and acceptInvite
 //     (src/app/admin/_actions/public-auth.ts, which may hold nothing else); or "use server" appears outside src/app/admin/_actions;
 //   - an admin API route does not call requireAdminApi() and answer 401;
-//   - the cron route does not check CRON_SECRET in constant time and refuse (401/503) without it;
+//   - a cron route (RR-433: every one under src/app/api/cron) does not check CRON_SECRET in constant time and refuse (401/503) without it;
 //   - a public sign-up or register page exists; or the proxy does not cover /admin and /api/admin;
 //   - RR-432: a public form route (src/app/api/intake/*) is not one of the five known ones, or does not go through guarded()
 //     (the per-IP rate limit), or reads staff sessions or stored files.
@@ -59,8 +59,13 @@ for (const f of all.filter((x) => x.startsWith("src/app/api/admin/") && /\/route
   const s = read(f);
   if (!/await\s+requireAdminApi\(\)/.test(s) || !/status:\s*401/.test(s)) v.push(`${f}: an admin API route without requireAdminApi() and a 401 answer`);
 }
-const cron = read("src/app/api/cron/radar/route.ts");
-if (!/process\.env\.CRON_SECRET/.test(cron) || !/safeEqual\(/.test(cron) || !/status:\s*401/.test(cron) || !/status:\s*503/.test(cron)) v.push("src/app/api/cron/radar/route.ts: must refuse without CRON_SECRET (503) and on a wrong secret (401), compared in constant time");
+// RR-433: EVERY cron route (the radar's and the Hacker News feed's), not only the first one
+const CRONS = all.filter((x) => x.startsWith("src/app/api/cron/") && /\/route\.ts$/.test(x));
+if (!CRONS.includes("src/app/api/cron/radar/route.ts")) v.push("src/app/api/cron/radar/route.ts: the daily cron route is gone");
+for (const f of CRONS) {
+  const cron = read(f);
+  if (!/process\.env\.CRON_SECRET/.test(cron) || !/safeEqual\(/.test(cron) || !/status:\s*401/.test(cron) || !/status:\s*503/.test(cron)) v.push(`${f}: must refuse without CRON_SECRET (503) and on a wrong secret (401), compared in constant time`);
+}
 // RR-432: the public form routes — each named here, each rate-limited per IP, none can reach staff data or a stored file
 const INTAKE: Record<string, RegExp> = {
   "src/app/api/intake/upload/route.ts": /guarded\("upload", req,[\s\S]*receiveChunk\(/,
@@ -70,7 +75,7 @@ const INTAKE: Record<string, RegExp> = {
   "src/app/api/intake/manage/route.ts": /guarded\("manage", req,[\s\S]*(viewByToken|deleteByToken)\(/,
 };
 for (const f of all.filter((x) => x.startsWith("src/app/api/") && /\/route\.ts$/.test(x))) {
-  if (f.startsWith("src/app/api/admin/") || f === "src/app/api/cron/radar/route.ts") continue;
+  if (f.startsWith("src/app/api/admin/") || CRONS.includes(f)) continue;
   if (!(f in INTAKE)) { v.push(`${f}: an API route outside /api/admin, the cron route and the five form routes — add it to this gate with its own check`); continue; }
   const s = read(f);
   if (!INTAKE[f].test(s)) v.push(`${f}: a public form route that does not go through guarded() (the per-IP rate limit) before its work`);

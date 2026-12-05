@@ -13,9 +13,9 @@ export async function getPublicJobs(filter: { q?: string; country?: string } = {
   return (await readPublicJobs(filter)).jobs;
 }
 
-export async function readPublicJobs(filter: { q?: string; country?: string } = {}): Promise<{ jobs: PublicJob[] | null; source: JobsSource }> {
+export async function readPublicJobs(filter: { q?: string; country?: string } = {}, now = new Date()): Promise<{ jobs: PublicJob[] | null; source: JobsSource }> {
   if (!process.env.DATABASE_URL) return { jobs: null, source: "none" }; // no database configured (e.g. a build without one): the page shows its samples
-  const startOfToday = new Date();
+  const startOfToday = new Date(now);
   startOfToday.setUTCHours(0, 0, 0, 0);
   try {
     const rows = await prisma.job.findMany({
@@ -35,6 +35,30 @@ export async function readPublicJobs(filter: { q?: string; country?: string } = 
     // never break the public page on a database problem. Log the error NAME and Prisma CODE only: the message can carry the host.
     console.error(`public-jobs: database read failed (${(e as { name?: string }).name ?? "Error"} ${(e as { code?: string; errorCode?: string }).code ?? (e as { errorCode?: string }).errorCode ?? ""})`);
     return { jobs: null, source: "error" };
+  }
+}
+
+/** RR-433 · the home page's "X open jobs": every published Zesty job whose closing date has not passed (exact, never capped). */
+export async function countPublicJobs(now = new Date()): Promise<number> {
+  if (!process.env.DATABASE_URL) return 0;
+  const startOfToday = new Date(now);
+  startOfToday.setUTCHours(0, 0, 0, 0);
+  try {
+    return await prisma.job.count({ where: { status: "PUBLISHED", closingDate: { gte: startOfToday } } });
+  } catch {
+    return 0;
+  }
+}
+
+/** RR-433 · the sitemap's job entries: the same published, not-yet-closed jobs, so an expired job leaves the sitemap too. */
+export async function publicJobIdsForSitemap(now = new Date()): Promise<{ id: string; updatedAt: Date }[]> {
+  if (!process.env.DATABASE_URL) return [];
+  const startOfToday = new Date(now);
+  startOfToday.setUTCHours(0, 0, 0, 0);
+  try {
+    return await prisma.job.findMany({ where: { status: "PUBLISHED", closingDate: { gte: startOfToday } }, select: { id: true, updatedAt: true }, take: 1000 });
+  } catch {
+    return [];
   }
 }
 

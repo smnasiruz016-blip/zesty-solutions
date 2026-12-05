@@ -29,7 +29,7 @@ const visible = async (r: Response) => (await r.text()).replace(/<script[\s\S]*?
 // ── seed ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const m = spawnSync(process.execPath, [join(ROOT, "node_modules", "prisma", "build", "index.js"), "migrate", "deploy"], { cwd: ROOT, env: process.env, encoding: "utf8", windowsHide: true });
 if (m.status !== 0) throw new Error(`migrate deploy failed: ${m.stderr}`);
-await prisma.$executeRawUnsafe(`TRUNCATE "StoredFile","Application","TalentRequest","PendingUpload","RateHit","Job","Opening","Company","FetchRun","Setting","AdminSession","AdminInvite","AdminUser" CASCADE`);
+await prisma.$executeRawUnsafe(`TRUNCATE "Worker","HnSeen","StoredFile","Application","TalentRequest","PendingUpload","RateHit","Job","Opening","Company","FetchRun","Setting","AdminSession","AdminInvite","AdminUser" CASCADE`);
 const pw = randomBytes(18).toString("base64url"); // throwaway, never printed
 const owner = await prisma.adminUser.create({ data: { email: "owner@example.test", name: "Proof Owner", role: "OWNER", passwordHash: await hashPassword(pw) } });
 const off = await prisma.adminUser.create({ data: { email: "gone@example.test", name: "Disabled Staff", role: "STAFF", passwordHash: await hashPassword(pw), disabledAt: new Date() } });
@@ -40,13 +40,20 @@ await prisma.adminSession.createMany({ data: [
   { tokenHash: hashToken(offToken), userId: off.id, expiresAt: new Date(Date.now() + 3_600_000) },
 ] });
 const company = await prisma.company.create({ data: { name: "Canary Co", ats: "LEVER", boardToken: "zz-no-such-board-rr431", careersUrl: "https://jobs.lever.co/zz-no-such-board-rr431", baselineDoneAt: new Date(Date.now() - 86_400_000) } });
-await prisma.opening.create({ data: { companyId: company.id, externalId: "c1", title: "RADAR-CANARY Software Engineer", location: "Lahore", url: "https://jobs.lever.co/x/c1" } });
+const canary = await prisma.opening.create({ data: { companyId: company.id, externalId: "c1", title: "RADAR-CANARY Software Engineer", location: "Lahore", country: "Pakistan", url: "https://jobs.lever.co/x/c1", summary: "SUMMARY-CANARY description text" } });
+// RR-433 · what must NOT reach a public page: a closed opening, a manual lead with Saniha's note, the company's notes, a worker
+await prisma.company.update({ where: { id: company.id }, data: { notes: "NOTES-CANARY", status: "CLIENT" } });
+await prisma.opening.create({ data: { companyId: company.id, externalId: "c2", title: "CLOSED-CANARY Tester", url: "https://jobs.lever.co/x/c2", closedAt: new Date() } });
+await prisma.opening.create({ data: { companyId: company.id, externalId: "m1", source: "MANUAL", title: "MANUAL-CANARY Lead", sourceNote: "SOURCENOTE-CANARY", url: "https://example.test/m1" } });
+const hnWorker = await prisma.worker.create({ data: { source: "HACKER_NEWS", name: "WORKER-CANARY", category: "Tech & IT", country: "Pakistan", contactEmail: "worker.canary@example.test", hnItemId: 1, hnMonth: "December 2026", postUrl: "https://news.ycombinator.com/item?id=1", expiresAt: new Date(Date.now() + 86_400_000) } });
+await prisma.job.create({ data: { title: "EXPIRED-CANARY Developer", employer: "[Employer]", location: "Lahore, Pakistan", status: "PUBLISHED", publishedAt: new Date(), closingDate: new Date(Date.now() - 2 * 86_400_000) } });
 await prisma.job.create({ data: { title: "DRAFT-CANARY Developer", employer: "[Employer]", location: "Lahore, Pakistan", status: "DRAFT", closingDate: new Date(Date.now() + 9 * 86_400_000) } });
 const live = await prisma.job.create({ data: { title: "LIVE-PROOF Flutter Developer", employer: "[Employer]", location: "Dubai, UAE", workMode: "Visa sponsored", skills: ["Flutter"], status: "PUBLISHED", publishedAt: new Date(), closingDate: new Date(Date.now() + 9 * 86_400_000) } });
 const COOKIE = { cookie: `zesty_admin=${token}` };
 
 // ── 1. signed out: every admin page and API is refused ────────────────────────────────────────────────────────────────────
-const PAGES = ["/admin", "/admin/radar", "/admin/applications", "/admin/requests", "/admin/openings", "/admin/companies", `/admin/companies/${company.id}`, "/admin/leads", "/admin/jobs", `/admin/jobs/${live.id}`, "/admin/runs", "/admin/settings", "/admin/team"];
+const PAGES = ["/admin", "/admin/radar", "/admin/applications", "/admin/requests", "/admin/openings", "/admin/companies", `/admin/companies/${company.id}`, "/admin/leads", "/admin/jobs", `/admin/jobs/${live.id}`, "/admin/runs", "/admin/settings", "/admin/team",
+  "/admin/workers", `/admin/workers/w_${hnWorker.id}`, "/admin/supply-demand", `/admin/match/opening_${canary.id}`]; // RR-433
 for (const p of PAGES) {
   const r = await get(p);
   check([307, 308].includes(r.status) && /\/admin\/login$/.test(r.headers.get("location") ?? ""), `signed out GET ${p} → sign-in`, `${r.status} ${r.headers.get("location") ?? ""}`);
@@ -80,8 +87,13 @@ if (process.env.CRON_SECRET) {
   check(c2.status === 200 && body?.companies === 1 && body?.broken === 1, "cron with the right secret runs the fetch (the canary board is unknown → BROKEN, not 0 jobs)", `${c2.status} ${JSON.stringify(body)}`);
   const co = await prisma.company.findUniqueOrThrow({ where: { id: company.id } });
   check(co.lastFetchHealth === "BROKEN" && /404/.test(co.lastFetchDetail ?? ""), "the canary company's health line says BROKEN with the 404", `${co.lastFetchHealth} · ${co.lastFetchDetail}`);
-  const still = await prisma.opening.count({ where: { companyId: company.id, closedAt: null } });
+  const still = await prisma.opening.count({ where: { companyId: company.id, closedAt: null, source: "BOARD" } }); // RR-433: the manual-lead canary is not the board's
   check(still === 1, "the broken fetch closed no opening", `${still} open`);
+}
+
+for (const [what, init] of [["without a secret", {}], ["with a wrong secret", { headers: { authorization: "Bearer wrong-secret" } }]] as const) {
+  const r = await get("/api/cron/hn", init); // RR-433: never called with the right secret here (it would read Hacker News)
+  check([401, 503].includes(r.status), `the Hacker News cron ${what} → refused`, String(r.status));
 }
 
 // ── 3. signed in: the radar works ──────────────────────────────────────────────────────────────────────────────────────────
@@ -117,6 +129,46 @@ const canon = (h.match(/<link rel="canonical" href="([^"]+)"/) ?? [])[1] ?? "mis
 check(canon === "https://thezestysolutions.almiworld.com", "the canonical URL is the live address (SITE_URL in src/lib/site.ts)", canon);
 const search = await visible(await get("/?q=flutter&country=Pakistan"));
 check(!search.includes("LIVE-PROOF") && search.includes("No open job matches that search"), "the job search filters published jobs (Dubai job, Pakistan filter → no match)", search.includes("No open job matches") ? "no match shown" : "?");
+
+// ── 4b. RR-433 · Jobs worldwide, X open jobs, Live job market, sitemap, workers — over real HTTP ─────────────────────────────
+{
+  const { WORLDWIDE, LIVE, LICENCE_NOTE, CONTACT } = await import("../../src/lib/supply/text.ts");
+  const flat = (html: string) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/\s+/g, " ");
+  const PRIVATE = /SUMMARY-CANARY|NOTES-CANARY|SOURCENOTE-CANARY|MANUAL-CANARY|CLOSED-CANARY|WORKER-CANARY|worker\.canary|EXPIRED-CANARY/;
+  check(/data-open-jobs="1"/.test(h) && t.includes("1 open job"), "the home page counts ONLY published, unexpired Zesty jobs (1: the expired and the draft are not counted)", (h.match(/data-open-jobs="(\d+)"/) ?? [])[1] ?? "no number");
+  check(t.includes(WORLDWIDE.zestyName) && h.indexOf(WORLDWIDE.zestyName) < h.indexOf('data-worldwide-teaser'), "«Zesty jobs» comes first, «Jobs worldwide» after it", "order kept");
+  const wwRes = await get("/jobs-worldwide");
+  const ww = await wwRes.text();
+  const wwt = flat(ww);
+  check(wwRes.status === 200 && wwt.includes(WORLDWIDE.label) && wwt.indexOf(WORLDWIDE.label) < wwt.indexOf("RADAR-CANARY"), "GET /jobs-worldwide → 200, the label word for word above the list", String(wwRes.status));
+  check(/<a href="https:\/\/jobs\.lever\.co\/x\/c1" target="_blank" rel="noopener noreferrer nofollow"[^>]*>Apply on company site<\/a>/.test(ww), "each opening: «Apply on company site» opens the company's own link in a new tab", "link-out");
+  check(wwt.includes("RADAR-CANARY Software Engineer") && wwt.includes("Canary Co") && wwt.includes("Tech & IT"), "an opening shows its title, company, place and category", "shown");
+  check(!PRIVATE.test(ww), "no description, no note, no manual lead, no closed opening, no worker reaches Jobs worldwide (not even in data scripts)", (ww.match(PRIVATE) ?? ["none"])[0]);
+  check(/<a href="\/apply">Want help with your CV or other jobs\? Send your CV to Zesty →<\/a>/.test(ww), "under the list: «Want help with your CV or other jobs? Send your CV to Zesty →» → the Apply form", "linked");
+  check(/<meta name="robots" content="noindex, follow"/.test(ww) && /noindex/.test(wwRes.headers.get("x-robots-tag") ?? ""), "Jobs worldwide is noindex (meta and X-Robots-Tag)", `${wwRes.headers.get("x-robots-tag")}`);
+  const wwF = flat(await (await get("/jobs-worldwide?category=Marketing")).text());
+  check(!wwF.includes("RADAR-CANARY") && /0 openings/.test(wwF), "the category filter works (Marketing → none)", /0 openings/.test(wwF) ? "0" : "?");
+  const wwC = flat(await (await get("/jobs-worldwide?country=Pakistan&category=Tech%20%26%20IT")).text());
+  check(wwC.includes("RADAR-CANARY"), "the country and category filters keep a matching opening", "kept");
+  const liveRes = await get("/live-job-market");
+  const lv = await liveRes.text();
+  const lvt = flat(lv);
+  const tracked = await prisma.opening.count({ where: { source: "BOARD", closedAt: null, url: { not: null } } });
+  check(liveRes.status === 200 && lvt.includes(LIVE.heading) && lvt.includes(LIVE.note), "GET /live-job-market → 200 with the heading and note word for word", String(liveRes.status));
+  check(new RegExp(`data-live-number="openings"[^>]*>${tracked}<`).test(lv), "openings tracked today = the database count, not rounded", `${tracked} in the database`);
+  check(!/data-live-number="workers"/.test(lv) && !/data-live="workers-/.test(lv), "fewer than 25 candidates: no worker number or graph is shown", "hidden");
+  check(!PRIVATE.test(lv) && !PRIVATE.test(await (await get("/")).text()), "no personal data, notes or descriptions on the live numbers or the home page", "none");
+  check(/data-live-market/.test(h) && h.includes(LIVE.heading), "the home page has the «Live job market» section", "shown");
+  const sm = await (await get("/sitemap.xml")).text();
+  check(sm.includes(`/apply?job=${live.id}`) && !/jobs-worldwide/.test(sm) && !sm.includes("EXPIRED") && (sm.match(/<loc>/g) ?? []).length === 6, "the sitemap lists Zesty's pages and its one open job — never Jobs worldwide, never the expired job", `${(sm.match(/<loc>/g) ?? []).length} entries`);
+  const wk = await (await get("/admin/workers", { headers: COOKIE })).text();
+  check(flat(wk).includes("WORKER-CANARY") && wk.includes(CONTACT.whatsapp) && /href="mailto:worker\.canary@example\.test\?subject=Your%20%22available%20for%20hire%22%20post%20on%20Hacker%20News/.test(wk), "admin Workers: the Hacker News worker with «Email» (first-contact text) and «Copy for WhatsApp»", "shown");
+  const sd = flat(await (await get("/admin/supply-demand", { headers: COOKIE })).text());
+  check(sd.includes(LICENCE_NOTE) && sd.includes("Pakistan") && sd.includes("How matching works"), "admin Supply & Demand: the table, the matching rules and the licence note word for word", "shown");
+  const mt = await (await get(`/admin/match/opening_${canary.id}`, { headers: COOKIE })).text();
+  check(flat(mt).includes("WORKER-CANARY") && /mailto:\?subject=Candidates%20for%20your%20RADAR-CANARY%20Software%20Engineer%20role/.test(mt), "an opening lists the worker who fits (same category and country) and the text to the company", "shown");
+}
+
 await prisma.job.update({ where: { id: live.id }, data: { status: "CLOSED" } });
 const h2 = await visible(await get("/"));
 check((h2.match(/Sample listing/g) ?? []).length === 3 && !h2.includes("LIVE-PROOF"), "with no published job, the three labelled sample cards are back", `${(h2.match(/Sample listing/g) ?? []).length} sample cards`);

@@ -23,7 +23,7 @@ const CRON = randomBytes(24).toString("base64url"); // throwaway, for the local 
 const clean = { ...process.env, NEXT_TELEMETRY_DISABLED: "1" };
 for (const k of ["DATABASE_URL", "DATABASE_URL_UNPOOLED", "CRON_SECRET"]) delete clean[k];
 
-const lines = [`RR-431/432 full suite · ${new Date().toISOString()} · node ${process.version}`];
+const lines = [`RR-431/432/433 full suite · ${new Date().toISOString()} · node ${process.version}`];
 let failed = 0;
 function step(name, cmd, env = clean) {
   const t = Date.now();
@@ -44,9 +44,10 @@ step("gate: admin auth", [TSX, join(ROOT, "scripts", "gates", "admin-auth-gate.m
 step("gate: private files (RR-432)", [TSX, join(ROOT, "scripts", "gates", "private-files-gate.mts")]);
 step("gate: form text = Content Pack (RR-432)", [TSX, join(ROOT, "scripts", "gates", "form-text-gate.mts")]);
 step("gate: publish needs a closing date (RR-432a)", [TSX, join(ROOT, "scripts", "gates", "publish-gate.mts")]);
-step("unit tests", ["--import", "tsx", "--test", "tests/unit/*.test.mts"]);
+step("gate: RR-433 texts = the owner's command (RR-433)", [TSX, join(ROOT, "scripts", "gates", "rr433-text-gate.mts")]);
+step("unit tests",["--import", "tsx", "--test", "tests/unit/*.test.mts"]);
 step("colour contrast (every text pair ≥ 4.5:1)", [TSX, join(ROOT, "scripts", "proof", "contrast.mts")]);
-step("database tests (local throwaway)", ["--import", "tsx", "--test", "--test-concurrency=1", "tests/db/radar.test.mts", "tests/db/intake.test.mts", "tests/db/owner-loads.test.mts"], { ...clean, DATABASE_URL: TEST_DB });
+step("database tests (local throwaway)", ["--import", "tsx", "--test", "--test-concurrency=1", "tests/db/radar.test.mts", "tests/db/intake.test.mts", "tests/db/owner-loads.test.mts", "tests/db/supply.test.mts"], { ...clean, DATABASE_URL: TEST_DB });
 step("typecheck (tsc --noEmit)", [TSC, "--noEmit"]);
 step("prisma generate", [PRISMA, "generate"]);
 const built = step("next build (no database, as a preview)", [NEXT, "build"]);

@@ -1,16 +1,16 @@
-RR-431/432 gate sabotage · 2026-12-04T17:29:18.923Z
+RR-431/432/433 gate sabotage · 2026-12-05T11:50:53.429Z
 PASS [isolation] the public home page lists radar openings (prisma.opening)
-   RED exit 1: src/app/page.tsx:77 (reached from src/app/page.tsx): reads a radar/admin table or raw SQL — public pages read jobs only through src/lib/public-jobs.ts
-   restored (sha256 b5602b1f4e19…) · GREEN exit 0
+   RED exit 1: src/app/page.tsx:81 (reached from src/app/page.tsx): reads a radar/worker/admin table or raw SQL — public pages read radar openings only through src/lib/public-worldwide.ts and worker numbers only through src/lib/public-
+   restored (sha256 161e0d350b74…) · GREEN exit 0
 PASS [isolation] the public home page imports the radar
-   RED exit 1: src/app/page.tsx reaches src/lib/radar/run.ts: a public page must never read the radar
-   restored (sha256 b5602b1f4e19…) · GREEN exit 0
+   RED exit 1: src/app/page.tsx reaches src/lib/radar/run.ts: a public page must never read the radar (only the pure helpers category.ts and country-name.ts)
+   restored (sha256 161e0d350b74…) · GREEN exit 0
 PASS [isolation] public-jobs.ts stops filtering on PUBLISHED (drafts would go public)
    RED exit 1: src/lib/public-jobs.ts does not limit jobs to status PUBLISHED
-   restored (sha256 80f328edb5b4…) · GREEN exit 0
+   restored (sha256 10ac74e75148…) · GREEN exit 0
 PASS [admin-auth] an admin page without requireAdmin() (Openings)
    RED exit 1: src/app/admin/openings/page.tsx: an admin page without await requireAdmin() — a signed-out visitor could open it
-   restored (sha256 2b4ccc7b0f24…) · GREEN exit 0
+   restored (sha256 e98d1985a810…) · GREEN exit 0
 PASS [admin-auth] a server action without requireAdmin() (Fetch now)
    RED exit 1: src/app/admin/_actions/radar.ts: action fetchNowAll() does not call requireAdmin() — anyone could call it
    restored (sha256 c3858a471e05…) · GREEN exit 0
@@ -40,7 +40,7 @@ PASS [public-repo] a personal email in place of the business mailbox
    restored (sha256 240f2ac460e5…) · GREEN exit 0
 PASS [public-repo] an email-sending package added to package.json
    RED exit 1: package.json: «nodemailer» sends email — the system sends no email in v1
-   restored (sha256 9dab00e8ee6b…) · GREEN exit 0
+   restored (sha256 32922eb51ba1…) · GREEN exit 0
 PASS [private-files] the CV download stops checking the staff session
    RED exit 1: src/app/api/admin/files/[id]/route.ts: must check the staff session first (requireAdminApi, 401 without it)
    restored (sha256 f24e15c36223…) · GREEN exit 0
@@ -49,7 +49,7 @@ PASS [private-files] a public route reads stored CV bytes
    planted file removed · GREEN exit 0
 PASS [private-files] a CV stops being deleted with its application (no ON DELETE CASCADE)
    RED exit 1: prisma/schema.prisma: a CV must be deleted with its application (onDelete: Cascade)
-   restored (sha256 0d549a0a7d4c…) · GREEN exit 0
+   restored (sha256 d15407dec1d6…) · GREEN exit 0
 PASS [private-files] the forms log a CV's text
    RED exit 1: src/app/api/intake/read/route.ts:25: logs — the forms log only through src/lib/intake/log.ts (name and code, never content)
    restored (sha256 03adaa136176…) · GREEN exit 0
@@ -58,7 +58,7 @@ PASS [admin-auth] a public form route without the per-IP rate limit
    restored (sha256 076724c41811…) · GREEN exit 0
 PASS [db:retention] retention stops deleting expired applications
    RED exit 1: not ok 1 - retention: an expired application is deleted with its CV; a current one and its CV stay
-   restored (sha256 8680daf91aec…) · GREEN exit 0
+   restored (sha256 721a54eaacb6…) · GREEN exit 0
 PASS [db:delete-link] the delete link stops deleting (answers yes, deletes nothing)
    RED exit 1: not ok 1 - delete link: the private secret deletes the application AND its CV, and nothing else
    restored (sha256 64b1f31a54bd…) · GREEN exit 0
@@ -75,8 +75,8 @@ PASS [form-text] the company form's button changed
    RED exit 1: §2A button: the site says "Submit request" — the Content Pack says "Send request"
    restored (sha256 b1d39627aa24…) · GREEN exit 0
 PASS [form-text] one word of the privacy notice changed
-   RED exit 1: §3 privacy notice: the site says "**Privacy notice — The Zesty Solutions**\n*Last updated: [date of launch]*\n\n**Who we are.** The Zesty Solutions is a recruitment agency based in Lahore, Pakistan ([full address], hirin
-   restored (sha256 e96447b479df…) · GREEN exit 0
+   RED exit 1: §3 privacy notice: the site says "**Privacy notice — The Zesty Solutions**\n*Last updated: 5 December 2026*\n\n**Who we are.** The Zesty Solutions is a recruitment agency based in Lahore, Pakistan ([full address], hiring
+   restored (sha256 6a9039c3993f…) · GREEN exit 0
 PASS [form-text] a form types its own label instead of the Content Pack constant
    RED exit 1: src/app/apply/ApplyForm.tsx: the field «fullName» does not print its label from forms-text.ts (F.fullName.label)
    restored (sha256 7c4d2857adc7…) · GREEN exit 0
@@ -92,4 +92,91 @@ PASS [publish] the owner's job loader publishes straight away
 PASS [publish] a public route publishes a job
    RED exit 1: src/app/api/publish-now/route.ts:2: writes the job status PUBLISHED — only the Publish action may, after the publish rule
    planted file removed · GREEN exit 0
-31/31 planted failures RED for the right reason, then GREEN
+PASS [isolation] Jobs worldwide selects the opening's description (summary)
+   RED exit 1: src/lib/public-worldwide.ts: selects the opening field «summary» — only title, url, location, country, remote, firstSeenAt, baseline, company may leave the radar
+   restored (sha256 531129a1fdc6…) · GREEN exit 0
+PASS [isolation] Jobs worldwide selects Saniha's note on a manual lead (sourceNote)
+   RED exit 1: src/lib/public-worldwide.ts: selects the opening field «sourceNote» — only title, url, location, country, remote, firstSeenAt, baseline, company may leave the radar
+   restored (sha256 531129a1fdc6…) · GREEN exit 0
+PASS [isolation] Jobs worldwide selects the company's prospect status
+   RED exit 1: src/lib/public-worldwide.ts: selects the company field «status» — only its name and country may leave the radar (never its sales status or notes)
+   restored (sha256 531129a1fdc6…) · GREEN exit 0
+PASS [isolation] Jobs worldwide reads every field (include)
+   RED exit 1: src/lib/public-worldwide.ts: include reads every field — name each allowed field in a select
+   restored (sha256 531129a1fdc6…) · GREEN exit 0
+PASS [isolation] Jobs worldwide keeps closed openings
+   RED exit 1: src/lib/public-worldwide.ts: an opening query without closedAt: null — closed openings would stay public
+   restored (sha256 531129a1fdc6…) · GREEN exit 0
+PASS [isolation] Jobs worldwide shows manual leads too
+   RED exit 1: src/lib/public-worldwide.ts: an opening query without source: "BOARD" — manual leads (Saniha's own notes) would go public
+   restored (sha256 531129a1fdc6…) · GREEN exit 0
+PASS [isolation] a page is handed one more opening field
+   RED exit 1: src/lib/public-worldwide.ts: hands a page the field «remote» — a public opening shows only title, company, place, country, category, url
+   restored (sha256 531129a1fdc6…) · GREEN exit 0
+PASS [isolation] a public page reads the workers table
+   RED exit 1: src/app/peek/page.tsx:2 (reached from src/app/peek/page.tsx): reads a radar/worker/admin table or raw SQL — public pages read radar openings only through src/lib/public-worldwide.ts and worker numbers only through src/li
+   planted file removed · GREEN exit 0
+PASS [isolation] a public page imports the admin's worker list
+   RED exit 1: src/app/peek2/page.tsx reaches src/lib/supply/workers.ts: a public page must never reach the workers (only the text constants)
+   planted file removed · GREEN exit 0
+PASS [isolation] a public page reads an admin table (staff accounts)
+   RED exit 1: src/app/peek3/page.tsx:2 (reached from src/app/peek3/page.tsx): reads a radar/worker/admin table or raw SQL — public pages read radar openings only through src/lib/public-worldwide.ts and worker numbers only through src/
+   planted file removed · GREEN exit 0
+PASS [isolation] the public worker numbers read rows instead of counts
+   RED exit 1: src/lib/public-stats.ts: prisma.worker.findMany() reads rows — public numbers come from count()/groupBy() only
+   restored (sha256 0acf4365d595…) · GREEN exit 0
+PASS [isolation] Jobs worldwide becomes indexable
+   RED exit 1: src/app/jobs-worldwide/page.tsx: shows Jobs worldwide but is not noindex (metadata robots: { index: false … })
+   restored (sha256 b5ad6c8ffff3…) · GREEN exit 0
+PASS [isolation] the sitemap lists Jobs worldwide
+   RED exit 1: src/app/sitemap.ts lists Jobs worldwide — those pages are never in the sitemap
+   restored (sha256 c4ba881d15cc…) · GREEN exit 0
+PASS [db:worldwide] Jobs worldwide keeps closed openings (behaviour)
+   RED exit 1: not ok 1 - worldwide: only open board openings with a link, and only the allowed fields
+   restored (sha256 531129a1fdc6…) · GREEN exit 0
+PASS [db:expired] the home page's count keeps expired jobs
+   RED exit 1: not ok 1 - expired: a published Zesty job past its closing date leaves the site, the count and the sitemap
+   restored (sha256 10ac74e75148…) · GREEN exit 0
+PASS [db:expired] the sitemap keeps expired jobs
+   RED exit 1: not ok 1 - expired: a published Zesty job past its closing date leaves the site, the count and the sitemap
+   restored (sha256 10ac74e75148…) · GREEN exit 0
+PASS [db:workers-shown] worker numbers shown below 25
+   RED exit 1: not ok 1 - workers-shown: worker numbers stay hidden below 25 and hold counts only
+   restored (sha256 0acf4365d595…) · GREEN exit 0
+PASS [db:workers-shown] Hacker News posters counted as registered with us
+   RED exit 1: not ok 1 - workers-shown: worker numbers stay hidden below 25 and hold counts only
+   restored (sha256 0acf4365d595…) · GREEN exit 0
+PASS [db:hn] the feed keeps the whole post (notes)
+   RED exit 1: not ok 1 - hn: a re-run adds no duplicates and re-reads nothing; only the listed fields are stored
+   restored (sha256 b6cc61f15efc…) · GREEN exit 0
+PASS [db:hn] the feed keeps a field beyond the list (experience)
+   RED exit 1: not ok 1 - hn: a re-run adds no duplicates and re-reads nothing; only the listed fields are stored
+   restored (sha256 b6cc61f15efc…) · GREEN exit 0
+PASS [db:hn] the feed forgets what it already read (re-reads, re-adds a removed person)
+   RED exit 1: not ok 2 - hn: a person who was removed is never added again
+   restored (sha256 b6cc61f15efc…) · GREEN exit 0
+PASS [db:hn] an uncontacted Hacker News worker is kept past 30 days
+   RED exit 1: not ok 3 - hn: a Hacker News worker not contacted within 30 days is deleted; a contacted one follows the 6-month rule
+   restored (sha256 721a54eaacb6…) · GREEN exit 0
+PASS [db:hn] the 30-day rule deletes contacted workers too
+   RED exit 1: not ok 3 - hn: a Hacker News worker not contacted within 30 days is deleted; a contacted one follows the 6-month rule
+   restored (sha256 721a54eaacb6…) · GREEN exit 0
+PASS [rr433-text] one word of the Jobs worldwide label changed
+   RED exit 1: Jobs worldwide label: «word for word: "These jobs are posted by the companies on their own career pages. Apply di» is not in the command word for word
+   restored (sha256 3ac843e5caff…) · GREEN exit 0
+PASS [rr433-text] the Hacker News first-contact text changed
+   RED exit 1: toHnWorker text: «"Hi [Name], I'm Saniha from The Zesty Solutions, a recruitment agency. I found your "avail» is not in the command word for word
+   restored (sha256 3ac843e5caff…) · GREEN exit 0
+PASS [rr433-text] the licence note changed
+   RED exit 1: licence note: «word for word: "Placing a worker from one country in a job in another country may need a l» is not in the command word for word
+   restored (sha256 3ac843e5caff…) · GREEN exit 0
+PASS [rr433-text] the privacy paragraph is missing from the notice
+   RED exit 1: src/lib/privacy-text.ts: the paragraph «Public 'available for hire' posts» must come right after «What we collect», word for word
+   restored (sha256 6a9039c3993f…) · GREEN exit 0
+PASS [rr433-text] the Jobs worldwide page types its own label
+   RED exit 1: src/app/jobs-worldwide/page.tsx: does not print WORLDWIDE.label from src/lib/supply/text.ts
+   restored (sha256 b5ad6c8ffff3…) · GREEN exit 0
+PASS [admin-auth] the Hacker News cron route without CRON_SECRET
+   RED exit 1: src/app/api/cron/hn/route.ts: must refuse without CRON_SECRET (503) and on a wrong secret (401), compared in constant time
+   restored (sha256 9508231ac9f4…) · GREEN exit 0
+60/60 planted failures RED for the right reason, then GREEN
