@@ -1,9 +1,11 @@
 // RR-435 · the REAL match score, 0–100 (replaces the RR-434 category-only score). Explained on the pages, word for word from
 // SCORE_TEXT. A worker "fits" a job at FIT_MIN (60) or more; "Workers who fit" counts and lists only those, highest first.
 //   Skills   up to 50  the job title's skill words found in the worker's skills: 2 or more → 50, one → 35, none → 0.
-//                      When the worker gave no skills, or the title names none we know, they cannot be compared → 20.
-//                      Skill words: the worker's own skills, plus the IT keywords (src/lib/radar/keywords.ts) and a keyword
-//                      list for each other category (CATEGORY_KEYWORDS below).
+//                      RR-435b (owner, 6 Dec): NO points without a shared skill (the old "cannot be compared → 20" let every
+//                      worker of a slot reach 63 on titles like "TradFi Solutions Expert"). Without a shared skill the most is
+//                      0 + 20 + 15 + 15 = 50, so a worker never fits a job without at least one shared skill.
+//                      Skill words: the worker's own skills; the IT keywords (src/lib/radar/keywords.ts) and a keyword list for
+//                      each other category (CATEGORY_KEYWORDS below); and the title's own words (not GENERIC or TITLE_STOP).
 //   Category    20     the same category (from the job title, and the worker's main skill)
 //   Place       15     the same country, or a remote job for a worker open to remote work; 10 for a remote job, or a worker
 //                      open to jobs abroad; NONE of these → the worker cannot take the job: score 0
@@ -20,7 +22,7 @@ export type ScoreJob = Pick<Demand, "title" | "category" | "country" | "remote">
 
 export const SCORE_TEXT = [
   "Score 0–100. A worker fits a job at 60 or more; only those are counted in \"Workers who fit\".",
-  "Skills, up to 50: the skills in the job title that the worker also has — two or more 50, one 35, none 0. When the worker gave no skills, or the title names no skill we know, 20.",
+  "Skills, up to 50: the skills and words of the job title that the worker also has in their skills — two or more 50, one 35, none 0. Without at least one shared skill a worker cannot reach 60, so never fits.",
   "Category, 20: the same category as the job.",
   "Place, up to 15: the same country, or a remote job for a worker open to remote work (15); a remote job, or a worker open to jobs abroad (10). A worker who can take neither scores 0.",
   "Experience, up to 15: the worker's years against the job's level (junior, senior, lead, staff, head) — 15 when they suit, less when they do not, 8 when we do not know.",
@@ -43,6 +45,9 @@ const GENERIC = new Set(["engineer", "engineering", "developer", "software", "pr
 
 /** lower case, ".js" dropped (Node.js = node), separators to spaces; padded so " word " finds whole words */
 export const clean = (s: string) => ` ${s.toLowerCase().replace(/\.js\b/g, "").replace(/[^a-z0-9+#.&]+/g, " ").replace(/\s+/g, " ").trim()} `;
+/** RR-435b: title words that say nothing about a skill (only used for the title's own words) */
+const TITLE_STOP = new Set(["solutions", "solution", "expert", "experts", "emea", "apac", "latam", "americas", "global", "regional", "principal", "member", "technical", "for", "with", "from", "new", "based", "full", "time", "part", "contract", "hybrid", "onsite", "level", "mid", "chief", "trainee", "graduate", "internship", "vice", "president", "group", "general", "business", "partner", "manager", "management"]);
+const ownWords = (t: string) => [...new Set(t.trim().split(" ").filter((x) => x.length >= 3 && !/^\d+$/.test(x) && !GENERIC.has(x) && !TITLE_STOP.has(x)))];
 const KEYWORDS = [...new Set([...DEFAULT_IT_KEYWORDS, ...Object.values(CATEGORY_KEYWORDS).flat()].map((k) => clean(k).trim()).filter((k) => k && !GENERIC.has(k)))];
 
 export type Level = "junior" | "mid" | "senior" | "lead";
@@ -54,14 +59,14 @@ export function levelOf(title: string): Level {
   return "mid";
 }
 
-type Prepared = { t: string; words: string[]; level: Level };
+type Prepared = { t: string; words: string[]; own: string[]; level: Level };
 const prepCache = new Map<string, Prepared>();
 function prep(title: string): Prepared {
   let p = prepCache.get(title);
   if (!p) {
     if (prepCache.size > 50_000) prepCache.clear();
     const t = clean(title);
-    p = { t, words: KEYWORDS.filter((k) => t.includes(` ${k} `)), level: levelOf(title) };
+    p = { t, words: KEYWORDS.filter((k) => t.includes(` ${k} `)), own: ownWords(t), level: levelOf(title) };
     prepCache.set(title, p);
   }
   return p;
@@ -81,6 +86,8 @@ export function sharedSkills(w: Scorable, title: string): string[] {
   const out = new Set<string>();
   for (const s of mine) { const k = s.trim(); if (!GENERIC.has(k) && p.t.includes(s)) out.add(k); }
   for (const k of p.words) if (mine.some((s) => s.includes(` ${k} `))) out.add(k);
+  // RR-435b: the title's own words ("Infrastructure", "Kotlin" …), not again when already part of a shared phrase ("supply chain")
+  for (const k of p.own) if (![...out].some((x) => ` ${x} `.includes(` ${k} `)) && mine.some((s) => s.includes(` ${k} `))) out.add(k);
   return [...out];
 }
 
@@ -88,8 +95,7 @@ export function skillPoints(w: Scorable, title: string): number {
   const shared = sharedSkills(w, title).length;
   if (shared >= 2) return 50;
   if (shared === 1) return 35;
-  if (!skillsOf(w).length || !prep(title).words.length) return 20; // cannot be compared
-  return 0;
+  return 0; // RR-435b: no shared skill, no points — also when the worker gave no skills or the title names none we know
 }
 
 const norm = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();

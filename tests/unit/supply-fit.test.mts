@@ -15,8 +15,30 @@ test("fit: skills are the main weight — the title's skills the worker has", ()
   assert.equal(matchScore(dev, job("Senior Full Stack Engineer (React, Node)")), 100); // 50 + 20 + 15 + 15
   assert.equal(matchScore(dev, job("Senior React Developer")), 85); // one skill: 35
   assert.equal(matchScore(w({ skills: ["Python", "Django"] }), job("Senior React Developer")), 50, "skills named, none shared: 0 for skills");
-  assert.equal(matchScore(w({ skills: [] }), job("React Developer")), 70, "no skills given: 20, cannot be compared");
-  assert.equal(matchScore(w({ skills: ["Python"] }), job("Barista", { category: "Other" })), 20 + 0 + 15 + 15, "a title with no known skill: 20");
+  assert.equal(matchScore(w({ skills: [] }), job("React Developer")), 50, "RR-435b: no skills given → 0 for skills, not a fit");
+  assert.equal(matchScore(w({ skills: ["Python"] }), job("Barista", { category: "Other" })), 0 + 0 + 15 + 15, "RR-435b: a title with no shared skill → 0 for skills");
+});
+
+test("fit: never without a shared skill — the title's own words count, vague title words do not (RR-435b, production 6 Dec)", () => {
+  // the three production cases that scored 63 with nothing shared
+  assert.ok(matchScore(w({ skills: ["distributed web applications"], country: "UK", openTo: ["Remote jobs"] }), job("TradFi Solutions Expert", { category: "Other", country: "Remote", remote: true })) < FIT_MIN);
+  assert.ok(matchScore(w({ skills: ["TypeScript", "Python", "Playwright"], country: "India" }), job("Senior Infrastructure Engineer", { country: "India" })) < FIT_MIN);
+  assert.ok(matchScore(w({ skills: [], country: "USA" }), job("Bourbon Steak - Maitre D", { category: "Other", country: "USA" })) < FIT_MIN);
+  // the title's own words: "Infrastructure" now compares
+  assert.deepEqual(sharedSkills(w({ skills: ["Cloud infrastructure", "Terraform"] }), "Senior Infrastructure Engineer"), ["infrastructure"]);
+  assert.ok(matchScore(w({ skills: ["Cloud infrastructure", "Terraform"], experience: "6 years" }), job("Senior Infrastructure Engineer")) >= FIT_MIN);
+  // a shared phrase is one skill, not three
+  assert.deepEqual(sharedSkills(w({ skills: ["Supply chain"] }), "Supply Chain Planner"), ["supply chain"]);
+  // over a large mixed sample: every worker who fits shares at least one skill with the title
+  const skillsets = [[], ["React"], ["Python", "Django"], ["Excel", "Payroll"], ["distributed web applications"], ["Customer service"]];
+  const titles = ["TradFi Solutions Expert", "Senior Infrastructure Engineer", "Lead - Solution Engineer", "Governance Intern / Business Manager", "Senior React Developer", "Payroll Accountant", "Customer Service Agent"];
+  let fitted = 0;
+  for (const skills of skillsets) for (const experience of [null, "1 year", "6 years", "12 years"]) for (const title of titles) for (const category of ["Tech & IT", "Other", "Finance & Admin", "Customer Support"]) {
+    const p = w({ skills, experience, category });
+    const d = job(title, { category });
+    if (workersWhoFit([p], d).length) { fitted++; assert.ok(sharedSkills(p, title).length >= 1, `${title}: a worker with skills [${skills}] fits without a shared skill`); }
+  }
+  assert.ok(fitted > 0, "the sample has workers who fit (so the rule is really tested)");
 });
 
 test("fit: category, place and experience against the title's level", () => {

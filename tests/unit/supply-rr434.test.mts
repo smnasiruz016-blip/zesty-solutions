@@ -17,8 +17,8 @@ test("score (RR-435 model): 0 when the worker cannot take the job; byScore keeps
   assert.equal(matchScore(worker({ country: "India" }), job()), 0);
   assert.equal(matchScore(worker(), job()) > 0, fits(worker(), job()));
   const sorted = byScore([worker({ experience: "0 years" }), worker(), worker({ country: "India" })], (w) => matchScore(w, job()));
-  assert.deepEqual(sorted.map((x) => x.score), [70, 59]);
-  assert.deepEqual(byScore([worker({ experience: "0 years" }), worker()], (w) => matchScore(w, job()), 60).map((x) => x.score), [70]);
+  assert.deepEqual(sorted.map((x) => x.score), [50, 39]); // RR-435b: no shared skill → 0 for skills (was 70, 59 with the old 20)
+  assert.deepEqual(byScore([worker({ experience: "0 years" }), worker()], (w) => matchScore(w, job()), 45).map((x) => x.score), [50]);
 });
 
 test("Supply & Demand: a worker open to remote also counts in the Remote row, and still in their own country", () => {
