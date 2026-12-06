@@ -56,6 +56,7 @@ export default async function MatchPage({ params }: { params: Promise<{ key: str
           })}
         </tbody>
       </table>
+      {workers.length === 0 ? <p className="muted">No worker shares a skill with this job title yet.</p> : null}
     </AdminShell>
   );
 }

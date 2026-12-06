@@ -1,4 +1,4 @@
-RR-431/432/433/434/435 gate sabotage · 2026-12-05T16:35:12.161Z
+RR-431/432/433/434/435 gate sabotage · 2026-12-05T23:27:48.302Z
 PASS [isolation] the public home page lists radar openings (prisma.opening)
    RED exit 1: src/app/page.tsx:81 (reached from src/app/page.tsx): reads a radar/worker/admin table or raw SQL — public pages read radar openings only through src/lib/public-worldwide.ts and worker numbers only through src/lib/public-
    restored (sha256 161e0d350b74…) · GREEN exit 0
@@ -231,11 +231,17 @@ PASS [unit:slots] the category summary leaves out the jobs of unknown countries
    RED exit 1: not ok 1 - summary: the category totals equal the sums of the country table (jobs; and each worker once)
    restored (sha256 a2d9e5ee02aa…) · GREEN exit 0
 PASS [unit:fit] Workers who fit counts workers from 50
-   RED exit 1: not ok 3 - fit: Workers who fit never counts a worker below 60, and never leaves out one at 60 or more
-   restored (sha256 11dbc7e664f2…) · GREEN exit 0
+   RED exit 1: not ok 4 - fit: Workers who fit never counts a worker below 60, and never leaves out one at 60 or more
+   restored (sha256 9be4254d177e…) · GREEN exit 0
 PASS [unit:fit] the fit threshold lowered to 50
-   RED exit 1: not ok 3 - fit: Workers who fit never counts a worker below 60, and never leaves out one at 60 or more
-   restored (sha256 11dbc7e664f2…) · GREEN exit 0
+   RED exit 1: not ok 4 - fit: Workers who fit never counts a worker below 60, and never leaves out one at 60 or more
+   restored (sha256 9be4254d177e…) · GREEN exit 0
+PASS [unit:fit] the old 20 points without a shared skill come back
+   RED exit 1: not ok 2 - fit: never without a shared skill — the title's own words count, vague title words do not (RR-435b, production 6 Dec)
+   restored (sha256 9be4254d177e…) · GREEN exit 0
+PASS [unit:fit] the title's own words no longer count
+   RED exit 1: not ok 2 - fit: never without a shared skill — the title's own words count, vague title words do not (RR-435b, production 6 Dec)
+   restored (sha256 9be4254d177e…) · GREEN exit 0
 PASS [db:stale] an opening needs 3 missed full reads to close
    RED exit 1: not ok 1 - stale: an opening missing from 2 full reads in a row is closed and shown nowhere public
    restored (sha256 e46484241caa…) · GREEN exit 0
@@ -266,4 +272,4 @@ PASS [rr435-text] the slot page types its own heading line
 PASS [rr435-text] the company button says only «Email»
    RED exit 1: src/app/admin/supply-demand/slot/page.tsx: does not print emailLabel={SLOT.emailCompany} (src/lib/supply/text-rr435.ts)
    restored (sha256 a091259e4282…) · GREEN exit 0
-89/89 planted failures RED for the right reason, then GREEN
+91/91 planted failures RED for the right reason, then GREEN

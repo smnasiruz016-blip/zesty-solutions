@@ -233,6 +233,11 @@ const CASES: Case[] = [
     file: "src/lib/supply/score.ts", mutate: (s) => swap(s, "byScore(workers, (w) => matchScore(w, d), FIT_MIN);", "byScore(workers, (w) => matchScore(w, d), 50);") },
   { gate: "unit:fit", what: "the fit threshold lowered to 50", expect: /not ok \d+ - fit: Workers who fit never counts a worker below 60/,
     file: "src/lib/supply/score.ts", mutate: (s) => swap(s, "export const FIT_MIN = 60;", "export const FIT_MIN = 50;") },
+  // RR-435b (production, 6 Dec): the old "cannot be compared → 20" let every worker of a slot fit with nothing shared
+  { gate: "unit:fit", what: "the old 20 points without a shared skill come back", expect: /not ok \d+ - fit: never without a shared skill/,
+    file: "src/lib/supply/score.ts", mutate: (s) => swap(s, "  return 0; // RR-435b: no shared skill, no points", "  return 20; // RR-435b: no shared skill, no points") },
+  { gate: "unit:fit", what: "the title's own words no longer count", expect: /not ok \d+ - fit: never without a shared skill/,
+    file: "src/lib/supply/score.ts", mutate: (s) => swap(s, "own: ownWords(t),", "own: [] as string[],") },
   // gate 3: an opening missing from 2 full reads or unseen for 7 days is shown nowhere public
   { gate: "db:stale", what: "an opening needs 3 missed full reads to close", expect: /not ok \d+ - stale: an opening missing from 2 full reads in a row is closed/,
     file: "src/lib/radar/open.ts", mutate: (s) => swap(s, "export const MISSED_FULL_READS = 2;", "export const MISSED_FULL_READS = 3;") },
