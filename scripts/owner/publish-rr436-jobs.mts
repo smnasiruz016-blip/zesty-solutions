@@ -8,7 +8,7 @@
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { openOwnerDb, safeError } from "./owner-cli.mts";
-import { parseJobsMarkdown, sourceRef } from "./owner-loads.mts";
+import { hasSourceRefLine, parseJobsMarkdown, sourceRef } from "./owner-loads.mts";
 import { arg } from "./prompt.mts";
 import { closingDateFor, planJob, publishOne } from "./rr436-jobs.mts";
 
@@ -28,7 +28,10 @@ try {
   let done = 0;
   for (const r of [...rows].sort((a, b) => b.n - a.n)) {
     const plan = planJob(rows, r, tag);
-    const job = await db.job.findFirst({ where: { description: { contains: sourceRef(tag, r.n) } }, select: { id: true, status: true, location: true, closingDate: true } });
+    // RR-436 fix: the exact source-ref LINE ("#1" must never pick up "#10" or "#11"), exactly one row
+    const found = (await db.job.findMany({ where: { description: { contains: sourceRef(tag, r.n) } }, select: { id: true, status: true, location: true, closingDate: true, description: true } })).filter((j) => hasSourceRefLine(j.description, tag, r.n));
+    if (found.length > 1) { console.log(`#${r.n} ${r.title}: ${found.length} rows hold this source ref — left as it is`); code = 1; continue; }
+    const job = found[0];
     if (!job) { console.log(`#${r.n} ${r.title}: NOT IN THE DATABASE (load the drafts first)`); code = 1; continue; }
     if (job.status === "PUBLISHED") { console.log(`#${r.n} ${r.title}: already published, closes ${job.closingDate ? day(job.closingDate) : "?"} (left as it is)`); continue; }
     const now = new Date();

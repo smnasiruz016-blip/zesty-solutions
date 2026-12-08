@@ -5,10 +5,10 @@
 //   - each job keeps its own requirements and how-to-apply text from the jobs file ("as #4" / "as #7" are written out);
 //   - pay is shown only where the post stated one (#11: $15–30/hour).
 import type { PrismaClient } from "@prisma/client";
-import { publishProblem } from "../../src/lib/job-publish.ts";
+import { CLIENT_EMPLOYER, CLIENT_HOW_TO_APPLY, publishProblem } from "../../src/lib/job-publish.ts";
 import { sourceRef, type JobRow } from "./owner-loads.mts";
 
-export const CLIENT = "Zesty's client";
+export const CLIENT = CLIENT_EMPLOYER;
 export const ZESTY = "The Zesty Solutions";
 export const CLIENT_ROWS = new Set([1, 2, 10, 11]);
 export const OPEN_DAYS = 30;
@@ -35,8 +35,10 @@ export function planJob(rows: JobRow[], r: JobRow, sourceTag: string): JobPlan {
   const { requirements, pay } = splitPay(r.requirements);
   const lines = [`Key requirements: ${requirements}`];
   if (pay) lines.push(`Pay: ${pay}`);
-  lines.push(`How to apply: ${howToApplyOf(rows, r.n)}`, sourceRef(sourceTag, r.n));
-  return { n: r.n, title: r.title, employer: CLIENT_ROWS.has(r.n) ? CLIENT : ZESTY, description: lines.join("\n"), pay };
+  // RR-436 fix (owner, 8 Dec 2026): a client's job sends candidates to Zesty — never the client's email, website or lnkd.in link
+  const client = CLIENT_ROWS.has(r.n);
+  lines.push(`How to apply: ${client ? CLIENT_HOW_TO_APPLY : howToApplyOf(rows, r.n)}`, sourceRef(sourceTag, r.n));
+  return { n: r.n, title: r.title, employer: client ? CLIENT : ZESTY, description: lines.join("\n"), pay };
 }
 
 /** the closing date: the publish day (UTC) + 30 days, at 00:00 UTC — the job stays public through that whole day */
@@ -54,7 +56,7 @@ export function closingDateFor(now: Date): Date {
  */
 export async function publishOne(db: PrismaClient, id: string, plan: JobPlan, location: string, now: Date): Promise<string | null> {
   const closingDate = closingDateFor(now);
-  const problem = publishProblem({ title: plan.title, location, closingDate }, true, now);
+  const problem = publishProblem({ title: plan.title, location, closingDate, employer: plan.employer, description: plan.description }, true, now);
   if (problem) return problem;
   await db.job.update({ where: { id }, data: { employer: plan.employer, description: plan.description, closingDate, confirmedAt: now, publishedAt: now, status: "PUBLISHED" } });
   return null;

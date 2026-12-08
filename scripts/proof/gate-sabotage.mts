@@ -44,6 +44,8 @@ const GATES = {
   "unit:rr436": ["--import", "tsx", "--test", "--test-reporter=tap", "tests/unit/rr436.test.mts"],
   "db:licence": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^RR-436 point 7", "tests/db/intake.test.mts"],
   contrast: [TSX, join(ROOT, "scripts", "proof", "contrast.mts")],
+  // RR-436 fix: a «Zesty's client» job never carries the client's email or an outside link
+  "unit:client": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^client:", "tests/unit/job-publish.test.mts"],
 } as const;
 const SAB_DB = process.env.SABOTAGE_DATABASE_URL ?? "";
 const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
@@ -319,6 +321,23 @@ const CASES: Case[] = [
   // the business phone only in site.ts
   { gate: "public-repo", what: "the business phone typed on a page instead of read from site.ts", expect: /src\/app\/contact\/page\.tsx:\d+: a phone number/,
     file: "src/app/contact/page.tsx", mutate: (s) => swap(s, "<span>{PHONE}</span>", "<span>" + ["+92", "301", "0048257"].join(" ") + "</span>") },
+  // ── RR-436 fix (owner, 8 Dec 2026): a «Zesty's client» job may not contain an email address or an outside link ──
+  { gate: "unit:client", what: "the client rule stops looking for outside links", expect: /not ok \d+ - client: an email, a website, a careers page or an lnkd\.in link in a client's job is refused/,
+    file: "src/lib/job-publish.ts", mutate: (s) => swap(s, "const found = text.match(EMAIL)?.[0] ?? text.match(LINK)?.[0];", "const found = text.match(EMAIL)?.[0];") },
+  { gate: "unit:client", what: "the client rule stops looking for email addresses", expect: /not ok \d+ - client: an email, a website, a careers page or an lnkd\.in link in a client's job is refused/,
+    file: "src/lib/job-publish.ts", mutate: (s) => swap(s, "const found = text.match(EMAIL)?.[0] ?? text.match(LINK)?.[0];", "const found = text.match(LINK)?.[0];") },
+  { gate: "unit:client", what: "the client rule reads the title only, not the job's text", expect: /not ok \d+ - client: an email, a website, a careers page or an lnkd\.in link in a client's job is refused/,
+    file: "src/lib/job-publish.ts", mutate: (s) => swap(s, "const text = [job.title, job.location, job.description].filter(Boolean).join(\"\\n\");", "const text = [job.title].filter(Boolean).join(\"\\n\");") },
+  { gate: "publish", what: "Publish no longer applies the client rule", expect: /publishProblem\(\) does not refuse a «Zesty's client» job with an email address or an outside link/,
+    file: "src/lib/job-publish.ts", mutate: (s) => swap(s, "  const contact = clientContactProblem(job);" + nl(s) + "  if (contact) return contact;" + nl(s), "") },
+  { gate: "publish", what: "admin Save stores a client job with the client's email", expect: /Save does not refuse a «Zesty's client» job with an email or an outside link before it saves/,
+    file: "src/app/admin/_actions/radar.ts", mutate: (s) => swap(s, "  if (contact) back(`/admin/jobs/${id}`, contact);" + nl(s), "  void contact;" + nl(s)) },
+  { gate: "publish", what: "the owner's publishOne hides the employer and text from the rule", expect: /rr436-jobs\.mts: publishOne does not give the publish rule the employer and the text/,
+    file: "scripts/owner/rr436-jobs.mts", mutate: (s) => swap(s, "publishProblem({ title: plan.title, location, closingDate, employer: plan.employer, description: plan.description }, true, now)", "publishProblem({ title: plan.title, location, closingDate }, true, now)") },
+  { gate: "publish", what: "the owner's fix script saves before asking the client rule", expect: /fix-rr436-client-jobs\.mts: the fix does not ask clientContactProblem\(\) and stop on its answer before it saves/,
+    file: "scripts/owner/fix-rr436-client-jobs.mts", mutate: (s) => swap(s, "    if (after) { console.log(", "    if (false) { console.log(") },
+  { gate: "unit:rr436", what: "the publish plan keeps the client's own how-to-apply (email, lnkd.in)", expect: /not ok \d+ - publish plan: employers, pay only where stated/,
+    file: "scripts/owner/rr436-jobs.mts", mutate: (s) => swap(s, "`How to apply: ${client ? CLIENT_HOW_TO_APPLY : howToApplyOf(rows, r.n)}`", "`How to apply: ${howToApplyOf(rows, r.n)}`") },
 ];
 
 const lines = [`RR-431/432/433/434/435/436 gate sabotage · ${new Date().toISOString()}`];

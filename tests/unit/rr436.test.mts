@@ -4,7 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { closingDateFor, howToApplyOf, planJob, splitPay, CLIENT, ZESTY } from "../../scripts/owner/rr436-jobs.mts";
-import type { JobRow } from "../../scripts/owner/owner-loads.mts";
+import { hasSourceRefLine, sourceRef, type JobRow } from "../../scripts/owner/owner-loads.mts";
+import { CLIENT_HOW_TO_APPLY, clientContactProblem } from "../../src/lib/job-publish.ts";
 import { FAKE_JOB, fakeJobPoints } from "../../src/lib/fake-job-text.ts";
 import { REQUEST, workTypes } from "../../src/lib/forms-text.ts";
 import { jobSections, cityOrRemote } from "../../src/lib/job-text.ts";
@@ -49,7 +50,7 @@ const rows: JobRow[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => ({
   employer: "x",
   location: n % 2 ? "Lahore, Pakistan (on-site)" : "Remote",
   requirements: n === 11 ? "Skill A; skill B. Pay stated in the post: $15–30/hour" : `Skill ${n}`,
-  howToApply: n === 5 ? "as #4" : n === 6 ? "as #5" : `Send a CV (${n})`,
+  howToApply: n === 5 ? "as #4" : n === 6 ? "as #5" : n === 2 ? "jane.client@example.test · lnkd.in/abc123" : n === 11 ? "careers.example.com (lnkd.in/xyz)" : `Send a CV (${n})`,
   posted: "1w",
 }));
 
@@ -60,7 +61,10 @@ test("publish plan: employers, pay only where stated, how-to-apply followed thro
   assert.deepEqual(plans.filter((p) => p.pay).map((p) => [p.n, p.pay]), [[11, "$15–30/hour"]]);
   assert.equal(howToApplyOf(rows, 6), "Send a CV (4)");
   const s11 = jobSections(plans[10].description);
-  assert.deepEqual(s11, { requirements: "Skill A; skill B", pay: "$15–30/hour", howToApply: "Send a CV (11)" });
+  assert.deepEqual(s11, { requirements: "Skill A; skill B", pay: "$15–30/hour", howToApply: CLIENT_HOW_TO_APPLY });
+  // RR-436 fix: every client job sends candidates to Zesty, with no client email or link; Zesty's own keep their text
+  for (const p of plans.filter((x) => x.employer === CLIENT)) { assert.equal(jobSections(p.description).howToApply, CLIENT_HOW_TO_APPLY); assert.equal(clientContactProblem(p), null); }
+  assert.equal(jobSections(plans[3].description).howToApply, "Send a CV (4)");
   assert.equal(jobSections(plans[0].description).pay, "");
   assert.deepEqual(splitPay("Only skills"), { requirements: "Only skills", pay: "" });
   const loop = rows.map((r) => (r.n === 4 ? { ...r, howToApply: "as #6" } : r));
@@ -88,4 +92,12 @@ test("LinkedIn post: none on a day with no jobs; 1–5 jobs; the §5 template fi
   assert.ok((linkedinPost([pj(2)], "https://x.test", { almiworld: true }) ?? "").startsWith(`${ALMIWORLD_FIRST_LINE}\n`));
   assert.equal(cityOrRemote("Lahore, Pakistan", "On-site"), "Lahore");
   assert.equal(cityOrRemote("Anywhere", "Remote"), "Remote");
+});
+
+test("source ref: row #1 is found only by its own line, never inside #10 or #11", () => {
+  const d = (n: number) => ["Key requirements: x", "How to apply: y", sourceRef("file", n)].join("\n");
+  assert.equal(hasSourceRefLine(d(1), "file", 1), true);
+  assert.equal(hasSourceRefLine(d(10), "file", 1), false);
+  assert.equal(hasSourceRefLine(d(11), "file", 1), false);
+  assert.equal(hasSourceRefLine(d(11), "file", 11), true);
 });

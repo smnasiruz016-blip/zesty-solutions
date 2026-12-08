@@ -5,6 +5,9 @@
 //   3. nothing else in the code — src/ and the owner scripts — ever writes the status PUBLISHED (a loader, a seed, raw SQL);
 //   4. the owner's job loader creates DRAFT jobs with no closing date only.
 //   5. RR-436: the owner's publishOne (scripts/owner/rr436-jobs.mts) asks the same rule and stops before it saves.
+//   6. RR-436 fix (owner, 8 Dec 2026): a job shown as "Zesty's client" may not contain an email address or an outside link.
+//      The rule (clientContactProblem) is part of publishProblem; the admin's Save asks it before it saves; the owner's publishOne
+//      gives it the employer and the text; the owner's fix script asks it before each save. (Behaviour: tests/unit/job-publish.test.mts.)
 // Each is proven RED once by scripts/proof/gate-sabotage.mts.   tsx scripts/gates/publish-gate.mts
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -66,10 +69,30 @@ const loader = read("scripts/owner/owner-loads.mts");
 const create = loader.slice(loader.indexOf("db.job.create("), loader.indexOf("db.job.create(") + 400);
 if (!/status: "DRAFT"/.test(create) || !/closingDate: null/.test(create)) v.push("scripts/owner/owner-loads.mts: the job loader must create DRAFT jobs with no closing date");
 
+// 6 · a «Zesty's client» job never carries the client's contact
+const fnAt = (src: string, name: string) => { const i = src.indexOf(name); if (i < 0) return ""; const j = src.indexOf("\nexport ", i + 10); return src.slice(i, j > 0 ? j : undefined); };
+const publishFn = fnAt(rule, "export function publishProblem(");
+if (!/const contact = clientContactProblem\(job\);\s*\n\s*if \(contact\) return contact;/.test(publishFn)) v.push("src/lib/job-publish.ts: publishProblem() does not refuse a «Zesty's client» job with an email address or an outside link (clientContactProblem)");
+const clientFn = fnAt(rule, "export function clientContactProblem(");
+if (!/text\.match\(EMAIL\)/.test(clientFn) || !/text\.match\(LINK\)/.test(clientFn) || !/job\.description/.test(clientFn)) v.push("src/lib/job-publish.ts: clientContactProblem() must look for an email AND an outside link in the job's text");
+const saveFn = fnAt(actions, "export async function saveJobAction(");
+{
+  const ask = saveFn.search(/clientContactProblem\(data\)/), stop = saveFn.search(/if \(contact\) back\(/), save = saveFn.search(/prisma\.job\.update/);
+  if (ask < 0 || stop < 0 || save < 0 || save < ask || save < stop) v.push("src/app/admin/_actions/radar.ts: Save does not refuse a «Zesty's client» job with an email or an outside link before it saves");
+}
+const ownerPub = read(OWNER_PUBLISH);
+if (!/publishProblem\(\{[^}]*employer: plan\.employer[^}]*description: plan\.description[^}]*\}/.test(ownerPub)) v.push(`${OWNER_PUBLISH}: publishOne does not give the publish rule the employer and the text (a client's contact would slip through)`);
+const FIX = "scripts/owner/fix-rr436-client-jobs.mts";
+{
+  const fix = read(FIX);
+  const ask = fix.search(/const after = clientContactProblem\(next\);/), stop = fix.search(/if \(after\) \{[^\n]*continue; \}/), save = fix.search(/db\.job\.update\(/);
+  if (ask < 0 || stop < 0 || save < 0 || save < ask || save < stop) v.push(`${FIX}: the fix does not ask clientContactProblem() and stop on its answer before it saves`);
+}
+
 if (v.length) {
   console.error(`\n✗ PUBLISH GATE FAILED — ${v.length} problem(s):\n`);
   for (const x of v) console.error(`  ${x}`);
   console.error("");
   process.exit(1);
 }
-console.log("✓ PUBLISH GATE: Publish asks the publish rule before it saves, the rule refuses a job without a closing date, nothing else writes PUBLISHED, and the owner's loader makes drafts only.");
+console.log("✓ PUBLISH GATE: Publish asks the publish rule before it saves, the rule refuses a job without a closing date, nothing else writes PUBLISHED, the owner's loader makes drafts only, and a «Zesty's client» job can never be published or saved with an email address or an outside link.");

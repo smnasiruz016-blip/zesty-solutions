@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, requireOwner } from "@/lib/auth/session";
 import { hashToken, newToken } from "@/lib/auth/tokens";
-import { publishProblem } from "@/lib/job-publish";
+import { clientContactProblem, publishProblem } from "@/lib/job-publish";
 import { prisma } from "@/lib/prisma";
 import { addCompany, importCompaniesCsv } from "@/lib/radar/companies";
 import { detectBoard } from "@/lib/radar/detect";
@@ -229,6 +229,9 @@ export async function saveJobAction(formData: FormData) {
   const id = s(formData, "jobId", 60);
   const data = readJob(formData);
   if (!data.title) back(`/admin/jobs/${id}`, "A title is needed.");
+  // RR-436 fix: a «Zesty's client» job never carries the client's email or an outside link — refused, nothing saved
+  const contact = clientContactProblem(data);
+  if (contact) back(`/admin/jobs/${id}`, contact);
   await prisma.job.update({ where: { id }, data });
   revalidatePath("/", "layout");
   back(`/admin/jobs/${id}`, "Saved.");
