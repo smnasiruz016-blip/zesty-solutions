@@ -1,44 +1,31 @@
-RR-431b contrast · WCAG 2.x, AA normal text needs 4.5:1
-PASS 7.10:1  #FFFFFF on #6D28D9  — primary buttons (Browse open jobs, Drop your CV, Apply), step 1 badge
-PASS 7.10:1  #6D28D9 on #FFFFFF  — violet accent text on white
-PASS 8.98:1  #5B21B6 on #FFFFFF  — logo «Solutions», links (--violet), CV email link
-PASS 8.53:1  #5B21B6 on #FAF8FF  — logo «Solutions» on the page background
-PASS 7.91:1  #5B21B6 on #F3EEFF  — «Sample listing» and «Coming soon» pills
-PASS 8.98:1  #FFFFFF on #5B21B6  — step 2 badge
-PASS 8.97:1  #3B2A99 on #EEE9FF  — «For IT companies» pill
-PASS 17.41:1  #14112B on #FAF8FF  — body text (--ink) on the page background
-PASS 10.66:1  #3B3757 on #FAF8FF  — secondary text (--ink2) on the page background
-PASS 6.23:1  #5D5A78 on #FAF8FF  — muted text (--muted) on the page background
-PASS 6.56:1  #5D5A78 on #FFFFFF  — muted text on cards
-PASS 10.24:1  #3B3757 on #F5F3FF  — How it works, step 1 card
-PASS 10.73:1  #3B3757 on #F0FDF4  — How it works, step 3 card
-PASS 17.52:1  #14112B on #F0FDF4  — founder quote
-PASS 5.53:1  #5D5A78 on #EDE9FE  — photo placeholder caption (gradient start)
+RR-431b/RR-436 contrast · WCAG 2.x, AA normal text needs 4.5:1
+PASS 5.16:1  #FFFFFF on #C717A2  — primary buttons, header «Upload CV», how-it-works employer steps, WhatsApp call to action
+PASS 13.18:1  #FFFFFF on #4D0B6F  — dark buttons, job-seeker steps, floating WhatsApp button, call-to-action band heading
+PASS 13.18:1  #4D0B6F on #FFFFFF  — links, outlined buttons, hero sub-line, track notes
+PASS 5.16:1  #C717A2 on #FFFFFF  — category chip icons, focus colour, header links on hover (text)
+PASS 11.84:1  #4D0B6F on #FCEFF9  — pills, «Closes», white button hover, live-market labels
+PASS 11.44:1  #4D0B6F on #F4ECFA  — tags, form success and «We read this from your CV» boxes
+PASS 18.14:1  #1A1320 on #FFFFFF  — body text
+PASS 16.28:1  #1A1320 on #FCEFF9  — service titles
+PASS 15.74:1  #1A1320 on #F4ECFA  — job titles section background, manage-link box
+PASS 11.78:1  #3D3448 on #FFFFFF  — secondary text
+PASS 10.57:1  #3D3448 on #FCEFF9  — service lines
+PASS 10.22:1  #3D3448 on #F4ECFA  — Zesty jobs intro on its section
+PASS 7.13:1  #5E5468 on #FFFFFF  — muted text, closing dates, form hints
+PASS 6.19:1  #5E5468 on #F4ECFA  — muted text on the jobs section
+PASS 17.40:1  #FFFFFF on #2A0840  — stat band statements, footer headings
+PASS 14.84:1  #F7E9F4 on #2A0840  — stat notes, footer text
+PASS 12.11:1  #F9C9EE on #2A0840  — footer links
+PASS 13.18:1  #4D0B6F on #FFFFFF  — white button on the call-to-action band
 PASS 15.57:1  #FBEFF8 on #2B1028  — AlmiWorld family bar: menu text
 PASS 5.14:1  #FFFFFF on #C2412D  — AlmiWorld family bar: «Home» button
 PASS 14.28:1  #3D1838 on #FFF7EE  — AlmiWorld family bar: open menu links
 PASS 11.74:1  #FFC9A9 on #2B1028  — AlmiWorld family bar: phone menu headings
 PASS 7.60:1  #991B1B on #FEF2F2  — form error message
-PASS 6.49:1  #166534 on #DCFCE7  — form success message
-PASS 9.64:1  #4C1D95 on #F3EEFF  — «We read this from your CV…» and «Applying for»
-PASS 16.30:1  #14112B on #F3F0FA  — the private manage link box
-PASS 18.34:1  #14112B on #FFFFFF  — form labels and fields
-PASS 9.94:1  #C4B5FD on #14112B  — footer links (Privacy notice, Delete my data, AlmiWorld family)
-PASS 5.98:1  #5D5A78 on #DCFCE7  — photo placeholder caption (gradient end)
-PASS 6.49:1  #166534 on #DCFCE7  — «Closes …» pill, «After» label
-PASS 5.23:1  #14532D on #4ADE80  — step 3 badge
-PASS 8.30:1  #14532D on #DCFCE7  — «After» text
-PASS 7.10:1  #FFFFFF on #6D28D9  — CV section heading (gradient start)
-PASS 5.70:1  #FFFFFF on #7C3AED  — CV section heading (gradient end)
-PASS 6.48:1  #F5F3FF on #6D28D9  — CV section text (gradient start)
-PASS 15.14:1  #14112B on #BBF7D0  — hero «That's Zesty.» highlight
-PASS 5.20:1  #F5F3FF on #7C3AED  — CV section text (gradient end)
-PASS 10.94:1  #C9C4E6 on #14112B  — footer text
-PASS 6.74:1  #A78BFA on #14112B  — footer «Solutions»
-PASS 9.94:1  #C4B5FD on #14112B  — footer links (email, LinkedIn, privacy)
-PASS 15.47:1  #EDEAF7 on #14112B  — skills strip, admin top bar
+PASS 17.45:1  #1A1320 on #FBFAFE  — «Applying for» reference box
+PASS 15.47:1  #EDEAF7 on #14112B  — admin top bar
 PASS 7.69:1  #C4B5FD on #2A2550  — admin nav (current page)
 PASS 7.10:1  #FFFFFF on #6D28D9  — admin «New» chip and primary button
 PASS 6.49:1  #166534 on #DCFCE7  — admin health: working
 PASS 7.91:1  #5B21B6 on #F3EEFF  — admin health: empty
-all 42 pairs ≥ 4.5:1
+all 29 pairs ≥ 4.5:1

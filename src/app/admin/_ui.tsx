@@ -34,6 +34,7 @@ const NAV = [
   ["/admin/companies", "Companies"],
   ["/admin/leads", "Manual leads"],
   ["/admin/jobs", "Jobs"],
+  ["/admin/linkedin-post", "LinkedIn post"], // RR-436
   ["/admin/runs", "Fetch log"],
   ["/admin/settings", "IT keywords"],
   ["/admin/team", "Team"],

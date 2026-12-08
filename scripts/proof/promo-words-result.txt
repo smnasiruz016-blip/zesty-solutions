@@ -1,38 +1,54 @@
-RR-431b approved words · 2026-12-05T23:27:46.770Z · source: Zesty_Content_2026-12-04.md
-PASS name: «The Zesty Solutions»
-PASS hero: «Top Talent, Zero Hassle. That's Zesty.»
-PASS sub-line: «We connect top tech talent from Pakistan with employers worldwide, through remote hirin…»
-PASS service 1: «Talent Acquisition Screened engineers, data and AI specialists for your open roles.»
-PASS service 2: «Startup Hiring Your first key hires, found fast and fitted to how startups work.»
-PASS service 3: «Team Scaling Staff augmentation when you need a team, not just one hire.»
-PASS service 4: «Global Talent Remote professionals from Pakistan for MENA and US companies.»
-PASS founder heading: «About the founder»
-PASS founder name: «Saniha Nadeem — Founder & CEO»
-PASS founder text: «Saniha is a Lahore-based recruiter and HR professional who has worked in human resource…»
-PASS founder quote: «"Recruitment is much more than matching CVs with job descriptions. It is about understa…»
-PASS photo placeholder: «Photo coming soon»
-PASS email: «hiring@thezestysolutions.com»
-PASS office area: «DHA Phase 8, Lahore»
-PASS CV form heading: «Apply in two minutes»
-PASS CV form sub-line: «Free for you, always. Upload your CV in any format: PDF, Word, or a clear photo of a pa…»
-PASS CV form button: «Send your CV»
-PASS company form button: «Request talent»
-PASS family line: «Part of the AlmiWorld family»
-PASS RR-433 Zesty jobs: «Zesty jobs»
-PASS RR-433 Jobs worldwide label: «These jobs are posted by the companies on their own career pages. Apply directly on the…»
-PASS RR-433 Live job market: «Live job market Openings tracked every morning from company career pages, and candidate…»
-PASS bracket: OEP licence: «OEP Licence No. [number]»
-PASS bracket: full address: «[Full address], DHA Phase 8, Lahore»
-PASS bracket: phone: «[Phone]»
-PASS gone — the old name without «The»
-PASS gone — the old hero
-PASS gone — the concept banner
-PASS gone — a follower count
-PASS gone — the [email] placeholder
-PASS gone — the old recruitment-lead line
-PASS gone — a limited set of regions (RR-432a: fully international, «employers worldwide»)
-PASS gone — «coming soon» links in the footer (RR-432: the privacy notice is published)
-PASS gone — the «Coming soon» CV card (RR-432: the form is open)
-PASS LinkedIn link to the founder's profile
-PASS mailto link
-PASS: all 36 checks
+RR-436 home words · 2026-12-08T18:28:53.608Z · http://127.0.0.1:3433
+PASS hero heading: on the page, in the command's order — shown
+PASS hero sub-line: on the page, in the command's order — shown
+PASS Find Talent: on the page, in the command's order — shown
+PASS Find a Job: on the page, in the command's order — shown
+PASS stat «filled»: on the page, in the command's order — shown
+PASS stat «replacement»: on the page, in the command's order — shown
+PASS stat «first-week»: on the page, in the command's order — shown
+PASS stat «no-fee»: on the page, in the command's order — shown
+PASS services heading: on the page, in the command's order — shown
+PASS service «Recruitment Solutions»: on the page, in the command's order — shown
+PASS service «HR Consulting»: on the page, in the command's order — shown
+PASS service «Talent Management»: on the page, in the command's order — shown
+PASS service «HR Operations»: on the page, in the command's order — shown
+PASS Zesty jobs: on the page, in the command's order — shown
+PASS How it works: on the page, in the command's order — shown
+PASS employer step: on the page, in the command's order — shown
+PASS employer step: on the page, in the command's order — shown
+PASS employer step: on the page, in the command's order — shown
+PASS employer note: on the page, in the command's order — shown
+PASS job-seeker step: on the page, in the command's order — shown
+PASS job-seeker step: on the page, in the command's order — shown
+PASS job-seeker step: on the page, in the command's order — shown
+PASS job-seeker note: on the page, in the command's order — shown
+PASS chip «Tech & IT»: on the page, in the command's order — shown
+PASS chip «Sales & Business Development»: on the page, in the command's order — shown
+PASS chip «Marketing»: on the page, in the command's order — shown
+PASS chip «HR & Recruitment»: on the page, in the command's order — shown
+PASS chip «Finance & Admin»: on the page, in the command's order — shown
+PASS chip «Customer Support»: on the page, in the command's order — shown
+PASS chip «Operations»: on the page, in the command's order — shown
+PASS chip «Healthcare»: on the page, in the command's order — shown
+PASS chip «Engineering & Trades»: on the page, in the command's order — shown
+PASS chip «Other»: on the page, in the command's order — shown
+PASS Live job market: on the page, in the command's order — shown
+PASS About heading: on the page, in the command's order — shown
+PASS about point «Strategic Partnership»: on the page, in the command's order — shown
+PASS about point «Data-Driven Process»: on the page, in the command's order — shown
+PASS about point «End-to-End Support»: on the page, in the command's order — shown
+PASS where we recruit: on the page, in the command's order — shown
+PASS call to action: on the page, in the command's order — shown
+PASS Talk on WhatsApp: on the page, in the command's order — shown
+PASS the old hero: not on the page — gone
+PASS sample cards: not on the page — gone
+PASS the concept banner: not on the page — gone
+PASS the old founder heading: not on the page — gone
+PASS the demo's commitment figure: not on the page — gone
+PASS the demo's address: not on the page — gone
+PASS the demo's email: not on the page — gone
+PASS the licence line (licence OFF): not on the page — gone
+PASS the unconfirmed reply promise: not on the page — gone
+PASS the unconfirmed placements number: not on the page — gone
+PASS the menu: the command's seven items in order — Services · About · For Employers · Find Jobs · Jobs worldwide · Upload CV · Contact
+all PASS (52 checks)

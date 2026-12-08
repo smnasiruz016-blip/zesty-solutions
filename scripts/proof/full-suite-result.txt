@@ -1,20 +1,21 @@
-RR-431/432/433 full suite · 2026-12-05T23:27:00.552Z · node v24.15.0
-PASS gate: public repo (exit 0, 0 s) ✓ PUBLIC REPO GATE: 211 files checked — no secret, .env, dump, CV, data file, personal email or phone number; no email sender; no forbidden source.
-PASS gate: radar isolation (exit 0, 0 s) ✓ RADAR ISOLATION GATE (RR-433 rule): 18 public pages/routes and 54 files they reach — radar openings reach them only through src/lib/public-worldwide.ts (title, company, place, country, category, link; open board jobs only), worker numbers only as counts thro
-PASS gate: admin auth (exit 0, 0 s) ✓ ADMIN AUTH GATE: 23 admin pages, every server action and every admin API route check the staff session first; the cron route needs CRON_SECRET; no sign-up page.
-PASS gate: private files (RR-432) (exit 0, 0 s) ✓ PRIVATE FILES GATE: 125 source files — stored CVs are read only by the signed-in admin download (no-store attachment), nothing is public, the forms do not log content, files go with their rows, retention runs daily.
-PASS gate: form text = Content Pack (RR-432) (exit 0, 1 s) ✓ FORM TEXT GATE: 53 checks — both forms, the privacy notice and the replies match the Content Pack word for word, and the forms print them from forms-text.ts.
+RR-431/432/433 full suite · 2026-12-08T18:28:06.487Z · node v24.15.0
+PASS gate: public repo (exit 0, 0 s) ✓ PUBLIC REPO GATE: 240 files checked — no secret, .env, dump, CV, data file, personal email or phone number; no email sender; no forbidden source.
+PASS gate: radar isolation (exit 0, 0 s) ✓ RADAR ISOLATION GATE (RR-433 rule): 21 public pages/routes and 64 files they reach — radar openings reach them only through src/lib/public-worldwide.ts (title, company, place, country, category, link; open board jobs only), worker numbers only as counts thro
+PASS gate: admin auth (exit 0, 0 s) ✓ ADMIN AUTH GATE: 24 admin pages, every server action and every admin API route check the staff session first; the cron route needs CRON_SECRET; no sign-up page.
+PASS gate: private files (RR-432) (exit 0, 0 s) ✓ PRIVATE FILES GATE: 138 source files — stored CVs are read only by the signed-in admin download (no-store attachment), nothing is public, the forms do not log content, files go with their rows, retention runs daily.
+PASS gate: form text = Content Pack (RR-432) (exit 0, 0 s) ✓ FORM TEXT GATE: 53 checks — both forms, the privacy notice and the replies match the Content Pack word for word, and the forms print them from forms-text.ts.
 PASS gate: publish needs a closing date (RR-432a) (exit 0, 0 s) ✓ PUBLISH GATE: Publish asks the publish rule before it saves, the rule refuses a job without a closing date, nothing else writes PUBLISHED, and the owner's loader makes drafts only.
 PASS gate: RR-433 texts = the owner's command (RR-433) (exit 0, 0 s) ✓ RR-433 TEXT GATE: 30 checks — every new text matches the owner's command word for word, the privacy paragraph follows «What we collect», and the pages print the constants.
 PASS gate: RR-434 texts = the owner's command (RR-434) (exit 0, 0 s) ✓ RR-434 TEXT GATE: 46 checks — every new text matches the owner's command word for word, and the pages print the constants.
 PASS gate: RR-435 texts = the owner's command (RR-435) (exit 0, 0 s) ✓ RR-435 TEXT GATE: 31 checks — every new text matches the owner's command word for word, and the pages print the constants.
-PASS unit tests (exit 0, 2 s) ℹ pass 142 | ℹ fail 0
+PASS gate: RR-436 texts, settings, licence, brand (RR-436) (exit 0, 0 s) ✓ RR-436 TEXT GATE: 4464 checks — the command's texts word for word, the demo's and the Content Pack's wording, the home order, stats only through visibleStats(), no [ / demo placeholders / 100% on public texts, licence OFF respected, the brand palette, WhatsA
+PASS unit tests (exit 0, 2 s) ℹ pass 148 | ℹ fail 0
 PASS colour contrast (every text pair ≥ 4.5:1) (exit 0, 0 s) PASS 6.49:1  #166534 on #DCFCE7  — admin health: working | PASS 7.91:1  #5B21B6 on #F3EEFF  — admin health: empty
-PASS database tests (local throwaway) (exit 0, 12 s) ℹ pass 31 | ℹ fail 0
+PASS database tests (local throwaway) (exit 0, 12 s) ℹ pass 32 | ℹ fail 0
 PASS typecheck (tsc --noEmit) (exit 0, 2 s) 
-PASS prisma generate (exit 0, 1 s) Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
-PASS next build (no database, as a preview) (exit 0, 19 s) ✓ Generating static pages using 15 workers (6/6) in 406ms | Route (app)
-PASS live site proof (next start + local database) (exit 0, 6 s) PASS rate limit: one IP is refused (429) after its hourly limit — 2 of 32 refused | all PASS (132 checks)
-PASS promo words (only the agreed changes) (exit 0, 0 s) PASS mailto link | PASS: all 36 checks
-PASS gate sabotage (each gate RED once, then GREEN) (exit 0, 129 s) PASS [rr435-text] the company button says only «Email» | 91/91 planted failures RED for the right reason, then GREEN
+PASS prisma generate (exit 0, 1 s) Tip: Interested in query caching in just a few lines of code? Try Accelerate today! https://pris.ly/tip-3-accelerate
+PASS next build (no database, as a preview) (exit 0, 20 s) ✓ Generating static pages using 15 workers (10/10) in 627ms | Route (app)
+PASS live site proof (next start + local database) (exit 0, 6 s) PASS rate limit: one IP is refused (429) after its hourly limit — 2 of 32 refused | all PASS (145 checks)
+PASS home words and order = the RR-436 command (exit 0, 0 s) PASS the menu: the command's seven items in order — Services · About · For Employers · Find Jobs · Jobs worldwide · Upload CV · Contact | all PASS (52 checks)
+PASS gate sabotage (each gate RED once, then GREEN) (exit 0, 151 s) PASS [public-repo] the business phone typed on a page instead of read from site.ts | 114/114 planted failures RED for the right reason, then GREEN
 all steps PASS

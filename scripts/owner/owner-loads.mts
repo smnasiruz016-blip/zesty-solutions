@@ -56,6 +56,9 @@ export function workModeOf(location: string): string {
 
 export const sourceRef = (sourceTag: string, n: number) => `Source ref: ${sourceTag} #${n}`;
 
+/** true when the description holds exactly this row's source-ref LINE — "… #1" must never match "… #10" or "… #11" (RR-436 fix) */
+export const hasSourceRefLine = (description: string, sourceTag: string, n: number) => description.split(/\r?\n/).some((l) => l.trim() === sourceRef(sourceTag, n));
+
 export function draftDescription(r: JobRow, sourceTag: string): string {
   return [
     `Key requirements (from the post): ${r.requirements}`,

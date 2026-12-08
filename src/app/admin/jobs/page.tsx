@@ -16,7 +16,7 @@ export default async function Jobs({ searchParams }: { searchParams: SP }) {
       <p className="muted" style={{ margin: 0 }}>
         A job is made from an opening only when the employer confirms it to you («Employer confirmed»). It stays a draft until you
         publish it, and every published job has a closing date: after that date it leaves the public site by itself. Until a job is
-        published, the public page shows its sample cards, labelled «Sample listing».
+        published, the public page says that no Zesty job is open right now.
       </p>
       <table>
         <thead><tr><th>Job</th><th>Status</th><th>Closes</th><th>From</th></tr></thead>

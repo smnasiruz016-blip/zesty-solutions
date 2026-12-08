@@ -39,6 +39,13 @@ const GATES = {
   "unit:fit": ["--import", "tsx", "--test", "--test-reporter=tap", "tests/unit/supply-fit.test.mts"],
   "unit:slots": ["--import", "tsx", "--test", "--test-reporter=tap", "tests/unit/supply-slots.test.mts"],
   "db:stale": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-concurrency=1", "--test-name-pattern=^stale:", "tests/db/stale.test.mts"],
+  // RR-436
+  "rr436-text": [TSX, join(ROOT, "scripts", "gates", "rr436-text-gate.mts")],
+  "unit:rr436": ["--import", "tsx", "--test", "--test-reporter=tap", "tests/unit/rr436.test.mts"],
+  "db:licence": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^RR-436 point 7", "tests/db/intake.test.mts"],
+  contrast: [TSX, join(ROOT, "scripts", "proof", "contrast.mts")],
+  // RR-436 fix: a «Zesty's client» job never carries the client's email or an outside link
+  "unit:client": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^client:", "tests/unit/job-publish.test.mts"],
 } as const;
 const SAB_DB = process.env.SABOTAGE_DATABASE_URL ?? "";
 const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
@@ -59,9 +66,9 @@ const FAKE_MAIL = ["jane.doe", "@", "gmail.com"].join("");
 const LI = ["https://www.", "linked", "in.com"].join("");
 const CASES: Case[] = [
   { gate: "isolation", what: "the public home page lists radar openings (prisma.opening)", expect: /src\/app\/page\.tsx:\d+ .*reads a radar\/worker\/admin table/,
-    file: "src/app/page.tsx", mutate: (s) => swap(swap(s, 'import { css } from "@/lib/css";', 'import { css } from "@/lib/css";' + nl(s) + 'import { prisma } from "@/lib/prisma";'), "  const [{ jobs: all, source }, openJobs, ww, workers] = await Promise.all([", "  const leak = await prisma.opening.findMany({ take: 3 });" + nl(s) + "  void leak;" + nl(s) + "  const [{ jobs: all, source }, openJobs, ww, workers] = await Promise.all([") },
+    file: "src/app/page.tsx", mutate: (s) => swap(swap(s, 'import type { Metadata } from "next";', 'import type { Metadata } from "next";' + nl(s) + 'import { prisma } from "@/lib/prisma";'), "  const [{ jobs: all, source }, openJobs, ww, workers] = await Promise.all([", "  const leak = await prisma.opening.findMany({ take: 3 });" + nl(s) + "  void leak;" + nl(s) + "  const [{ jobs: all, source }, openJobs, ww, workers] = await Promise.all([") },
   { gate: "isolation", what: "the public home page imports the radar", expect: /reaches src\/lib\/radar\/.*must never read the radar/,
-    file: "src/app/page.tsx", mutate: (s) => swap(s, 'import { css } from "@/lib/css";', 'import { css } from "@/lib/css";' + nl(s) + 'import "@/lib/radar/run";') },
+    file: "src/app/page.tsx", mutate: (s) => swap(s, 'import type { Metadata } from "next";', 'import type { Metadata } from "next";' + nl(s) + 'import "@/lib/radar/run";') },
   { gate: "isolation", what: "public-jobs.ts stops filtering on PUBLISHED (drafts would go public)", expect: /does not limit jobs to status PUBLISHED/,
     // RR-433: the same filter now appears in three queries; the count behind "X open jobs" is the one planted here
     file: "src/lib/public-jobs.ts", mutate: (s) => swap(s, 'prisma.job.count({ where: { status: "PUBLISHED", closingDate: { gte: startOfToday } } })', "prisma.job.count({ where: { closingDate: { gte: startOfToday } } })") },
@@ -261,11 +268,84 @@ const CASES: Case[] = [
     file: "src/app/admin/supply-demand/slot/page.tsx", mutate: (s) => swap(s, "{slotHeading(country || \"unknown\", category || \"—\", v.jobs, v.workers)}", "{country} · {category}: {v.jobs}" + [" jobs available", " · "].join("") + "{v.workers} workers available") },
   { gate: "rr435-text", what: "the company button says only «Email»", expect: /slot\/page\.tsx: does not print emailLabel=\{SLOT\.emailCompany\}/,
     file: "src/app/admin/supply-demand/slot/page.tsx", mutate: (s) => swap(s, " emailLabel={SLOT.emailCompany} />", " />") },
+  // ── RR-436 ── the command's texts word for word
+  { gate: "rr436-text", what: "one word of the hero sub-line changed", expect: /hero sub-line: «sub-line "Top Talent, Zero Hassle — That's Zesty, really\."» is not in the command word for word/,
+    file: "src/lib/rr436-text.ts", mutate: (s) => swap(s, 'subLine: "Top Talent, Zero Hassle — That\'s Zesty.",', 'subLine: "Top Talent, Zero Hassle — That\'s Zesty, really.",') },
+  { gate: "rr436-text", what: "one word of a demo service line changed", expect: /service «HR Consulting»: .* is not in the demo wording/,
+    file: "src/lib/rr436-text.ts", mutate: (s) => swap(s, "for maximum efficiency.", "for maximum impact.") },
+  { gate: "rr436-text", what: "one word of the fake-job page (Content Pack §4) changed", expect: /fake-job point 1: «1\. \*\*You should not pay to apply\..* is not in Content Pack §4 word for word/,
+    file: "src/lib/fake-job-text.ts", mutate: (s) => swap(s, "You should never pay to apply.", "You should not pay to apply.") },
+  { gate: "rr436-text", what: "the footer types «Chat on WhatsApp» itself", expect: /SiteFooter\.tsx: (types an RR-436 text itself|does not print WHATSAPP\.button)/,
+    file: "src/components/site/SiteFooter.tsx", mutate: (s) => swap(s, "{WHATSAPP.button}", "Chat on WhatsApp") },
+  // a stat switched off never renders
+  { gate: "rr436-text", what: "the home page reads STATS directly (a switched-off stat would render)", expect: /the stat strip must be read ONLY through visibleStats\(\)/,
+    file: "src/app/page.tsx", mutate: (s) => swap(swap(s, "import { LICENCE, visibleStats } from \"@/lib/site-settings\";", "import { LICENCE, STATS } from \"@/lib/site-settings\";"), "const stats = visibleStats();", "const stats = STATS;") },
+  { gate: "rr436-text", what: "«Reply within 48 hours» switched on without the owner", expect: /«Reply within 48 hours» and «\[N\] people placed» are OFF/,
+    file: "src/lib/site-settings.ts", mutate: (s) => swap(s, 'label: "Reply within 48 hours", on: false', 'label: "Reply within 48 hours", on: true') },
+  { gate: "unit:rr436", what: "visibleStats() returns every stat, switched off or not", expect: /not ok \d+ - stats: an item switched off never comes out of visibleStats\(\)/,
+    file: "src/lib/site-settings.ts", mutate: (s) => swap(s, "return stats.filter((s) => s.on === true);", "return [...stats];") },
+  // no "[" / demo placeholders / 100% on public texts
+  { gate: "rr436-text", what: "a «[1 working day]» bracket back in the company form", expect: /a public text contains «\[»/,
+    file: "src/lib/rr436-text.ts", mutate: (s) => swap(s, 'export const REPLY_SOON = "A recruiter will get back to you soon.";', 'export const REPLY_SOON = "A recruiter will get back to you within [1 working day].";') },
+  { gate: "rr436-text", what: "the demo's «100% Commitment» added to the about points", expect: /a public text contains «100%»/,
+    file: "src/lib/rr436-text.ts", mutate: (s) => swap(s, '{ title: "End-to-End Support", text: "From onboarding to retention." },', '{ title: "End-to-End Support", text: "From onboarding to retention." },' + nl(s) + '    { title: "Commitment", text: "' + ["100", "%"].join("") + ' Commitment" },') },
+  // licence OFF
+  { gate: "rr436-text", what: "the company form offers «On-site abroad» again (licence filter removed)", expect: /with the licence OFF the company form still offers «On-site abroad»/,
+    file: "src/lib/forms-text.ts", mutate: (s) => swap(s, "return LICENCE.on ? all : all.filter((o) => o !== ABROAD_WORK_TYPE);", "return all;") },
+  { gate: "db:licence", what: "the server accepts «On-site abroad» with the licence OFF", expect: /not ok \d+ - RR-436 point 7: with the licence OFF the company form refuses/,
+    file: "src/lib/intake/submit.ts", mutate: (s) => swap(s, "  workType: oneOf(REQUEST.fields.workType.options),", "  workType: z.string().min(1),") },
+  { gate: "unit:rr436", what: "the fake-job page keeps «Ours is …» with the licence OFF", expect: /not ok \d+ - licence OFF: «On-site abroad» is not offered; the fake-job page drops the licence sentence/,
+    file: "src/lib/fake-job-text.ts", mutate: (s) => swap(s, "licence.on && licence.number", "true") },
+  { gate: "rr436-text", what: "the footer prints the licence line whatever the switch", expect: /the licence number must print only when LICENCE\.on/,
+    file: "src/components/site/SiteFooter.tsx", mutate: (s) => swap(s, "{LICENCE.on && LICENCE.number ?", "{LICENCE.number !== undefined ?") },
+  // brand, contrast and the one motion moment
+  { gate: "rr436-text", what: "globals.css drifts from the logo's magenta", expect: /--magenta is not #C717A2/,
+    file: "src/app/globals.css", mutate: (s) => swap(s, ":root{--magenta:#C717A2;", ":root{--magenta:#D02AB0;") },
+  { gate: "rr436-text", what: "the old green accent comes back on a public page", expect: /still uses the green accent #22C55E/,
+    file: "src/app/globals.css", mutate: (s) => swap(s, ".livedot{width:9px;height:9px;border-radius:50%;background:var(--magenta)}", ".livedot{width:9px;height:9px;border-radius:50%;background:#22C55E}") },
+  { gate: "rr436-text", what: "a fade-in on every section comes back", expect: /only the hero's page-load moment may animate/,
+    file: "src/app/globals.css", mutate: (s) => swap(s, "@keyframes lineUp{", "@keyframes fadeUp{from{opacity:0}to{opacity:1}}.sec{animation:fadeUp .5s both}" + "@keyframes lineUp{") },
+  { gate: "contrast", what: "the brand's muted text made too light", expect: /FAIL \d\.\d+:1  #A89BB2 on #FFFFFF/,
+    file: "src/lib/brand.ts", mutate: (s) => swap(s, 'muted: "#5E5468"', 'muted: "#A89BB2"') },
+  // the publish step for Saniha's 11 jobs asks the rule first, and no one-line write slips past
+  { gate: "publish", what: "the RR-436 publish step saves before asking the publish rule", expect: /rr436-jobs\.mts: publishOne saves the job before the publish rule is asked and obeyed/,
+    file: "scripts/owner/rr436-jobs.mts", mutate: (s) => swap(s, "  if (problem) return problem;" + nl(s), "  void problem;" + nl(s)) },
+  { gate: "publish", what: "a one-line update with a where: writes PUBLISHED", expect: /src\/app\/api\/publish-one\/route\.ts:2: writes the job status PUBLISHED/,
+    plant: "src/app/api/publish-one/route.ts", content: 'import { prisma } from "@/lib/prisma";\nexport async function POST() { await prisma.job.update({ where: { id: "x" }, data: { status: "PUBLISHED" } }); return Response.json({}); }\n' },
+  { gate: "unit:rr436", what: "#11's pay dropped from the publish plan", expect: /not ok \d+ - publish plan: employers, pay only where stated/,
+    file: "scripts/owner/rr436-jobs.mts", mutate: (s) => swap(s, "  if (pay) lines.push(`Pay: ${pay}`);" + nl(s), "") },
+  { gate: "unit:rr436", what: "a job stays open 31 days", expect: /not ok \d+ - closing date = the publish day \+ 30 days/,
+    file: "scripts/owner/rr436-jobs.mts", mutate: (s) => swap(s, "export const OPEN_DAYS = 30;", "export const OPEN_DAYS = 31;") },
+  { gate: "unit:rr436", what: "the LinkedIn post is made on a day with no jobs", expect: /not ok \d+ - LinkedIn post: none on a day with no jobs/,
+    file: "src/lib/linkedin-post.ts", mutate: (s) => swap(s, "  if (use.length === 0) return null;" + nl(s), "") },
+  // the business phone only in site.ts
+  { gate: "public-repo", what: "the business phone typed on a page instead of read from site.ts", expect: /src\/app\/contact\/page\.tsx:\d+: a phone number/,
+    file: "src/app/contact/page.tsx", mutate: (s) => swap(s, "<span>{PHONE}</span>", "<span>" + ["+92", "301", "0048257"].join(" ") + "</span>") },
+  // ── RR-436 fix (owner, 8 Dec 2026): a «Zesty's client» job may not contain an email address or an outside link ──
+  { gate: "unit:client", what: "the client rule stops looking for outside links", expect: /not ok \d+ - client: an email, a website, a careers page or an lnkd\.in link in a client's job is refused/,
+    file: "src/lib/job-publish.ts", mutate: (s) => swap(s, "const found = text.match(EMAIL)?.[0] ?? text.match(LINK)?.[0];", "const found = text.match(EMAIL)?.[0];") },
+  { gate: "unit:client", what: "the client rule stops looking for email addresses", expect: /not ok \d+ - client: an email, a website, a careers page or an lnkd\.in link in a client's job is refused/,
+    file: "src/lib/job-publish.ts", mutate: (s) => swap(s, "const found = text.match(EMAIL)?.[0] ?? text.match(LINK)?.[0];", "const found = text.match(LINK)?.[0];") },
+  { gate: "unit:client", what: "the client rule reads the title only, not the job's text", expect: /not ok \d+ - client: an email, a website, a careers page or an lnkd\.in link in a client's job is refused/,
+    file: "src/lib/job-publish.ts", mutate: (s) => swap(s, "const text = [job.title, job.location, job.description].filter(Boolean).join(\"\\n\");", "const text = [job.title].filter(Boolean).join(\"\\n\");") },
+  { gate: "publish", what: "Publish no longer applies the client rule", expect: /publishProblem\(\) does not refuse a «Zesty's client» job with an email address or an outside link/,
+    file: "src/lib/job-publish.ts", mutate: (s) => swap(s, "  const contact = clientContactProblem(job);" + nl(s) + "  if (contact) return contact;" + nl(s), "") },
+  { gate: "publish", what: "admin Save stores a client job with the client's email", expect: /Save does not refuse a «Zesty's client» job with an email or an outside link before it saves/,
+    file: "src/app/admin/_actions/radar.ts", mutate: (s) => swap(s, "  if (contact) back(`/admin/jobs/${id}`, contact);" + nl(s), "  void contact;" + nl(s)) },
+  { gate: "publish", what: "the owner's publishOne hides the employer and text from the rule", expect: /rr436-jobs\.mts: publishOne does not give the publish rule the employer and the text/,
+    file: "scripts/owner/rr436-jobs.mts", mutate: (s) => swap(s, "publishProblem({ title: plan.title, location, closingDate, employer: plan.employer, description: plan.description }, true, now)", "publishProblem({ title: plan.title, location, closingDate }, true, now)") },
+  { gate: "publish", what: "the owner's fix script saves before asking the client rule", expect: /fix-rr436-client-jobs\.mts: the fix does not ask clientContactProblem\(\) and stop on its answer before it saves/,
+    file: "scripts/owner/fix-rr436-client-jobs.mts", mutate: (s) => swap(s, "    if (after) { console.log(", "    if (false) { console.log(") },
+  { gate: "unit:rr436", what: "the publish plan keeps the client's own how-to-apply (email, lnkd.in)", expect: /not ok \d+ - publish plan: employers, pay only where stated/,
+    file: "scripts/owner/rr436-jobs.mts", mutate: (s) => swap(s, "`How to apply: ${client ? CLIENT_HOW_TO_APPLY : howToApplyOf(rows, r.n)}`", "`How to apply: ${howToApplyOf(rows, r.n)}`") },
 ];
 
-const lines = [`RR-431/432/433/434/435 gate sabotage · ${new Date().toISOString()}`];
+const lines = [`RR-431/432/433/434/435/436 gate sabotage · ${new Date().toISOString()}`];
 let bad = 0;
-for (const c of CASES) {
+// SABOTAGE_ONLY=<regex on the gate name> runs a subset while building (the full suite always runs every case)
+const ONLY = process.env.SABOTAGE_ONLY ? new RegExp(process.env.SABOTAGE_ONLY) : null;
+const RUN = ONLY ? CASES.filter((c) => ONLY.test(c.gate) || ONLY.test(c.what)) : CASES;
+for (const c of RUN) {
   let red: { code: number; out: string };
   let restored = "";
   if ("file" in c) {
@@ -289,7 +369,7 @@ for (const c of CASES) {
   if (!ok) bad++;
   lines.push(`${ok ? "PASS" : "FAIL"} [${c.gate}] ${c.what}`, `   RED exit ${red.code}: ${why.slice(0, 220)}`, `   ${restored} · GREEN exit ${green.code}`);
 }
-lines.push(`${CASES.length - bad}/${CASES.length} planted failures RED for the right reason, then GREEN`);
+lines.push(`${RUN.length - bad}/${RUN.length} planted failures RED for the right reason, then GREEN`);
 writeFileSync(join(import.meta.dirname, "gate-sabotage-result.txt"), lines.join("\n") + "\n");
 console.log(lines.join("\n"));
 process.exit(bad ? 1 : 0);

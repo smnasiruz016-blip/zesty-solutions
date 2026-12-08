@@ -3,6 +3,7 @@
 //   npx tsx scripts/proof/contrast.mts   → scripts/proof/contrast-result.txt
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { BRAND } from "../../src/lib/brand.ts";
 
 const lum = (hex: string) => {
   const n = hex.replace("#", "");
@@ -12,52 +13,43 @@ const lum = (hex: string) => {
 export const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
 // [text, background, where]
+// RR-436 · the public site's pairs are read from src/lib/brand.ts (the same values globals.css declares — checked by the RR-436
+// text gate), so changing a brand colour here changes this proof too.
+const B = BRAND;
 const PAIRS: [string, string, string][] = [
-  ["#FFFFFF", "#6D28D9", "primary buttons (Browse open jobs, Drop your CV, Apply), step 1 badge"],
-  ["#6D28D9", "#FFFFFF", "violet accent text on white"],
-  ["#5B21B6", "#FFFFFF", "logo «Solutions», links (--violet), CV email link"],
-  ["#5B21B6", "#FAF8FF", "logo «Solutions» on the page background"],
-  ["#5B21B6", "#F3EEFF", "«Sample listing» and «Coming soon» pills"],
-  ["#FFFFFF", "#5B21B6", "step 2 badge"],
-  ["#3B2A99", "#EEE9FF", "«For IT companies» pill"],
-  ["#14112B", "#FAF8FF", "body text (--ink) on the page background"],
-  ["#3B3757", "#FAF8FF", "secondary text (--ink2) on the page background"],
-  ["#5D5A78", "#FAF8FF", "muted text (--muted) on the page background"],
-  ["#5D5A78", "#FFFFFF", "muted text on cards"],
-  ["#3B3757", "#F5F3FF", "How it works, step 1 card"],
-  ["#3B3757", "#F0FDF4", "How it works, step 3 card"],
-  ["#14112B", "#F0FDF4", "founder quote"],
-  ["#5D5A78", "#EDE9FE", "photo placeholder caption (gradient start)"],
+  [B.bg, B.magenta, "primary buttons, header «Upload CV», how-it-works employer steps, WhatsApp call to action"],
+  [B.bg, B.purple, "dark buttons, job-seeker steps, floating WhatsApp button, call-to-action band heading"],
+  [B.purple, B.bg, "links, outlined buttons, hero sub-line, track notes"],
+  [B.magenta, B.bg, "category chip icons, focus colour, header links on hover (text)"],
+  [B.purple, B.pink, "pills, «Closes», white button hover, live-market labels"],
+  [B.purple, B.lilac, "tags, form success and «We read this from your CV» boxes"],
+  [B.ink, B.bg, "body text"],
+  [B.ink, B.pink, "service titles"],
+  [B.ink, B.lilac, "job titles section background, manage-link box"],
+  [B.ink2, B.bg, "secondary text"],
+  [B.ink2, B.pink, "service lines"],
+  [B.ink2, B.lilac, "Zesty jobs intro on its section"],
+  [B.muted, B.bg, "muted text, closing dates, form hints"],
+  [B.muted, B.lilac, "muted text on the jobs section"],
+  ["#FFFFFF", B.night, "stat band statements, footer headings"],
+  [B.onDark, B.night, "stat notes, footer text"],
+  [B.onDarkLink, B.night, "footer links"],
+  [B.purple, "#FFFFFF", "white button on the call-to-action band"],
   // RR-432 · the AlmiWorld family bar (copied kit) and the forms
   ["#FBEFF8", "#2B1028", "AlmiWorld family bar: menu text"],
   ["#FFFFFF", "#C2412D", "AlmiWorld family bar: «Home» button"],
   ["#3D1838", "#FFF7EE", "AlmiWorld family bar: open menu links"],
   ["#FFC9A9", "#2B1028", "AlmiWorld family bar: phone menu headings"],
   ["#991B1B", "#FEF2F2", "form error message"],
-  ["#166534", "#DCFCE7", "form success message"],
-  ["#4C1D95", "#F3EEFF", "«We read this from your CV…» and «Applying for»"],
-  ["#14112B", "#F3F0FA", "the private manage link box"],
-  ["#14112B", "#FFFFFF", "form labels and fields"],
-  ["#C4B5FD", "#14112B", "footer links (Privacy notice, Delete my data, AlmiWorld family)"],
-  ["#5D5A78", "#DCFCE7", "photo placeholder caption (gradient end)"],
-  ["#166534", "#DCFCE7", "«Closes …» pill, «After» label"],
-  ["#14532D", "#4ADE80", "step 3 badge"],
-  ["#14532D", "#DCFCE7", "«After» text"],
-  ["#FFFFFF", "#6D28D9", "CV section heading (gradient start)"],
-  ["#FFFFFF", "#7C3AED", "CV section heading (gradient end)"],
-  ["#F5F3FF", "#6D28D9", "CV section text (gradient start)"],
-  ["#14112B", "#BBF7D0", "hero «That's Zesty.» highlight"],
-  ["#F5F3FF", "#7C3AED", "CV section text (gradient end)"],
-  ["#C9C4E6", "#14112B", "footer text"],
-  ["#A78BFA", "#14112B", "footer «Solutions»"],
-  ["#C4B5FD", "#14112B", "footer links (email, LinkedIn, privacy)"],
-  ["#EDEAF7", "#14112B", "skills strip, admin top bar"],
+  [B.ink, "#FBFAFE", "«Applying for» reference box"],
+  // the admin (staff only; not restyled by RR-436)
+  ["#EDEAF7", "#14112B", "admin top bar"],
   ["#C4B5FD", "#2A2550", "admin nav (current page)"],
   ["#FFFFFF", "#6D28D9", "admin «New» chip and primary button"],
   ["#166534", "#DCFCE7", "admin health: working"],
   ["#5B21B6", "#F3EEFF", "admin health: empty"],
 ];
-const lines = [`RR-431b contrast · WCAG 2.x, AA normal text needs 4.5:1`];
+const lines = [`RR-431b/RR-436 contrast · WCAG 2.x, AA normal text needs 4.5:1`];
 let bad = 0;
 for (const [fg, bg, where] of PAIRS) {
   const r = ratio(fg, bg);

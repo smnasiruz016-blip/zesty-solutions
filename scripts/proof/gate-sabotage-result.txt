@@ -1,13 +1,13 @@
-RR-431/432/433/434/435 gate sabotage · 2026-12-05T23:27:48.302Z
+RR-431/432/433/434/435/436 gate sabotage · 2026-12-08T18:28:54.446Z
 PASS [isolation] the public home page lists radar openings (prisma.opening)
-   RED exit 1: src/app/page.tsx:81 (reached from src/app/page.tsx): reads a radar/worker/admin table or raw SQL — public pages read radar openings only through src/lib/public-worldwide.ts and worker numbers only through src/lib/public-
-   restored (sha256 161e0d350b74…) · GREEN exit 0
+   RED exit 1: src/app/page.tsx:58 (reached from src/app/page.tsx): reads a radar/worker/admin table or raw SQL — public pages read radar openings only through src/lib/public-worldwide.ts and worker numbers only through src/lib/public-
+   restored (sha256 48fc2a510f84…) · GREEN exit 0
 PASS [isolation] the public home page imports the radar
    RED exit 1: src/app/page.tsx reaches src/lib/radar/run.ts: a public page must never read the radar (only the pure helpers category.ts, country-name.ts and open.ts)
-   restored (sha256 161e0d350b74…) · GREEN exit 0
+   restored (sha256 48fc2a510f84…) · GREEN exit 0
 PASS [isolation] public-jobs.ts stops filtering on PUBLISHED (drafts would go public)
    RED exit 1: src/lib/public-jobs.ts does not limit jobs to status PUBLISHED
-   restored (sha256 10ac74e75148…) · GREEN exit 0
+   restored (sha256 781a3ce3102e…) · GREEN exit 0
 PASS [admin-auth] an admin page without requireAdmin() (Openings)
    RED exit 1: src/app/admin/openings/page.tsx: an admin page without await requireAdmin() — a signed-out visitor could open it
    restored (sha256 e98d1985a810…) · GREEN exit 0
@@ -33,14 +33,14 @@ PASS [public-repo] a LinkedIn jobs URL in the radar code (the profile-link exemp
    RED exit 1: src/lib/radar/extra-source.ts:1: a URL of a source the radar must not read (LinkedIn, Jooble, Adzuna, Remotive — spec §3)
    planted file removed · GREEN exit 0
 PASS [public-repo] site.ts's LinkedIn link turned from a profile into a jobs page
-   RED exit 1: src/lib/site.ts:13: a URL of a source the radar must not read (LinkedIn, Jooble, Adzuna, Remotive — spec §3)
-   restored (sha256 240f2ac460e5…) · GREEN exit 0
+   RED exit 1: src/lib/site.ts:12: a URL of a source the radar must not read (LinkedIn, Jooble, Adzuna, Remotive — spec §3)
+   restored (sha256 288c5def5154…) · GREEN exit 0
 PASS [public-repo] a personal email in place of the business mailbox
-   RED exit 1: src/lib/site.ts:10: an email address («j…@gmail.com») — only placeholder domains may appear
-   restored (sha256 240f2ac460e5…) · GREEN exit 0
+   RED exit 1: src/lib/site.ts:9: an email address («j…@gmail.com») — only placeholder domains may appear
+   restored (sha256 288c5def5154…) · GREEN exit 0
 PASS [public-repo] an email-sending package added to package.json
    RED exit 1: package.json: «nodemailer» sends email — the system sends no email in v1
-   restored (sha256 36014b57f317…) · GREEN exit 0
+   restored (sha256 12e759070126…) · GREEN exit 0
 PASS [private-files] the CV download stops checking the staff session
    RED exit 1: src/app/api/admin/files/[id]/route.ts: must check the staff session first (requireAdminApi, 401 without it)
    restored (sha256 f24e15c36223…) · GREEN exit 0
@@ -70,16 +70,16 @@ PASS [db:consent] the server stops checking the employer's required consent
    restored (sha256 4bc7f61c6bf7…) · GREEN exit 0
 PASS [form-text] one word of a candidate label changed
    RED exit 1: §2B fields (label and choices, in order): the site says [{"label":"Your full name"},{"label":"Phone / WhatsApp (with country code)"},{"label":"Email (optional)"},{"label":"Where do you live now? (city, country)"},{"label
-   restored (sha256 b1d39627aa24…) · GREEN exit 0
+   restored (sha256 d529f8703f0b…) · GREEN exit 0
 PASS [form-text] the company form's button changed
    RED exit 1: §2A button: the site says "Submit request" — the Content Pack says "Send request"
-   restored (sha256 b1d39627aa24…) · GREEN exit 0
+   restored (sha256 d529f8703f0b…) · GREEN exit 0
 PASS [form-text] one word of the privacy notice changed
-   RED exit 1: §3 privacy notice: the site says "**Privacy notice — The Zesty Solutions**\n*Last updated: 5 December 2026*\n\n**Who we are.** The Zesty Solutions is a recruitment agency based in Lahore, Pakistan ([full address], hiring
-   restored (sha256 6a9039c3993f…) · GREEN exit 0
+   RED exit 1: §3 privacy notice: the site says "**Privacy notice — The Zesty Solutions**\n*Last updated: [deploy date]*\n\n**Who we are.** The Zesty Solutions is a recruitment agency based in Lahore, Pakistan (89-D Broadway, DHA Phase
+   restored (sha256 2a96e35094c4…) · GREEN exit 0
 PASS [form-text] a form types its own label instead of the Content Pack constant
    RED exit 1: src/app/apply/ApplyForm.tsx: the field «fullName» does not print its label from forms-text.ts (F.fullName.label)
-   restored (sha256 d22f9794cd68…) · GREEN exit 0
+   restored (sha256 2e9ee7cf010b…) · GREEN exit 0
 PASS [unit:publish] the publish rule stops asking for a closing date
    RED exit 1: not ok 1 - publish: a job without a closing date is refused
    restored (sha256 5047b6264c8b…) · GREEN exit 0
@@ -87,10 +87,10 @@ PASS [publish] Publish saves without checking the publish rule
    RED exit 1: src/app/admin/_actions/radar.ts: Publish does not ask publishProblem() and stop on its answer
    restored (sha256 fd7e2b1fe1db…) · GREEN exit 0
 PASS [publish] the owner's job loader publishes straight away
-   RED exit 1: scripts/owner/owner-loads.mts:78: writes the job status PUBLISHED — only the Publish action may, after the publish rule
+   RED exit 1: scripts/owner/owner-loads.mts:78: writes the job status PUBLISHED — only the Publish action (and the owner's RR-436 publishOne) may, after the publish rule
    restored (sha256 e8de10ddc38b…) · GREEN exit 0
 PASS [publish] a public route publishes a job
-   RED exit 1: src/app/api/publish-now/route.ts:2: writes the job status PUBLISHED — only the Publish action may, after the publish rule
+   RED exit 1: src/app/api/publish-now/route.ts:2: writes the job status PUBLISHED — only the Publish action (and the owner's RR-436 publishOne) may, after the publish rule
    planted file removed · GREEN exit 0
 PASS [isolation] Jobs worldwide selects the opening's description (summary)
    RED exit 1: src/lib/public-worldwide.ts: selects the opening field «summary» — only title, url, location, country, remote, firstSeenAt, baseline, company may leave the radar
@@ -127,19 +127,19 @@ PASS [isolation] the public worker numbers read rows instead of counts
    restored (sha256 0acf4365d595…) · GREEN exit 0
 PASS [isolation] Jobs worldwide becomes indexable
    RED exit 1: src/app/jobs-worldwide/page.tsx: shows Jobs worldwide but is not noindex (metadata robots: { index: false … })
-   restored (sha256 b5ad6c8ffff3…) · GREEN exit 0
+   restored (sha256 a4c472ffb575…) · GREEN exit 0
 PASS [isolation] the sitemap lists Jobs worldwide
    RED exit 1: src/app/sitemap.ts lists Jobs worldwide — those pages are never in the sitemap
-   restored (sha256 c4ba881d15cc…) · GREEN exit 0
+   restored (sha256 dcad96be5edc…) · GREEN exit 0
 PASS [db:worldwide] Jobs worldwide keeps closed openings (behaviour)
    RED exit 1: not ok 1 - worldwide: only open board openings with a link, and only the allowed fields
    restored (sha256 f95c23ef2162…) · GREEN exit 0
 PASS [db:expired] the home page's count keeps expired jobs
    RED exit 1: not ok 1 - expired: a published Zesty job past its closing date leaves the site, the count and the sitemap
-   restored (sha256 10ac74e75148…) · GREEN exit 0
+   restored (sha256 781a3ce3102e…) · GREEN exit 0
 PASS [db:expired] the sitemap keeps expired jobs
    RED exit 1: not ok 1 - expired: a published Zesty job past its closing date leaves the site, the count and the sitemap
-   restored (sha256 10ac74e75148…) · GREEN exit 0
+   restored (sha256 781a3ce3102e…) · GREEN exit 0
 PASS [db:workers-shown] worker numbers shown below 25
    RED exit 1: not ok 1 - workers-shown: worker numbers stay hidden below 25 and hold counts only
    restored (sha256 0acf4365d595…) · GREEN exit 0
@@ -172,10 +172,10 @@ PASS [rr433-text] the licence note changed
    restored (sha256 3ac843e5caff…) · GREEN exit 0
 PASS [rr433-text] the privacy paragraph is missing from the notice
    RED exit 1: src/lib/privacy-text.ts: the paragraph «Public 'available for hire' posts» must come right after «What we collect», word for word
-   restored (sha256 6a9039c3993f…) · GREEN exit 0
+   restored (sha256 2a96e35094c4…) · GREEN exit 0
 PASS [rr433-text] the Jobs worldwide page types its own label
    RED exit 1: src/app/jobs-worldwide/page.tsx: does not print WORLDWIDE.label from src/lib/supply/text.ts
-   restored (sha256 b5ad6c8ffff3…) · GREEN exit 0
+   restored (sha256 a4c472ffb575…) · GREEN exit 0
 PASS [admin-auth] the Hacker News cron route without CRON_SECRET
    RED exit 1: src/app/api/cron/hn/route.ts: must refuse without CRON_SECRET (503) and on a wrong secret (401), compared in constant time
    restored (sha256 9508231ac9f4…) · GREEN exit 0
@@ -272,4 +272,73 @@ PASS [rr435-text] the slot page types its own heading line
 PASS [rr435-text] the company button says only «Email»
    RED exit 1: src/app/admin/supply-demand/slot/page.tsx: does not print emailLabel={SLOT.emailCompany} (src/lib/supply/text-rr435.ts)
    restored (sha256 a091259e4282…) · GREEN exit 0
-91/91 planted failures RED for the right reason, then GREEN
+PASS [rr436-text] one word of the hero sub-line changed
+   RED exit 1: hero sub-line: «sub-line "Top Talent, Zero Hassle — That's Zesty, really."» is not in the command word for word
+   restored (sha256 31cb432e7393…) · GREEN exit 0
+PASS [rr436-text] one word of a demo service line changed
+   RED exit 1: service «HR Consulting»: «- HR Consulting: We align your HR systems and people strategies with your long-term business goals f» is not in the demo wording word for word
+   restored (sha256 31cb432e7393…) · GREEN exit 0
+PASS [rr436-text] one word of the fake-job page (Content Pack §4) changed
+   RED exit 1: fake-job point 1: «1. **You should not pay to apply.** A real employer or licensed agency does not ask for an "applicat» is not in Content Pack §4 word for word
+   restored (sha256 4a993939782e…) · GREEN exit 0
+PASS [rr436-text] the footer types «Chat on WhatsApp» itself
+   RED exit 1: src/components/site/SiteFooter.tsx: does not print WHATSAPP.button
+   restored (sha256 f3f6e3caedbb…) · GREEN exit 0
+PASS [rr436-text] the home page reads STATS directly (a switched-off stat would render)
+   RED exit 1: src/app/page.tsx: the stat strip must be read ONLY through visibleStats() — never STATS itself (a stat switched off must never render)
+   restored (sha256 48fc2a510f84…) · GREEN exit 0
+PASS [rr436-text] «Reply within 48 hours» switched on without the owner
+   RED exit 1: «Reply within 48 hours» and «[N] people placed» are OFF: [true,false] ≠ [false,false]
+   restored (sha256 34b2e93904af…) · GREEN exit 0
+PASS [unit:rr436] visibleStats() returns every stat, switched off or not
+   RED exit 1: not ok 1 - stats: an item switched off never comes out of visibleStats(); order is kept
+   restored (sha256 34b2e93904af…) · GREEN exit 0
+PASS [rr436-text] a «[1 working day]» bracket back in the company form
+   RED exit 1: rr436-text.REPLY_SOON: a public text contains «[»: «A recruiter will get back to you within [1 working day].»
+   restored (sha256 31cb432e7393…) · GREEN exit 0
+PASS [rr436-text] the demo's «100% Commitment» added to the about points
+   RED exit 1: rr436-text.ABOUT.points[3].text: a public text contains «100%»: «100% Commitment»
+   restored (sha256 31cb432e7393…) · GREEN exit 0
+PASS [rr436-text] the company form offers «On-site abroad» again (licence filter removed)
+   RED exit 1: forms-text: with the licence OFF the company form still offers «On-site abroad»
+   restored (sha256 d529f8703f0b…) · GREEN exit 0
+PASS [db:licence] the server accepts «On-site abroad» with the licence OFF
+   RED exit 1: not ok 1 - RR-436 point 7: with the licence OFF the company form refuses «On-site abroad» and stores nothing
+   restored (sha256 4bc7f61c6bf7…) · GREEN exit 0
+PASS [unit:rr436] the fake-job page keeps «Ours is …» with the licence OFF
+   RED exit 1: not ok 2 - licence OFF: «On-site abroad» is not offered; the fake-job page drops the licence sentence
+   restored (sha256 4a993939782e…) · GREEN exit 0
+PASS [rr436-text] the footer prints the licence line whatever the switch
+   RED exit 1: src/components/site/SiteFooter.tsx: the licence number must print only when LICENCE.on (and a number is set)
+   restored (sha256 f3f6e3caedbb…) · GREEN exit 0
+PASS [rr436-text] globals.css drifts from the logo's magenta
+   RED exit 1: src/app/globals.css: --magenta is not #C717A2 (src/lib/brand.ts)
+   restored (sha256 3d8f82e4bff3…) · GREEN exit 0
+PASS [rr436-text] the old green accent comes back on a public page
+   RED exit 1: src/app/globals.css: still uses the green accent #22C55E
+   restored (sha256 3d8f82e4bff3…) · GREEN exit 0
+PASS [rr436-text] a fade-in on every section comes back
+   RED exit 1: src/app/globals.css: only the hero's page-load moment may animate (keyframes slashIn, lineUp) — found: slashIn, fadeUp, lineUp
+   restored (sha256 3d8f82e4bff3…) · GREEN exit 0
+PASS [contrast] the brand's muted text made too light
+   RED exit 1: FAIL 2.63:1  #A89BB2 on #FFFFFF  — muted text, closing dates, form hints
+   restored (sha256 5716db13939b…) · GREEN exit 0
+PASS [publish] the RR-436 publish step saves before asking the publish rule
+   RED exit 1: scripts/owner/rr436-jobs.mts: publishOne saves the job before the publish rule is asked and obeyed
+   restored (sha256 4e4a008d8e61…) · GREEN exit 0
+PASS [publish] a one-line update with a where: writes PUBLISHED
+   RED exit 1: src/app/api/publish-one/route.ts:2: writes the job status PUBLISHED — only the Publish action (and the owner's RR-436 publishOne) may, after the publish rule
+   planted file removed · GREEN exit 0
+PASS [unit:rr436] #11's pay dropped from the publish plan
+   RED exit 1: not ok 4 - publish plan: employers, pay only where stated, how-to-apply followed through «as \#N»
+   restored (sha256 4e4a008d8e61…) · GREEN exit 0
+PASS [unit:rr436] a job stays open 31 days
+   RED exit 1: not ok 5 - closing date = the publish day + 30 days (UTC midnight)
+   restored (sha256 4e4a008d8e61…) · GREEN exit 0
+PASS [unit:rr436] the LinkedIn post is made on a day with no jobs
+   RED exit 1: not ok 6 - LinkedIn post: none on a day with no jobs; 1–5 jobs; the §5 template filled
+   restored (sha256 de16c7e197db…) · GREEN exit 0
+PASS [public-repo] the business phone typed on a page instead of read from site.ts
+   RED exit 1: src/app/contact/page.tsx:27: a phone number
+   restored (sha256 cc76835b2212…) · GREEN exit 0
+114/114 planted failures RED for the right reason, then GREEN

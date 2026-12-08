@@ -46,6 +46,8 @@ jobs:
         run: npx tsx scripts/gates/rr434-text-gate.mts
       - name: gate — RR-435 texts (every new text matches the owner's command word for word)
         run: npx tsx scripts/gates/rr435-text-gate.mts
+      - name: gate — RR-436 (the command's texts word for word, stats only through visibleStats, licence OFF, no "[" or demo placeholders, brand palette, one motion moment)
+        run: npx tsx scripts/gates/rr436-text-gate.mts
       - name: unit tests
         run: node --import tsx --test "tests/unit/*.test.mts"
       - name: colour contrast (every text pair at least 4.5:1)

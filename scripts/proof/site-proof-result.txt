@@ -1,21 +1,21 @@
-RR-431 site proof · 2026-12-05T23:27:40.649Z · http://127.0.0.1:3433
+RR-431 site proof · 2026-12-08T18:28:47.225Z · http://127.0.0.1:3433
 PASS signed out GET /admin → sign-in — 307 /admin/login
 PASS signed out GET /admin/radar → sign-in — 307 /admin/login
 PASS signed out GET /admin/applications → sign-in — 307 /admin/login
 PASS signed out GET /admin/requests → sign-in — 307 /admin/login
 PASS signed out GET /admin/openings → sign-in — 307 /admin/login
 PASS signed out GET /admin/companies → sign-in — 307 /admin/login
-PASS signed out GET /admin/companies/cmxb1m0vq0004qoq4e2keb70x → sign-in — 307 /admin/login
+PASS signed out GET /admin/companies/cmxf197eo0004qoswvia02ude → sign-in — 307 /admin/login
 PASS signed out GET /admin/leads → sign-in — 307 /admin/login
 PASS signed out GET /admin/jobs → sign-in — 307 /admin/login
-PASS signed out GET /admin/jobs/cmxb1m0w7000gqoq4f9tg4cbz → sign-in — 307 /admin/login
+PASS signed out GET /admin/jobs/cmxf197f5000gqosw2nbrvvfx → sign-in — 307 /admin/login
 PASS signed out GET /admin/runs → sign-in — 307 /admin/login
 PASS signed out GET /admin/settings → sign-in — 307 /admin/login
 PASS signed out GET /admin/team → sign-in — 307 /admin/login
 PASS signed out GET /admin/workers → sign-in — 307 /admin/login
-PASS signed out GET /admin/workers/w_cmxb1m0w1000dqoq4iaq29wv9 → sign-in — 307 /admin/login
+PASS signed out GET /admin/workers/w_cmxf197ez000dqoswyr7w66xz → sign-in — 307 /admin/login
 PASS signed out GET /admin/supply-demand → sign-in — 307 /admin/login
-PASS signed out GET /admin/match/opening_cmxb1m0vs0006qoq4d635beyn → sign-in — 307 /admin/login
+PASS signed out GET /admin/match/opening_cmxf197eq0006qoswodm6yl20 → sign-in — 307 /admin/login
 PASS signed out GET /admin/supply-demand/slot?country=Pakistan&category=Tech%20%26%20IT → sign-in — 307 /admin/login
 PASS signed out GET /admin/call-first → sign-in — 307 /admin/login
 PASS signed out GET /admin/follow-up → sign-in — 307 /admin/login
@@ -45,17 +45,17 @@ PASS signed in GET /admin/applications → 200 — 200
 PASS signed in GET /admin/requests → 200 — 200
 PASS signed in GET /admin/openings → 200 — 200
 PASS signed in GET /admin/companies → 200 — 200
-PASS signed in GET /admin/companies/cmxb1m0vq0004qoq4e2keb70x → 200 — 200
+PASS signed in GET /admin/companies/cmxf197eo0004qoswvia02ude → 200 — 200
 PASS signed in GET /admin/leads → 200 — 200
 PASS signed in GET /admin/jobs → 200 — 200
-PASS signed in GET /admin/jobs/cmxb1m0w7000gqoq4f9tg4cbz → 200 — 200
+PASS signed in GET /admin/jobs/cmxf197f5000gqosw2nbrvvfx → 200 — 200
 PASS signed in GET /admin/runs → 200 — 200
 PASS signed in GET /admin/settings → 200 — 200
 PASS signed in GET /admin/team → 200 — 200
 PASS signed in GET /admin/workers → 200 — 200
-PASS signed in GET /admin/workers/w_cmxb1m0w1000dqoq4iaq29wv9 → 200 — 200
+PASS signed in GET /admin/workers/w_cmxf197ez000dqoswyr7w66xz → 200 — 200
 PASS signed in GET /admin/supply-demand → 200 — 200
-PASS signed in GET /admin/match/opening_cmxb1m0vs0006qoq4d635beyn → 200 — 200
+PASS signed in GET /admin/match/opening_cmxf197eq0006qoswodm6yl20 → 200 — 200
 PASS signed in GET /admin/supply-demand/slot?country=Pakistan&category=Tech%20%26%20IT → 200 — 200
 PASS signed in GET /admin/call-first → 200 — 200
 PASS signed in GET /admin/follow-up → 200 — 200
@@ -69,10 +69,10 @@ PASS the home page read its jobs from the database (not the sample fallback) —
 PASS the public page does not show the radar opening (not even in its data scripts) — absent
 PASS the public page does not show a draft job — absent
 PASS a published job is shown, and the sample cards step aside — shown
-PASS RR-432: the CV card opens the real form («Send your CV» → /apply); «Coming soon» is gone — open
+PASS RR-432/436: «Send your CV» opens the real form (/apply); «Coming soon» is gone — linked
 PASS the concept banner is gone — gone
-PASS the [bracket] details still to come stay visible (licence, full address, phone) — brackets kept
-PASS the new hero, the founder section and the photo placeholder are shown — shown
+PASS RR-436: no licence line (licence OFF); the real address and WhatsApp number are shown — shown
+PASS RR-436: the new hero, About with Saniha's photo, and the final call to action are shown — shown
 PASS not indexed until the owner launches — noindex
 PASS the canonical URL is the live address (SITE_URL in src/lib/site.ts) — https://thezestysolutions.almiworld.com
 PASS the job search filters published jobs (Dubai job, Pakistan filter → no match) — no match shown
@@ -91,24 +91,37 @@ PASS openings tracked today = the database count, not rounded — 1 in the datab
 PASS fewer than 25 candidates: no worker number or graph is shown — hidden
 PASS no personal data, notes or descriptions on the live numbers or the home page — none
 PASS the home page has the «Live job market» section — shown
-PASS the sitemap lists Zesty's pages and its one open job — never Jobs worldwide, never the expired job — 6 entries
+PASS the sitemap lists Zesty's pages (with Contact and the fake-job page) and its one open job's page — never Jobs worldwide, never the expired job — 8 entries
 PASS admin Workers: the Hacker News worker with «Email» (first-contact text) and «Copy for WhatsApp» — shown
 PASS admin Supply & Demand: the table, the matching rules and the licence note word for word — shown
 PASS admin Supply & Demand: the category summary, the country table with Status and View, no stale opening — Pakistan · Tech & IT: 1 jobs, 1 workers
 PASS the slot page: heading = its row, the jobs by company and the workers side by side, «Email company» — 1 jobs · 1 workers
 PASS an opening lists the worker who fits (same category and country) and the text to the company — shown
-PASS with no published job, the three labelled sample cards are back — 3 sample cards
+PASS GET /jobs/<id> → 200: requirements, pay and how-to-apply shown; the admin-only source line never (not even in data scripts) — 200
+PASS the job page: «Share on LinkedIn», «Share on WhatsApp», «Copy link» (links only) and «Apply with Zesty» → the form with this job — shown
+PASS a draft, an expired or an unknown job's page → 404 — 404
+PASS GET /contact: address, WhatsApp button, email, Request talent link, no map — shown
+PASS the fake-job page (Content Pack §4) with the licence sentence dropped — shown
+PASS the footer links «How to spot a fake job offer» — linked
+PASS the floating «Chat on WhatsApp» is on public pages — shown
+PASS the stat strip shows the four confirmed items and never «Reply within 48 hours» or «people placed» — 4 shown, 2 off
+PASS the hero's «Find Talent» and «Find a Job» buttons — shown
+PASS admin «LinkedIn post»: the §5 post filled with the open job, with «Copy» — shown
+PASS the floating WhatsApp button is hidden in the admin — hidden
+PASS RED once: a planted public job with every forbidden string — the crawl finds each one — 22 hits on 13 pages
+PASS GREEN: no public page shows «[», «123 Business», «555», the demo email, «100%», «OEP licence number», «On-site abroad» or a licence line — 11 pages clean
+PASS RR-436: with no published job, the page says so and offers «Send your CV» (no sample cards, no «0 open jobs») — message shown
 PASS robots.txt disallows everything until launch — User-Agent: * Disallow: /
 PASS the AlmiWorld family bar with «Home» to almiworld.com tops the home page — bar shown
 PASS the footer says «Part of the AlmiWorld family», linked to almiworld.com — linked
 PASS the footer links the privacy notice; no «(coming soon)» is left — linked
-PASS a job card opens the candidate form with its job; «Request talent» opens the company form — links present
+PASS RR-436: a job row opens the job's own page; «Request talent» opens the company form — links present
 PASS GET /apply shows every Content Pack §2B text (heading, sub-line, labels, choices, consent lines, AlmiCV line, button) — all shown
 PASS «Make one free on AlmiCV →» opens AlmiCV in a new tab — new tab
 PASS the candidate form has the family bar and links the privacy notice — yes
 PASS GET /request-talent shows every Content Pack §2A text (the job location appears only for on-site work) — all shown
 PASS the company form links the privacy notice — yes
-PASS GET /privacy shows the approved notice line for line, [brackets] kept — all lines
+PASS GET /privacy shows the approved notice line for line; «Last updated» is the deploy date (no bracket) — all lines (local build date 8 December 2026)
 PASS from a job card, the job is filled in — filled in
 PASS a draft job's id is not filled in (general CV drop) — general
 PASS a text file named .pdf is refused by its content (415) — 415
@@ -131,4 +144,4 @@ PASS the honeypot: a bot gets 200 and nothing is stored — 200
 PASS a company request becomes a lead with the status «New request» — 200 NEW
 PASS the admin's request list filters by category and shows «New request» — listed
 PASS rate limit: one IP is refused (429) after its hourly limit — 2 of 32 refused
-all PASS (132 checks)
+all PASS (145 checks)

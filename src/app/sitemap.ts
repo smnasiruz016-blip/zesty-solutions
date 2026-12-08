@@ -8,7 +8,7 @@ import { SITE_URL } from "@/lib/site";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = ["/", "/live-job-market", "/apply", "/request-talent", "/privacy"].map((p) => ({ url: `${SITE_URL}${p === "/" ? "" : p}` }));
-  const jobs = (await publicJobIdsForSitemap()).map((j) => ({ url: `${SITE_URL}/apply?job=${encodeURIComponent(j.id)}`, lastModified: j.updatedAt }));
+  const pages = ["/", "/live-job-market", "/apply", "/request-talent", "/privacy", "/contact", "/how-to-spot-a-fake-job-offer"].map((p) => ({ url: `${SITE_URL}${p === "/" ? "" : p}` }));
+  const jobs = (await publicJobIdsForSitemap()).map((j) => ({ url: `${SITE_URL}/jobs/${encodeURIComponent(j.id)}`, lastModified: j.updatedAt }));
   return [...pages, ...jobs];
 }
