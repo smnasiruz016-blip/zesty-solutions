@@ -6,22 +6,22 @@
 .zf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 .zf label,.zf legend{font-weight:600;font-size:15px;color:var(--ink)}
 .zf-field{display:flex;flex-direction:column;gap:6px;min-width:0}
-.zf input[type=text],.zf input[type=email],.zf input[type=tel],.zf select,.zf textarea{font:inherit;font-size:16px;height:48px;padding:0 14px;border:1.5px solid #D4CCE6;border-radius:12px;background:#fff;color:var(--ink);width:100%}
+.zf input[type=text],.zf input[type=email],.zf input[type=tel],.zf select,.zf textarea{font:inherit;font-size:16px;height:48px;padding:0 14px;border:1.5px solid #E4C3DF;border-radius:12px;background:#fff;color:var(--ink);width:100%}
 .zf textarea{height:auto;min-height:120px;padding:12px 14px;line-height:1.5}
-.zf input:focus,.zf select:focus,.zf textarea:focus{outline:3px solid #C4B5FD;outline-offset:1px;border-color:var(--zest)}
+.zf input:focus,.zf select:focus,.zf textarea:focus{outline:3px solid #E9A8DA;outline-offset:1px;border-color:var(--zest)}
 .zf fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .zf-choices{display:flex;flex-wrap:wrap;gap:8px}
-.zf-choice{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px solid #D4CCE6;border-radius:12px;background:#fff;font-weight:500!important;cursor:pointer}
+.zf-choice{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px solid #E4C3DF;border-radius:12px;background:#fff;font-weight:500!important;cursor:pointer}
 .zf-choice input{width:18px;height:18px;accent-color:var(--zest)}
 .zf-check{display:flex;gap:12px;align-items:flex-start;font-weight:500!important;line-height:1.5}
 .zf-check input{width:22px;height:22px;margin-top:1px;flex:0 0 auto;accent-color:var(--zest)}
 .zf-hint{margin:0;font-size:14px;color:var(--muted);line-height:1.5}
 .zf-bad input,.zf-bad select,.zf-bad textarea,.zf-bad .zf-choice{border-color:#B91C1C}
 .zf-err{margin:0;padding:12px 14px;border-radius:12px;background:#FEF2F2;color:#991B1B;font-weight:600}
-.zf-ok{margin:0;padding:12px 14px;border-radius:12px;background:#DCFCE7;color:#166534;font-weight:600}
-.zf-read{margin:0;padding:12px 14px;border-radius:12px;background:#F3EEFF;color:#4C1D95;font-weight:600}
+.zf-ok{margin:0;padding:12px 14px;border-radius:12px;background:#F4ECFA;color:#4D0B6F;font-weight:600}
+.zf-read{margin:0;padding:12px 14px;border-radius:12px;background:#F4ECFA;color:#4D0B6F;font-weight:600}
 .zf-hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}
-.zf-link{word-break:break-all;font-family:ui-monospace,Consolas,monospace;font-size:14px;background:#F3F0FA;padding:10px 12px;border-radius:10px;color:var(--ink)}
+.zf-link{word-break:break-all;font-family:ui-monospace,Consolas,monospace;font-size:14px;background:#F4ECFA;padding:10px 12px;border-radius:10px;color:var(--ink)}
 .zf-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .zf button:disabled{opacity:.6;cursor:wait}
 .zf-doc{padding:28px;display:flex;flex-direction:column;gap:14px;line-height:1.65;color:var(--ink2);font-size:16px}
@@ -32,4 +32,4 @@
 @media (max-width:700px){.zf{padding:18px}.zf-page h1{font-size:34px}}
 
 /* RR-434 · the referral line (Apply success screen, Zesty job pages) */
-.zf-ref{display:flex;flex-direction:column;gap:10px;margin-top:18px;padding:14px 16px;border:1px dashed #D4CCE6;border-radius:14px;background:#FBFAFE}
+.zf-ref{display:flex;flex-direction:column;gap:10px;margin-top:18px;padding:14px 16px;border:1px dashed #E4C3DF;border-radius:14px;background:#FBFAFE}

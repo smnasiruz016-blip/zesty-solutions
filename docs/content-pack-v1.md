@@ -2,7 +2,12 @@
      (the owner's Content Pack v1, 4 Dec 2026). The site's form texts, privacy notice and ready-made replies must match it:
      scripts/gates/form-text-gate.mts fails the build when they do not. Change the Content Pack first, then copy it here again.
      RR-433 (5 Dec 2026): §3 gained the owner-approved paragraph "Public 'available for hire' posts" (word for word from the
-     RR-433 command, docs/rr-433-command.md) and "Last updated" became the deploy date. -->
+     RR-433 command, docs/rr-433-command.md) and "Last updated" became the deploy date.
+     RR-436 (owner + Saniha decisions, 8 Dec 2026, docs/rr-436-command.md point 9): the [1 working day] promise is replaced by
+     "A recruiter will get back to you soon." (no time promise until the owner confirms one); §3's [full address] is the real
+     address and "Last updated" is filled with the deploy date by the page ([deploy date]); §4 (fake job offers) and §5 (daily
+     LinkedIn post) are copied word for word from the pack. With the licence OFF (src/lib/site-settings.ts) the site drops
+     "On-site abroad" from §2A field 9 and the sentence "Ours is [OEP licence number]." from §4 point 2. -->
 
 
 # 1 · Job categories (site filter + radar setting)
@@ -14,7 +19,7 @@ Tech & IT · Sales & Business Development · Marketing · HR & Recruitment · Fi
 ## 2A · Company form — "Request talent"
 
 **Heading:** Tell us who you need
-**Sub-line:** It takes about two minutes. A recruiter will reply within [1 working day].
+**Sub-line:** It takes about two minutes. A recruiter will get back to you soon.
 
 Fields and labels (in this order):
 1. Company name
@@ -34,7 +39,7 @@ Fields and labels (in this order):
 15. ☐ *(required)* I agree that The Zesty Solutions may use these details to answer my hiring request.
 
 **Button:** Send request
-**Success message:** Thank you. We have your request, and a recruiter will contact you within [1 working day].
+**Success message:** Thank you. We have your request. A recruiter will get back to you soon.
 
 ## 2B · Candidate form — "Apply" / "Send your CV"
 
@@ -62,9 +67,9 @@ Fields and labels:
 # 3 · Privacy notice (APPROVED by the owner, 4 Dec 2026)
 
 **Privacy notice — The Zesty Solutions**
-*Last updated: 5 December 2026*
+*Last updated: [deploy date]*
 
-**Who we are.** The Zesty Solutions is a recruitment agency based in Lahore, Pakistan ([full address], hiring@thezestysolutions.com). We decide how your information is used. Our website runs on technology provided by AlmiWorld, which stores the data for us and does not use it for anything else.
+**Who we are.** The Zesty Solutions is a recruitment agency based in Lahore, Pakistan (89-D Broadway, DHA Phase 8, Lahore, Pakistan, hiring@thezestysolutions.com). We decide how your information is used. Our website runs on technology provided by AlmiWorld, which stores the data for us and does not use it for anything else.
 
 **What we collect.**
 - **Job seekers:** the details in the application form and your CV.
@@ -90,6 +95,46 @@ Fields and labels:
 **Fees.** We never charge job seekers. Employers pay for our service.
 
 **Changes.** If this notice changes, we will update the date at the top.
+
+# 4 · Page: "How to spot a fake job offer"
+
+**Title:** How to spot a fake job offer
+**Intro:** Fake job offers cost people money and sometimes much more. Before you send money or documents to anyone, check these points.
+
+1. **You should never pay to apply.** A real employer or licensed agency does not ask for an "application fee", "registration fee" or "file charges" before you have a real, written offer. We never charge job seekers anything.
+2. **Check the licence.** Anyone who sends workers abroad from Pakistan must hold an Overseas Employment Promoter (OEP) licence from the Bureau of Emigration & Overseas Employment. Ask for the licence number, and check it with the Bureau (beoe.gov.pk) or a Protector of Emigrants office. Ours is [OEP licence number].
+3. **Get the offer in writing.** A real offer names the employer, the job, the salary, the city and the contract length. A WhatsApp voice note is not an offer.
+4. **Be careful with "too good to be true".** A very high salary, no interview, or "visa guaranteed in 3 days" are warning signs.
+5. **Never hand over your original passport** to someone who is not a licensed agency or the embassy.
+6. **Check the email address.** Real companies write from their own domain, not from a free email address, and their website matches the company name.
+7. **If something feels wrong, stop and ask.** You can email us at hiring@thezestysolutions.com and we will tell you honestly what we see.
+
+**Footer line:** The Zesty Solutions only posts jobs that the employer has confirmed to us. Every job shows its closing date.
+
+# 5 · Daily LinkedIn post (template the admin fills in)
+
+Rules:
+- Use only jobs confirmed today or still open.
+- 1 to 5 jobs per post.
+- No post on a day with no confirmed jobs.
+- Never invent numbers.
+
+```
+We're hiring! [N] new role(s) at The Zesty Solutions:
+
+🔹 [Job title] — [City/Remote] ([Work type])
+🔹 [Job title] — [City/Remote] ([Work type])
+
+✅ Employer-confirmed roles
+✅ No fee to apply, ever
+
+Apply here: [short job link]
+Know someone who fits? Tag them below.
+
+#Hiring #Jobs #TheZestySolutions #[Category] #[City]Jobs
+```
+
+For a post from AlmiWorld's page, add this first line: "Via our partner The Zesty Solutions:".
 
 # 6 · Ready-made replies (admin, copy-to-WhatsApp/email; the system sends nothing itself)
 

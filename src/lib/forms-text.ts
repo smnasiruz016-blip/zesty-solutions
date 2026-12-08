@@ -4,6 +4,15 @@
 // Notes in the pack that describe behaviour, not text ("shown only for on-site", "with a currency selector", "(opens almicv in a
 // new tab; up to 3 free CVs)", the ☐ (required)/(optional) markers) are built as behaviour and are not printed.
 
+import { LICENCE } from "./site-settings";
+
+/** RR-436 · licence OFF (src/lib/site-settings.ts): no "On-site abroad" work type is offered (or accepted by the server, which
+ * validates against these same options). The Content Pack keeps it for the day the licence arrives. */
+export const ABROAD_WORK_TYPE = "On-site abroad";
+export function workTypes<T extends string>(all: readonly T[]): readonly T[] {
+  return LICENCE.on ? all : all.filter((o) => o !== ABROAD_WORK_TYPE);
+}
+
 /** §1 · Job categories (all roles, not only IT) */
 export const CATEGORIES = [
   "Tech & IT",
@@ -21,7 +30,7 @@ export const CATEGORIES = [
 /** §2A · Company form — "Request talent" */
 export const REQUEST = {
   heading: "Tell us who you need",
-  subLine: "It takes about two minutes. A recruiter will reply within [1 working day].",
+  subLine: "It takes about two minutes. A recruiter will get back to you soon.", // RR-436 point 9
   fields: {
     companyName: { label: "Company name" },
     contactName: { label: "Your name" },
@@ -31,7 +40,7 @@ export const REQUEST = {
     roles: { label: 'Role(s) you need, e.g. "2 React developers"' },
     category: { label: "Category", options: CATEGORIES },
     headcount: { label: "How many people", options: ["1", "2–5", "6–10", "More than 10"] },
-    workType: { label: "Work type", options: ["Remote", "On-site in Pakistan", "On-site abroad", "Hybrid"] },
+    workType: { label: "Work type", options: workTypes(["Remote", "On-site in Pakistan", "On-site abroad", "Hybrid"]) },
     jobLocation: { label: "Job location (city, country)" },
     startDate: { label: "Start date (optional)", options: ["As soon as possible", "Within a month", "Later"] },
     budget: { label: "Budget or salary range (optional)" },
@@ -40,7 +49,7 @@ export const REQUEST = {
     consent: { label: "I agree that The Zesty Solutions may use these details to answer my hiring request." },
   },
   button: "Send request",
-  success: "Thank you. We have your request, and a recruiter will contact you within [1 working day].",
+  success: "Thank you. We have your request. A recruiter will get back to you soon.", // RR-436 point 9
 } as const;
 
 /** §2B · Candidate form — "Apply" / "Send your CV" */

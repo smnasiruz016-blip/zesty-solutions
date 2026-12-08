@@ -35,14 +35,14 @@ export default async function JobsWorldwide({ searchParams }: { searchParams: Pr
       <main className="wrap" data-worldwide="" style={css("padding-top:24px;padding-bottom:64px;display:flex;flex-direction:column;gap:22px")}>
         <div style={css("display:flex;flex-direction:column;gap:12px")}>
           <h1 style={css("margin:0;font-size:46px;line-height:1.05")}>{WORLDWIDE.name}</h1>
-          <p data-worldwide-label="" style={css("margin:0;padding:14px 18px;background:#F3EEFF;border-left:5px solid #6D28D9;border-radius:0 14px 14px 0;font-size:16px;line-height:1.55;color:var(--ink)")}>{WORLDWIDE.label}</p>
+          <p data-worldwide-label="" style={css("margin:0;padding:14px 18px;background:#F4ECFA;border-left:5px solid #C717A2;border-radius:0 14px 14px 0;font-size:16px;line-height:1.55;color:var(--ink)")}>{WORLDWIDE.label}</p>
           <p style={css("margin:0;font-size:15px;color:var(--muted)")}><a href="/#jobs">{WORLDWIDE.zestyName}</a> · {WORLDWIDE.name}</p>
         </div>
         <form method="get" action="/jobs-worldwide" style={css("display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end")}>
           <label style={css("display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600")}>Category
-            <select name="category" defaultValue={category} style={css("height:48px;padding:0 12px;border:1.5px solid #D4CCE6;border-radius:14px;font:inherit;font-weight:400;background:#fff;max-width:100%")}><option value="">{ALL}</option>{CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
+            <select name="category" defaultValue={category} style={css("height:48px;padding:0 12px;border:1.5px solid #E4C3DF;border-radius:14px;font:inherit;font-weight:400;background:#fff;max-width:100%")}><option value="">{ALL}</option>{CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
           <label style={css("display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600")}>Country
-            <select name="country" defaultValue={country} style={css("height:48px;padding:0 12px;border:1.5px solid #D4CCE6;border-radius:14px;font:inherit;font-weight:400;background:#fff;max-width:100%")}><option value="">{ALL}</option>{countries.map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
+            <select name="country" defaultValue={country} style={css("height:48px;padding:0 12px;border:1.5px solid #E4C3DF;border-radius:14px;font:inherit;font-weight:400;background:#fff;max-width:100%")}><option value="">{ALL}</option>{countries.map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
           <button type="submit" className="btn" style={css("border:0;background:var(--ink);color:#fff;font:inherit;font-weight:600")}>Show</button>
         </form>
         {data ? <p data-worldwide-count={shown.length} style={css("margin:0;color:var(--muted)")}>{shown.length.toLocaleString("en-US")} openings{pages > 1 ? ` · page ${page} of ${pages}` : ""}</p> : <p style={css("margin:0;color:var(--muted)")}>The list is not available right now.</p>}
@@ -52,7 +52,7 @@ export default async function JobsWorldwide({ searchParams }: { searchParams: Pr
               <div style={css("display:flex;flex-direction:column;gap:6px;min-width:0")}>
                 <h2 style={css("margin:0;font-size:19px;line-height:1.3;overflow-wrap:anywhere")}>{o.title}</h2>
                 <p style={css("margin:0;color:var(--ink2);font-size:15px;overflow-wrap:anywhere")}>{o.company}{o.place ? ` · ${o.place}` : ""}{o.country && o.country !== "unknown" && !o.place.includes(o.country) ? ` · ${o.country}` : ""}</p>
-                <span className="tag" style={css("align-self:flex-start;background:#DCFCE7;color:#166534")}>{o.category}</span>
+                <span className="tag" style={css("align-self:flex-start;background:#FCEFF9;color:#4D0B6F")}>{o.category}</span>
               </div>
               <a href={o.url} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-zest">{WORLDWIDE.button}</a>
             </li>

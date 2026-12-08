@@ -11,7 +11,7 @@
 //   tsx scripts/gates/form-text-gate.mts
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { APPLY, CATEGORIES, REPLIES, REQUEST } from "../../src/lib/forms-text.ts";
+import { APPLY, CATEGORIES, REPLIES, REQUEST, workTypes } from "../../src/lib/forms-text.ts";
 import { PRIVACY_MARKDOWN } from "../../src/lib/privacy-text.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..");
@@ -47,7 +47,8 @@ eq("§1 categories", [...CATEGORIES], categories);
 const a = section(/^## 2A · [^\n]*\n([\s\S]*?)^## 2B/m);
 eq("§2A heading", REQUEST.heading, line(a, "Heading"));
 eq("§2A sub-line", REQUEST.subLine, line(a, "Sub-line"));
-eq("§2A fields (label and choices, in order)", site(REQUEST.fields), fields(a));
+// RR-436 point 7: with the licence OFF (src/lib/site-settings.ts) the company form drops "On-site abroad" — the Content Pack list through the same switch
+eq("§2A fields (label and choices, in order)", site(REQUEST.fields), fields(a).map((x) => (x.label === "Work type" && x.options ? { ...x, options: [...workTypes(x.options)] } : x)));
 eq("§2A button", REQUEST.button, line(a, "Button"));
 eq("§2A success message", REQUEST.success, line(a, "Success message"));
 

@@ -9,6 +9,8 @@ import { postJson, uploadFile } from "@/lib/intake/client-upload";
 import { parseResumeText } from "@/lib/intake/reader/resume-parser";
 import { ReferralLine } from "@/components/site/ReferralLine";
 import { ALMICV_URL, APPLY, CATEGORIES, NAMES } from "@/lib/forms-text";
+import { ABROAD_NOTE } from "@/lib/rr436-text";
+import { LICENCE } from "@/lib/site-settings";
 
 type Job = { id: string; title: string; employer: string; location: string } | null;
 type Fields = { fullName: string; phone: string; email: string; location: string; category: string; experience: string; expectedSalary: string };
@@ -134,7 +136,9 @@ export function ApplyForm({ job }: { job: Job }) {
       <fieldset className={cls("experience")}><legend>{F.experience.label}</legend>
         <div className="zf-choices">{F.experience.options.map((o) => <label key={o} className="zf-choice"><input type="radio" name="experience" value={o} required checked={v.experience === o} onChange={set("experience")} />{o}</label>)}</div></fieldset>
       <fieldset className={cls("openTo")}><legend>{F.openTo.label}</legend>
-        <div className="zf-choices">{F.openTo.options.map((o) => <label key={o} className="zf-choice"><input type="checkbox" name="openTo" value={o} checked={openTo.includes(o)} onChange={(e) => setOpenTo((s) => (e.target.checked ? [...s, o] : s.filter((x) => x !== o)))} />{o}</label>)}</div></fieldset>
+        <div className="zf-choices">{F.openTo.options.map((o) => <label key={o} className="zf-choice"><input type="checkbox" name="openTo" value={o} checked={openTo.includes(o)} onChange={(e) => setOpenTo((s) => (e.target.checked ? [...s, o] : s.filter((x) => x !== o)))} />{o}</label>)}</div>
+        {/* RR-436 · licence OFF: "Jobs abroad" stays a preference only, with this note */}
+        {!LICENCE.on ? <p className="zf-hint" data-abroad-note="">{ABROAD_NOTE}</p> : null}</fieldset>
 
       <div className={cls("consentKeep")}><label className="zf-check"><input type="checkbox" name="consentKeep" required checked={consentKeep} onChange={(e) => setConsentKeep(e.target.checked)} /><span>{F.consentKeep.label}</span></label></div>
       <div className="zf-field"><label className="zf-check"><input type="checkbox" name="talentPool" checked={talentPool} onChange={(e) => setTalentPool(e.target.checked)} /><span>{F.talentPool.label}</span></label></div>

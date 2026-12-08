@@ -50,7 +50,9 @@ await prisma.opening.create({ data: { companyId: company.id, externalId: "m1", s
 const hnWorker = await prisma.worker.create({ data: { source: "HACKER_NEWS", name: "WORKER-CANARY", category: "Tech & IT", country: "Pakistan", skills: ["Canary deployments"], /* RR-435b: a worker fits only with a shared skill */ contactEmail: "worker.canary@example.test", hnItemId: 1, hnMonth: "December 2026", postUrl: "https://news.ycombinator.com/item?id=1", expiresAt: new Date(Date.now() + 86_400_000) } });
 await prisma.job.create({ data: { title: "EXPIRED-CANARY Developer", employer: "[Employer]", location: "Lahore, Pakistan", status: "PUBLISHED", publishedAt: new Date(), closingDate: new Date(Date.now() - 2 * 86_400_000) } });
 await prisma.job.create({ data: { title: "DRAFT-CANARY Developer", employer: "[Employer]", location: "Lahore, Pakistan", status: "DRAFT", closingDate: new Date(Date.now() + 9 * 86_400_000) } });
-const live = await prisma.job.create({ data: { title: "LIVE-PROOF Flutter Developer", employer: "[Employer]", location: "Dubai, UAE", workMode: "Visa sponsored", skills: ["Flutter"], status: "PUBLISHED", publishedAt: new Date(), closingDate: new Date(Date.now() + 9 * 86_400_000) } });
+const live = await prisma.job.create({ data: { title: "LIVE-PROOF Flutter Developer", employer: "Proof Employer Co", location: "Dubai, UAE", workMode: "Visa sponsored", skills: ["Flutter"], status: "PUBLISHED", publishedAt: new Date(), closingDate: new Date(Date.now() + 9 * 86_400_000),
+  // RR-436: a published job's labelled lines (only these three print on its page) and one admin-only line that must not
+  description: ["Key requirements: PROOF-REQ Flutter, 2 years", "Pay: PROOF-PAY 1000 USD a month", "How to apply: PROOF-HOW Apply with Zesty", "Source ref: SOURCEREF-CANARY#1"].join("\n") } });
 const COOKIE = { cookie: `zesty_admin=${token}` };
 
 // ── 1. signed out: every admin page and API is refused ────────────────────────────────────────────────────────────────────
@@ -129,10 +131,14 @@ check(!h.includes("RADAR-CANARY") && !(await (await get("/")).text()).includes("
 check(!h.includes("DRAFT-CANARY"), "the public page does not show a draft job", h.includes("DRAFT-CANARY") ? "LEAKED" : "absent");
 check(h.includes("LIVE-PROOF Flutter Developer") && !h.includes("Sample listing"), "a published job is shown, and the sample cards step aside", h.includes("LIVE-PROOF") ? "shown" : "missing");
 const t = h.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#x27;|&apos;/g, "'"); // the words alone, without tags
-check(/data-cv="open"/.test(h) && /<a[^>]*href="\/apply"[^>]*>Send your CV<\/a>/.test(h) && !t.includes("Coming soon — email us your CV"), "RR-432: the CV card opens the real form («Send your CV» → /apply); «Coming soon» is gone", /data-cv="open"/.test(h) ? "open" : "missing");
+check(/<a[^>]*href="\/apply"[^>]*>Send your CV<\/a>/.test(h) && !t.includes("Coming soon — email us your CV"), "RR-432/436: «Send your CV» opens the real form (/apply); «Coming soon» is gone", /href="\/apply"/.test(h) ? "linked" : "missing");
 check(!h.includes("Concept preview"), "the concept banner is gone", h.includes("Concept preview") ? "still there" : "gone");
-check(t.includes("OEP Licence No. [number]") && t.includes("[Full address], DHA Phase 8, Lahore · [Phone]"), "the [bracket] details still to come stay visible (licence, full address, phone)", "brackets kept");
-check(t.includes("Top Talent, Zero Hassle. That's Zesty.") && t.includes("About the founder") && /data-founder-photo="placeholder"/.test(h), "the new hero, the founder section and the photo placeholder are shown", "shown");
+{
+  const { HERO, ABOUT, CTA } = await import("../../src/lib/rr436-text.ts");
+  const { OFFICE_ADDRESS, PHONE } = await import("../../src/lib/site.ts");
+  check(!t.includes("OEP Licence No") && t.includes(OFFICE_ADDRESS) && t.includes(PHONE), "RR-436: no licence line (licence OFF); the real address and WhatsApp number are shown", "shown");
+  check(t.includes(HERO.subLine) && t.includes(ABOUT.heading) && t.includes(ABOUT.founderName) && t.includes(CTA.heading) && /data-founder-photo="photo"/.test(h) && h.includes("/images/saniha-nadeem-640.jpg"), "RR-436: the new hero, About with Saniha's photo, and the final call to action are shown", "shown");
+}
 check(/<meta name="robots" content="noindex, nofollow"/.test(h), "not indexed until the owner launches", /noindex/.test(h) ? "noindex" : "indexable");
 const canon = (h.match(/<link rel="canonical" href="([^"]+)"/) ?? [])[1] ?? "missing";
 check(canon === "https://thezestysolutions.almiworld.com", "the canonical URL is the live address (SITE_URL in src/lib/site.ts)", canon);
@@ -169,7 +175,7 @@ check(!search.includes("LIVE-PROOF") && search.includes("No open job matches tha
   check(!PRIVATE.test(lv) && !PRIVATE.test(await (await get("/")).text()), "no personal data, notes or descriptions on the live numbers or the home page", "none");
   check(/data-live-market/.test(h) && h.includes(LIVE.heading), "the home page has the «Live job market» section", "shown");
   const sm = await (await get("/sitemap.xml")).text();
-  check(sm.includes(`/apply?job=${live.id}`) && !/jobs-worldwide/.test(sm) && !sm.includes("EXPIRED") && (sm.match(/<loc>/g) ?? []).length === 6, "the sitemap lists Zesty's pages and its one open job — never Jobs worldwide, never the expired job", `${(sm.match(/<loc>/g) ?? []).length} entries`);
+  check(sm.includes(`/jobs/${live.id}`) && sm.includes("/contact") && sm.includes("/how-to-spot-a-fake-job-offer") && !/jobs-worldwide/.test(sm) && !sm.includes("EXPIRED") && (sm.match(/<loc>/g) ?? []).length === 8, "the sitemap lists Zesty's pages (with Contact and the fake-job page) and its one open job's page — never Jobs worldwide, never the expired job", `${(sm.match(/<loc>/g) ?? []).length} entries`);
   const wk = await (await get("/admin/workers", { headers: COOKIE })).text();
   check(flat(wk).includes("WORKER-CANARY") && wk.includes(CONTACT.whatsapp) && /href="mailto:worker\.canary@example\.test\?subject=Your%20%22available%20for%20hire%22%20post%20on%20Hacker%20News/.test(wk), "admin Workers: the Hacker News worker with «Email» (first-contact text) and «Copy for WhatsApp»", "shown");
   const sd = flat(await (await get("/admin/supply-demand", { headers: COOKIE })).text());
@@ -185,9 +191,64 @@ check(!search.includes("LIVE-PROOF") && search.includes("No open job matches tha
   check(flat(mt).includes("WORKER-CANARY") && /mailto:\?subject=Candidates%20for%20your%20RADAR-CANARY%20Software%20Engineer%20role/.test(mt), "an opening lists the worker who fits (same category and country) and the text to the company", "shown");
 }
 
+// ── 4c. RR-436 · the lively site over real HTTP ───────────────────────────────────────────────────────────────────────────
+{
+  const { SHARE, WHATSAPP, JOB_PAGE, CONTACT_PAGE, FAKE_JOB_TITLE, HERO } = await import("../../src/lib/rr436-text.ts");
+  const { FAKE_JOB } = await import("../../src/lib/fake-job-text.ts");
+  const { STATS } = await import("../../src/lib/site-settings.ts");
+  const { CONTACT_EMAIL, OFFICE_ADDRESS, WHATSAPP_NUMBER } = await import("../../src/lib/site.ts");
+  const txt = (html: string) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ");
+  const jp = await get(`/jobs/${live.id}`);
+  const jh = await jp.text();
+  const jt = txt(jh);
+  check(jp.status === 200 && jt.includes("LIVE-PROOF Flutter Developer") && jt.includes("PROOF-REQ Flutter, 2 years") && jt.includes("PROOF-PAY 1000 USD a month") && jt.includes("PROOF-HOW Apply with Zesty") && !jh.includes("SOURCEREF-CANARY"), "GET /jobs/<id> → 200: requirements, pay and how-to-apply shown; the admin-only source line never (not even in data scripts)", `${jp.status}${jh.includes("SOURCEREF-CANARY") ? " LEAKED" : ""}`);
+  const enc = encodeURIComponent(`https://thezestysolutions.almiworld.com/jobs/${live.id}`);
+  check(jt.includes(SHARE.linkedin) && jt.includes(SHARE.whatsapp) && jt.includes(SHARE.copy) && jh.includes(`https://www.linkedin.com/sharing/share-offsite/?url=${enc}`) && jh.includes(`href="/apply?job=${live.id}"`) && jt.includes(JOB_PAGE.apply), "the job page: «Share on LinkedIn», «Share on WhatsApp», «Copy link» (links only) and «Apply with Zesty» → the form with this job", "shown");
+  const draftJob = await prisma.job.findFirstOrThrow({ where: { status: "DRAFT" } });
+  const expiredJob = await prisma.job.findFirstOrThrow({ where: { title: { startsWith: "EXPIRED-CANARY" } } });
+  check((await get(`/jobs/${draftJob.id}`)).status === 404 && (await get(`/jobs/${expiredJob.id}`)).status === 404 && (await get("/jobs/no-such-job")).status === 404, "a draft, an expired or an unknown job's page → 404", "404");
+  const ct = txt(await (await get("/contact")).text());
+  const ch = await (await get("/contact")).text();
+  check(ct.includes(CONTACT_PAGE.heading) && ct.includes(OFFICE_ADDRESS) && ct.includes(CONTACT_EMAIL) && ch.includes(`https://wa.me/${WHATSAPP_NUMBER}?text=`) && ch.includes('href="/request-talent"') && !/<iframe/i.test(ch), "GET /contact: address, WhatsApp button, email, Request talent link, no map", "shown");
+  const fk = txt(await (await get("/how-to-spot-a-fake-job-offer")).text());
+  check(fk.includes(FAKE_JOB.title) && fk.includes(FAKE_JOB.intro) && FAKE_JOB.points.every((x) => fk.includes(x.replace(/\*\*/g, ""))) && !fk.includes("Ours is"), "the fake-job page (Content Pack §4) with the licence sentence dropped", "shown");
+  check(/href="\/how-to-spot-a-fake-job-offer"/.test(await (await get("/")).text()) && txt(await (await get("/")).text()).includes(FAKE_JOB_TITLE), "the footer links «How to spot a fake job offer»", "linked");
+  const hh = await (await get("/")).text();
+  const ht = txt(hh);
+  check(/data-wa-float/.test(hh) && hh.includes(`https://wa.me/${WHATSAPP_NUMBER}?text=`) && ht.includes(WHATSAPP.button), "the floating «Chat on WhatsApp» is on public pages", "shown");
+  const off = STATS.filter((x) => !x.on);
+  check(off.length === 2 && off.every((x) => !ht.includes(x.label.replace(/\[N\] /, ""))) && STATS.filter((x) => x.on).every((x) => ht.includes(x.label)), "the stat strip shows the four confirmed items and never «Reply within 48 hours» or «people placed»", `${STATS.filter((x) => x.on).length} shown, ${off.length} off`);
+  check(ht.indexOf(HERO.findTalent) > -1 && ht.indexOf(HERO.findJob) > -1, "the hero's «Find Talent» and «Find a Job» buttons", "shown");
+  const lp = await (await get("/admin/linkedin-post", { headers: COOKIE })).text();
+  check(/data-linkedin-post/.test(lp) && txt(lp).includes("We're hiring! 1 new role at The Zesty Solutions:") && txt(lp).includes("LIVE-PROOF Flutter Developer") && />Copy</.test(lp), "admin «LinkedIn post»: the §5 post filled with the open job, with «Copy»", "shown");
+  const adminPages = await Promise.all(["/admin", "/admin/jobs", "/admin/linkedin-post"].map(async (p0) => (await get(p0, { headers: COOKIE })).text()));
+  check(adminPages.every((x) => !/data-wa-float/.test(x) && !x.includes("wa.me/" + WHATSAPP_NUMBER)), "the floating WhatsApp button is hidden in the admin", "hidden");
+
+  // the crawl: every public page's visible words — no "[", no demo placeholders, no "100%", and (licence OFF) no licence words.
+  // Proven RED here once: a published job carrying every forbidden string is planted, the crawl must find each one; then it is
+  // removed and the crawl must be clean (GREEN).
+  const FORBIDDEN = ["[", ["123", "Business"].join(" "), "555", ["hello", "zesty.com"].join("@"), ["100", "%"].join(""), "OEP licence number", "On-site abroad", "OEP Licence No"];
+  const crawl = async () => {
+    const jobIds = (await prisma.job.findMany({ where: { status: "PUBLISHED", closingDate: { gte: new Date(new Date().toISOString().slice(0, 10)) } }, select: { id: true } })).map((j) => j.id);
+    const pages = ["/", "/contact", "/request-talent", "/apply", "/privacy", "/how-to-spot-a-fake-job-offer", "/jobs-worldwide", "/live-job-market", "/my-application", ...jobIds.map((id) => `/jobs/${id}`), ...jobIds.map((id) => `/apply?job=${id}`)];
+    const found: string[] = [];
+    for (const p0 of pages) { const w = txt(await (await get(p0)).text()); for (const f of FORBIDDEN) if (w.toLowerCase().includes(f.toLowerCase())) found.push(`${p0}: «${f}»`); }
+    return { pages: pages.length, found };
+  };
+  const plant = await prisma.job.create({ data: { title: `PLANT [x] ${FORBIDDEN[1]} 555 ${FORBIDDEN[3]} 100% OEP licence number`, employer: "Plant Co", location: "On-site abroad", status: "PUBLISHED", publishedAt: new Date(), closingDate: new Date(Date.now() + 9 * 86_400_000),
+    description: "Key requirements: OEP Licence No 1" } });
+  const red = await crawl();
+  const missed = FORBIDDEN.filter((f) => !red.found.some((x) => x.endsWith(`«${f}»`)));
+  check(missed.length === 0, "RED once: a planted public job with every forbidden string — the crawl finds each one", missed.length ? `missed: ${missed.join(", ")}` : `${red.found.length} hits on ${red.pages} pages`);
+  await prisma.job.delete({ where: { id: plant.id } });
+  const green = await crawl();
+  check(green.found.length === 0, "GREEN: no public page shows «[», «123 Business», «555», the demo email, «100%», «OEP licence number», «On-site abroad» or a licence line", green.found.length ? green.found.slice(0, 6).join(" | ") : `${green.pages} pages clean`);
+}
+
 await prisma.job.update({ where: { id: live.id }, data: { status: "CLOSED" } });
 const h2 = await visible(await get("/"));
-check((h2.match(/Sample listing/g) ?? []).length === 3 && !h2.includes("LIVE-PROOF"), "with no published job, the three labelled sample cards are back", `${(h2.match(/Sample listing/g) ?? []).length} sample cards`);
+check(/data-no-jobs=""/.test(h2) && !h2.includes("Sample listing") && !h2.includes("LIVE-PROOF") && !/data-open-jobs=/.test(h2), "RR-436: with no published job, the page says so and offers «Send your CV» (no sample cards, no «0 open jobs»)", /data-no-jobs/.test(h2) ? "message shown" : "missing");
 const robots = await (await get("/robots.txt")).text();
 check(/Disallow: \/\s*$/m.test(robots), "robots.txt disallows everything until launch", robots.replace(/\s+/g, " ").trim());
 
@@ -202,7 +263,7 @@ const homeAgain = await (await get("/")).text();
 check(/data-almiworld-bar/.test(homeAgain) && /<a class="awb-home" href="https:\/\/www\.almiworld\.com\/">Home<\/a>/.test(homeAgain), "the AlmiWorld family bar with «Home» to almiworld.com tops the home page", /data-almiworld-bar/.test(homeAgain) ? "bar shown" : "missing");
 check(/<a[^>]*href="https:\/\/www\.almiworld\.com\/"[^>]*>Part of the AlmiWorld family<\/a>/.test(homeAgain), "the footer says «Part of the AlmiWorld family», linked to almiworld.com", "linked");
 check(/<a[^>]*href="\/privacy"[^>]*>Privacy notice<\/a>/.test(homeAgain) && !/\(coming soon\)/.test(homeAgain), "the footer links the privacy notice; no «(coming soon)» is left", "linked");
-check(homeAgain.includes(`href="/apply?job=${live.id}"`) && /href="\/request-talent"/.test(homeAgain), "a job card opens the candidate form with its job; «Request talent» opens the company form", "links present");
+check(homeAgain.includes(`href="/jobs/${live.id}"`) && /href="\/request-talent"/.test(homeAgain), "RR-436: a job row opens the job's own page; «Request talent» opens the company form", "links present");
 const applyHtml = await (await get("/apply")).text();
 const applyText = words(applyHtml);
 const missingA = [APPLY.heading, APPLY.subLine, ...Object.values(APPLY.fields).map((f) => f.label), ...Object.values(APPLY.fields).flatMap((f) => ("options" in f ? [...f.options] : [])), APPLY.noCvLead, APPLY.noCvLink, APPLY.button].filter((t) => !applyText.includes(t));
@@ -217,7 +278,9 @@ check(/href="\/privacy"/.test(reqHtml), "the company form links the privacy noti
 const squash = (x: string) => x.replace(/\s+/g, ""); // a link inside "(…)" adds spaces around it in the flattened text
 const prText = squash(words(await (await get("/privacy")).text()));
 const prMissing = PRIVACY_MARKDOWN.split("\n").map((l) => l.replace(/^- /, "").replace(/\*\*|\*/g, "").trim()).filter(Boolean).filter((l) => !prText.includes(squash(l)));
-check(prMissing.length === 0, "GET /privacy shows the approved notice line for line, [brackets] kept", prMissing.length ? `missing: ${prMissing.join(" | ").slice(0, 200)}` : "all lines");
+const { DEPLOY_DATE } = await import("../../src/lib/deploy-date.ts");
+const prMissing2 = prMissing.filter((l) => !l.includes("[deploy date]"));
+check(prMissing2.length === 0 && prText.includes(squash(`Last updated: `)) && !prText.includes("[deploydate]"), "GET /privacy shows the approved notice line for line; «Last updated» is the deploy date (no bracket)", prMissing2.length ? `missing: ${prMissing2.join(" | ").slice(0, 200)}` : `all lines (local build date ${DEPLOY_DATE})`);
 const withJob = words(await (await get(`/apply?job=${live.id}`)).text());
 check(withJob.includes("Applying for: LIVE-PROOF Flutter Developer"), "from a job card, the job is filled in", withJob.includes("Applying for") ? "filled in" : "missing");
 const draft = await prisma.job.findFirstOrThrow({ where: { status: "DRAFT" } });

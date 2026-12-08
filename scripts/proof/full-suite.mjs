@@ -47,6 +47,7 @@ step("gate: publish needs a closing date (RR-432a)", [TSX, join(ROOT, "scripts",
 step("gate: RR-433 texts = the owner's command (RR-433)", [TSX, join(ROOT, "scripts", "gates", "rr433-text-gate.mts")]);
 step("gate: RR-434 texts = the owner's command (RR-434)", [TSX, join(ROOT, "scripts", "gates", "rr434-text-gate.mts")]);
 step("gate: RR-435 texts = the owner's command (RR-435)", [TSX, join(ROOT, "scripts", "gates", "rr435-text-gate.mts")]);
+step("gate: RR-436 texts, settings, licence, brand (RR-436)", [TSX, join(ROOT, "scripts", "gates", "rr436-text-gate.mts")]);
 step("unit tests",["--import", "tsx", "--test", "tests/unit/*.test.mts"]);
 step("colour contrast (every text pair ≥ 4.5:1)", [TSX, join(ROOT, "scripts", "proof", "contrast.mts")]);
 step("database tests (local throwaway)", ["--import", "tsx", "--test", "--test-concurrency=1", "tests/db/radar.test.mts", "tests/db/intake.test.mts", "tests/db/owner-loads.test.mts", "tests/db/supply.test.mts", "tests/db/import.test.mts", "tests/db/stale.test.mts"], { ...clean, DATABASE_URL: TEST_DB });
@@ -65,8 +66,7 @@ if (built) {
   if (!up) { failed++; lines.push("FAIL next start did not answer within 60 s"); }
   else {
     step("live site proof (next start + local database)", [TSX, join(ROOT, "scripts", "proof", "site-proof.mts")], { ...env, BASE_URL: BASE });
-    if (existsSync("C:\\Projects\\zesty-promo\\index.html") || process.env.PROMO_HTML) step("promo words (only the agreed changes)", [TSX, join(ROOT, "scripts", "proof", "promo-words.mts")], { ...clean, BASE_URL: BASE });
-    else lines.push("SKIP promo words: the approved promo file is not on this machine");
+    step("home words and order = the RR-436 command", [TSX, join(ROOT, "scripts", "proof", "promo-words.mts")], { ...clean, BASE_URL: BASE });
   }
   // stop the server we started, by its PID (never by name)
   if (process.platform === "win32") spawnSync("taskkill", ["/PID", String(server.pid), "/T", "/F"], { windowsHide: true, stdio: "ignore" });

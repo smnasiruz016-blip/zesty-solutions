@@ -75,13 +75,21 @@ test("a valid application is stored with its CV; it expires in 6 months, or 12 w
 });
 
 test("a request becomes a lead with the status «New request» (NEW), with its job description file", async () => {
-  const r = await submitRequest({ companyName: "Example Co", contactName: "Ex Ample", workEmail: "ex@example.test", phone: FAKE_PHONE, companyCountry: "UAE", roles: "2 React developers", category: "Sales & Business Development", headcount: "2–5", workType: "On-site abroad", jobLocation: "Dubai, UAE", budget: "5000", budgetCurrency: "USD", consent: true, uploadKey: await upload(fakeDoc(), "jd") });
+  const r = await submitRequest({ companyName: "Example Co", contactName: "Ex Ample", workEmail: "ex@example.test", phone: FAKE_PHONE, companyCountry: "UAE", roles: "2 React developers", category: "Sales & Business Development", headcount: "2–5", workType: "On-site in Pakistan", jobLocation: "Lahore, Pakistan", budget: "5000", budgetCurrency: "USD", consent: true, uploadKey: await upload(fakeDoc(), "jd") });
   assert.ok(r.ok);
   const q = await prisma.talentRequest.findFirstOrThrow({ include: { file: true } });
   assert.equal(q.status, "NEW");
   assert.equal(q.file?.kind, "DOC");
   const missing = await submitRequest({ companyName: "Example Co", contactName: "Ex Ample", workEmail: "ex@example.test", phone: FAKE_PHONE, companyCountry: "UAE", roles: "x", category: "Tech & IT", headcount: "1", workType: "On-site in Pakistan", consent: true });
   assert.equal(missing.ok, false, "on-site work needs the job location");
+});
+
+test("RR-436 point 7: with the licence OFF the company form refuses «On-site abroad» and stores nothing", async () => {
+  const before = await prisma.talentRequest.count();
+  const r = await submitRequest({ companyName: "Example Co", contactName: "Ex Ample", workEmail: "ex@example.test", phone: FAKE_PHONE, companyCountry: "UAE", roles: "x", category: "Tech & IT", headcount: "1", workType: "On-site abroad", jobLocation: "Dubai, UAE", consent: true });
+  assert.equal(r.ok, false);
+  assert.equal(!r.ok && r.field, "workType");
+  assert.equal(await prisma.talentRequest.count(), before);
 });
 
 test("the honeypot: a bot's filled hidden field gets a success answer and stores nothing", async () => {

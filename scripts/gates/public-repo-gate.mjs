@@ -57,6 +57,13 @@ const SECRETS = [
 const EMAIL_OK = /@(example\.(com|org|net)|([A-Za-z0-9-]+\.)*(example|invalid|test)|thezestysolutions\.com|almiworld\.com|anthropic\.com|users\.noreply\.github\.com)$/i;
 // a test line may carry an obviously fake email or phone number if it says so (never a secret: secrets have no exemption)
 const SYNTHETIC = /synthetic-test-data/;
+// RR-436 (owner + Saniha decision, 8 Dec 2026): the agency's own WhatsApp/phone is a public business detail. It may appear ONLY in
+// src/lib/site.ts (the one place the site reads it from) and in the copy of the owner's command; anywhere else it still fails.
+const BUSINESS_PHONE = ["+92", "301", "0048257"].join(" ");
+const BUSINESS_PHONE_FILES = new Set(["src/lib/site.ts", "docs/rr-436-command.md"]);
+// the demo's placeholder address, which the RR-436 command names as forbidden on the site, may appear in that command copy only
+const COMMAND_COPY = "docs/rr-436-command.md";
+const DEMO_PLACEHOLDER_EMAIL = ["hello", "zesty.com"].join("@");
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const PHONE = /(?<![\w.:/-])\+\d{1,3}[ -]?\(?\d{2,4}\)?[ -]?\d{3,4}[ -]?\d{3,5}(?![\w-])|(?<![\w.:/-])0\d{3}[ -]?\d{7}(?![\w-])/;
 const TEXT = /\.(m?[jt]sx?|cjs|json|md|mdx|txt|ya?ml|toml|css|html|sql|prisma|svg|csv|tsv|env|ini|cfg|conf|sh|ps1|py)$|(^|\/)[^.]+$|\.gitignore$/i;
@@ -69,8 +76,8 @@ for (const f of files) {
   lines.forEach((line, i) => {
     for (const [re, why] of SECRETS) if (re.test(line)) v.push(`${f}:${i + 1}: ${why}`);
     if (SYNTHETIC.test(line) && f.startsWith("tests/")) return;
-    for (const m of line.match(EMAIL) ?? []) if (!EMAIL_OK.test(m) && !/@\d/.test(m) && !/\.(png|jpe?g|svg|webp)$/i.test(m)) v.push(`${f}:${i + 1}: an email address («${m.replace(/^(.).*@/, "$1…@")}») — only placeholder domains may appear`);
-    if (PHONE.test(line)) v.push(`${f}:${i + 1}: a phone number`);
+    for (const m of line.match(EMAIL) ?? []) if (!EMAIL_OK.test(m) && !(f === COMMAND_COPY && m === DEMO_PLACEHOLDER_EMAIL) && !/@\d/.test(m) && !/\.(png|jpe?g|svg|webp)$/i.test(m)) v.push(`${f}:${i + 1}: an email address («${m.replace(/^(.).*@/, "$1…@")}») — only placeholder domains may appear`);
+    if (PHONE.test(BUSINESS_PHONE_FILES.has(f) ? line.split(BUSINESS_PHONE).join("") : line)) v.push(`${f}:${i + 1}: a phone number`);
   });
   if (MIGRATION.test(f) && /^\s*(INSERT\s+INTO|COPY\s+\S+\s+FROM)/im.test(s)) v.push(`${f}: a migration that carries data (INSERT/COPY) — migrations hold the schema only`);
 }
@@ -84,7 +91,9 @@ for (const f of files.filter((x) => x.startsWith("src/"))) {
   const s = readFileSync(join(ROOT, f), "utf8");
   // one exception (RR-431b): the founder's public LinkedIn PROFILE link, in src/lib/site.ts only — a link people click, never a
   // source the radar reads. Any other LinkedIn URL (jobs, search, company pages) and any LinkedIn URL elsewhere still fails.
-  const profileLink = (line) => f === "src/lib/site.ts" && /^\s*export const FOUNDER_LINKEDIN = "https:\/\/www\.linkedin\.com\/in\/[A-Za-z0-9-]+\/?";\s*$/.test(line);
+  const profileLink = (line) => f === "src/lib/site.ts" && (/^\s*export const FOUNDER_LINKEDIN = "https:\/\/www\.linkedin\.com\/in\/[A-Za-z0-9-]+\/?";\s*$/.test(line)
+    // RR-436: LinkedIn's own share page, a link visitors click on a Zesty job page ("Share on LinkedIn") — never read by the radar
+    || /^\s*export const LINKEDIN_SHARE = "https:\/\/www\.linkedin\.com\/sharing\/share-offsite\/\?url=";\s*$/.test(line));
   s.split(/\r?\n/).forEach((line, i) => { if (BANNED_SOURCE.test(line) && !profileLink(line)) v.push(`${f}:${i + 1}: a URL of a source the radar must not read (LinkedIn, Jooble, Adzuna, Remotive — spec §3)`); });
 }
 

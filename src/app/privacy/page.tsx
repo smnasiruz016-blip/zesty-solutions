@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { PRIVACY_MARKDOWN } from "@/lib/privacy-text";
 import { CONTACT_EMAIL } from "@/lib/site";
+import { DEPLOY_DATE } from "@/lib/deploy-date";
 
 export const metadata: Metadata = { title: "Privacy notice — The Zesty Solutions", alternates: { canonical: "/privacy" } };
 
@@ -23,7 +24,8 @@ function inline(s: string, key: string): React.ReactNode[] {
 }
 
 export default function PrivacyPage() {
-  const [title, updated, ...rest] = PRIVACY_MARKDOWN.split("\n");
+  // RR-436: "[deploy date]" is filled with the day this version was built and deployed (src/lib/deploy-date.ts)
+  const [title, updated, ...rest] = PRIVACY_MARKDOWN.replace("[deploy date]", DEPLOY_DATE).split("\n");
   const blocks = rest.join("\n").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
   return (
     <>

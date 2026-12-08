@@ -5,7 +5,7 @@
   "description": "Zesty Solutions — an AlmiWorld partner IT recruitment agency (thezestysolutions.almiworld.com): the public site, a private admin for Zesty staff, and the Job Radar that reads companies' public job boards once a day.",
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/gates/public-repo-gate.mjs && tsx scripts/gates/radar-isolation-gate.mts && tsx scripts/gates/admin-auth-gate.mts && tsx scripts/gates/private-files-gate.mts && tsx scripts/gates/form-text-gate.mts && tsx scripts/gates/publish-gate.mts && tsx scripts/gates/rr433-text-gate.mts && tsx scripts/gates/rr434-text-gate.mts && tsx scripts/gates/rr435-text-gate.mts && node --import tsx --test tests/unit/*.test.mts && prisma generate && next build",
+    "build": "node scripts/gates/public-repo-gate.mjs && tsx scripts/gates/radar-isolation-gate.mts && tsx scripts/gates/admin-auth-gate.mts && tsx scripts/gates/private-files-gate.mts && tsx scripts/gates/form-text-gate.mts && tsx scripts/gates/publish-gate.mts && tsx scripts/gates/rr433-text-gate.mts && tsx scripts/gates/rr434-text-gate.mts && tsx scripts/gates/rr435-text-gate.mts && tsx scripts/gates/rr436-text-gate.mts && node --import tsx --test tests/unit/*.test.mts && prisma generate && next build",
     "start": "next start",
     "postinstall": "prisma generate",
     "typecheck": "tsc --noEmit",

@@ -1,19 +1,44 @@
-// The top of every public page other than the home page: the AlmiWorld family bar, then Zesty's own short header.
+// RR-436 · the top of EVERY public page (home included): the AlmiWorld family bar with its Home button, then Zesty's header with
+// the real logo (colour on light) and the menu the command gives, in its order. On a phone the menu folds into a <details>
+// panel: no JavaScript needed to open it.
 import { AlmiWorldBar } from "@/components/almiworld/AlmiWorldBar";
-import { css } from "@/lib/css";
-import { NAMES } from "@/lib/forms-text";
+import { MENU } from "@/lib/rr436-text";
+import { COMPANY_NAME } from "@/lib/site";
+
+/** where each menu item goes (MENU, in order: Services · About · For Employers · Find Jobs · Jobs worldwide · Upload CV · Contact) */
+export const MENU_HREF: Record<(typeof MENU)[number], string> = {
+  Services: "/#services",
+  About: "/#about",
+  "For Employers": "/#employers",
+  "Find Jobs": "/#jobs",
+  "Jobs worldwide": "/jobs-worldwide",
+  "Upload CV": "/apply",
+  Contact: "/contact",
+};
 
 export function SiteHeader() {
   return (
     <>
       <AlmiWorldBar />
-      <header className="wrap" style={css("display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:18px;padding-bottom:18px")}>
-        <a href="/" aria-label="The Zesty Solutions home" className="disp" style={css("text-decoration:none;color:var(--ink);font-weight:800;font-size:22px")}>The Zesty <span style={css("color:var(--violet)")}>Solutions</span></a>
-        <nav aria-label="Zesty" style={css("display:flex;flex-wrap:wrap;gap:4px;align-items:center")}>
-          <a href="/#jobs" style={css("padding:10px 12px;text-decoration:none;color:var(--ink);font-weight:500")}>Jobs</a>
-          <a href="/request-talent" style={css("padding:10px 12px;text-decoration:none;color:var(--ink);font-weight:500")}>{NAMES.requestTalent}</a>
-          <a href="/apply" className="btn btn-zest">{NAMES.sendCv}</a>
-        </nav>
+      <header className="zh" data-zesty-header="">
+        <div className="wrap zh-in">
+          <a href="/" className="zh-logo" aria-label={`${COMPANY_NAME} home`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/zesty-mark-96.png" alt="" width={40} height={40} />
+            <span>{COMPANY_NAME}</span>
+          </a>
+          <nav className="zh-nav" aria-label="Zesty">
+            {MENU.map((m) => (
+              <a key={m} href={MENU_HREF[m]} className={m === "Contact" ? "zh-cta" : undefined}>{m}</a>
+            ))}
+          </nav>
+          <details className="zh-mob">
+            <summary aria-label="Menu">Menu ☰</summary>
+            <nav className="zh-mob-panel" aria-label="Zesty (phone)">
+              {MENU.map((m) => <a key={m} href={MENU_HREF[m]}>{m}</a>)}
+            </nav>
+          </details>
+        </div>
       </header>
     </>
   );

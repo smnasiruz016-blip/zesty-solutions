@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // RR-436: the build (= deploy) date, for the privacy notice's "Last updated" (src/lib/deploy-date.ts)
+  env: { ZESTY_BUILD_DATE: new Date().toISOString() },
   async headers() {
     return [
       {
