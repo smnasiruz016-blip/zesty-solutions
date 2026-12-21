@@ -2,7 +2,9 @@
 // Staff actions on the radar. Each one starts with requireAdmin() (checked by scripts/gates/admin-auth-gate.mts).
 import type { SalesStatus } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { createReset, RESET_LINK_COOKIE } from "@/lib/auth/reset";
 import { requireAdmin, requireOwner } from "@/lib/auth/session";
 import { hashToken, newToken } from "@/lib/auth/tokens";
 import { clientContactProblem, publishProblem } from "@/lib/job-publish";
@@ -277,6 +279,19 @@ export async function revokeInviteAction(formData: FormData) {
   await prisma.adminInvite.deleteMany({ where: { id: s(formData, "inviteId", 60), usedAt: null } });
   revalidatePath("/admin/team");
   back("/admin/team", "Invite withdrawn.");
+}
+
+/** Owner only: a one-time reset link for an existing staff account. The token travels to the Team page in a short-lived
+ *  httpOnly cookie (never in a URL), and the link itself carries it after "#". The owner never sees or sets the password. */
+export async function createResetAction(formData: FormData) {
+  const me = await requireOwner();
+  const r = await createReset(me, s(formData, "userId", 60));
+  if (!r.ok) back("/admin/team", r.error);
+  if (r.ok) {
+    (await cookies()).set(RESET_LINK_COOKIE, `${r.token}.${encodeURIComponent(r.name)}`, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/admin/team", maxAge: 120 });
+  }
+  revalidatePath("/admin/team");
+  redirect("/admin/team");
 }
 
 export async function setUserDisabledAction(formData: FormData) {
