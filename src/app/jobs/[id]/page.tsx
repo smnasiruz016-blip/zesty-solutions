@@ -5,10 +5,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/site/Icon";
+import { Labels } from "@/components/site/Labels";
 import { ShareButtons } from "@/components/site/ShareButtons";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { jobSections, shortDate } from "@/lib/job-text";
+import { jobPageTitle, jobPostingLabels } from "@/lib/labels";
 import { getPublicJobPage } from "@/lib/public-jobs";
 import { JOB_PAGE } from "@/lib/rr436-text";
 import { SITE_URL } from "@/lib/site";
@@ -20,7 +22,7 @@ type P = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { id } = await params;
   const job = await getPublicJobPage(id).catch(() => null);
-  return job ? { title: `${job.title} — The Zesty Solutions`, alternates: { canonical: `/jobs/${job.id}` } } : { title: "The Zesty Solutions" };
+  return job ? { title: jobPageTitle(job.title), alternates: { canonical: `/jobs/${job.id}` } } : { title: "The Zesty Solutions" };
 }
 
 export default async function JobPage({ params }: P) {
@@ -32,6 +34,7 @@ export default async function JobPage({ params }: P) {
   const block = { padding: 24, display: "flex", flexDirection: "column", gap: 8 } as const;
   return (
     <>
+      <Labels data={jobPostingLabels(job)} />
       <SiteHeader />
       <main className="wrap" data-job-page={job.id} style={{ paddingTop: 32, paddingBottom: 80, display: "flex", flexDirection: "column", gap: 22, maxWidth: 880 }}>
         <a href="/#jobs" style={{ fontWeight: 600 }}>{JOB_PAGE.back}</a>
