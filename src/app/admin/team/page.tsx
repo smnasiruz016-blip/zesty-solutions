@@ -1,4 +1,5 @@
-// Staff accounts: invited only. The owner makes an invite link here and passes it on personally (the system sends no email).
+// Staff accounts: invited only. The owner makes an invite link here and passes it on personally (invites are not emailed;
+// the only email the system sends is a password-reset link).
 // The link works once, for 72 hours. The first account (the owner) is made with scripts/owner/create-admin.mts.
 // Password reset (22 Dec 2026): the owner makes a one-time reset link for an existing account (2 hours; src/lib/auth/reset.ts).
 // The person chooses her own password; the owner never sees or sets it. Requests from /admin/forgot show here.
@@ -31,14 +32,14 @@ export default async function Team({ searchParams }: { searchParams: SP }) {
       {token ? (
         <div className="panel" style={{ borderColor: "#6D28D9" }}>
           <h2>Invite link — shown once</h2>
-          <p style={{ margin: 0 }}>Copy it and send it to the person yourself. It works once, for 72 hours. No email is sent by the system.</p>
+          <p style={{ margin: 0 }}>Copy it and send it to the person yourself. It works once, for 72 hours. Invites are not emailed.</p>
           <code style={{ wordBreak: "break-all", background: "#F5F3FF", padding: 10, borderRadius: 10 }}>{`${origin}/admin/invite/${token}`}</code>
         </div>
       ) : null}
       {fresh ? (
         <div className="panel" style={{ borderColor: "#6D28D9" }} data-reset-link>
           <h2>Password reset link for {fresh.name}</h2>
-          <p style={{ margin: 0 }}>Copy it and send it to {fresh.name} yourself. It works once, for {RESET_HOURS} hours. They choose their own new password; you never see it. No email is sent by the system. This box disappears in 2 minutes.</p>
+          <p style={{ margin: 0 }}>{fresh.emailed ? <>We emailed it to {fresh.name}. If it does not arrive, copy it and send it yourself.</> : <>No email went out (email is not set up, or the send failed): copy it and send it to {fresh.name} yourself.</>} It works once, for {RESET_HOURS} hours. They choose their own new password; you never see it. This box disappears in 2 minutes.</p>
           <code style={{ wordBreak: "break-all", background: "#F5F3FF", padding: 10, borderRadius: 10 }}>{resetLink(origin, fresh.token)}</code>
         </div>
       ) : null}

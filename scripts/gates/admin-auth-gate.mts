@@ -123,6 +123,15 @@ if (!/["']\/admin\/:path\*["']/.test(proxy) || !/["']\/api\/admin\/:path\*["']/.
   const ask = fnBody(pub, "requestPasswordReset");
   if (!/overLimit\("forgot",/.test(ask)) v.push(`${PUBLIC_ACTIONS}: requestPasswordReset() must be rate-limited per IP (overLimit("forgot", …))`);
   if ((ask.match(/redirect\(/g) ?? []).length !== 1 || !/redirect\("\/admin\/forgot\?sent=1"\)/.test(ask)) v.push(`${PUBLIC_ACTIONS}: requestPasswordReset() must give one and the same reply whether or not the account exists`);
+  // reset emails (owner, 22 Dec 2026): the link goes to the account's own address, built on SITE_URL (a forged Host header
+  // must never pick the link's site), at most once per account per REQUEST_EVERY_MINUTES; the owner's link is emailed too.
+  const forgot = fnBody(lib, "requestReset");
+  if (!/claimed\.count\s*!==\s*1/.test(forgot) || forgot.indexOf("claimed.count") > forgot.indexOf("newToken()")) v.push("src/lib/auth/reset.ts: requestReset() must claim the per-account limit (claimed.count !== 1) before it makes a link");
+  if (!/emailResetLink\(u\.email,/.test(forgot) || /\bheaders\s*\(|get\("host"\)|x-forwarded-host/i.test(forgot)) v.push("src/lib/auth/reset.ts: requestReset() must email the link to the account's own address (emailResetLink(u.email, …)) and never read the request's Host");
+  if (!/tokenHash:\s*hashToken\(token\)/.test(forgot)) v.push("src/lib/auth/reset.ts: requestReset() must store the emailed link only as hashToken(token)");
+  const mailFn = fnBody(lib, "emailResetLink");
+  if (!/resetLink\(SITE_URL,\s*token\)/.test(mailFn)) v.push("src/lib/auth/reset.ts: emailResetLink() must build the link on SITE_URL (resetLink(SITE_URL, token)), never on a request header");
+  if (make && !/emailResetLink\(r\.email,/.test(make)) v.push("src/app/admin/_actions/radar.ts: createResetAction() must also email the link to the person (emailResetLink(r.email, …))");
   const reset = fnBody(pub, "resetPassword");
   if (!/applyReset\(/.test(reset) || /redirect\([^)]*token/.test(reset)) v.push(`${PUBLIC_ACTIONS}: resetPassword() must go through applyReset() and never put the token in a URL`);
   if (!/"\/admin\/reset"/.test(proxy) || !/"\/admin\/forgot"/.test(proxy)) v.push("src/proxy.ts: /admin/reset and /admin/forgot must be open to a signed-out person");

@@ -4,7 +4,7 @@ import type { SalesStatus } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createReset, RESET_LINK_COOKIE } from "@/lib/auth/reset";
+import { createReset, emailResetLink, RESET_LINK_COOKIE } from "@/lib/auth/reset";
 import { requireAdmin, requireOwner } from "@/lib/auth/session";
 import { hashToken, newToken } from "@/lib/auth/tokens";
 import { clientContactProblem, publishProblem } from "@/lib/job-publish";
@@ -288,7 +288,9 @@ export async function createResetAction(formData: FormData) {
   const r = await createReset(me, s(formData, "userId", 60));
   if (!r.ok) back("/admin/team", r.error);
   if (r.ok) {
-    (await cookies()).set(RESET_LINK_COOKIE, `${r.token}.${encodeURIComponent(r.name)}`, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/admin/team", maxAge: 120 });
+    // also emailed to the person (reset emails only); the owner still sees the link as a fallback
+    const emailed = await emailResetLink(r.email, r.name, r.token);
+    (await cookies()).set(RESET_LINK_COOKIE, `${r.token}.${emailed ? 1 : 0}.${encodeURIComponent(r.name)}`, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/admin/team", maxAge: 120 });
   }
   revalidatePath("/admin/team");
   redirect("/admin/team");

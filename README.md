@@ -31,7 +31,7 @@ site is complete: one line, `SITE_HOST` in `src/lib/site.ts`, plus the Vercel/Go
 | No personal data: summaries drop every sentence with an email, phone, link or contact person; CSV import refuses contact columns | `src/lib/radar/summary.ts`, `src/lib/radar/csv.ts` |
 | Radar openings never reach the public site; a job goes public only after the employer confirms and staff publish it with a closing date | `scripts/gates/radar-isolation-gate.mts` |
 | Every admin page, action and API checks the staff session; the cron route needs `CRON_SECRET` | `scripts/gates/admin-auth-gate.mts` |
-| No email is sent by the system | `scripts/gates/public-repo-gate.mjs` (no email package) |
+| The only email the system sends is a one-time password-reset link | `scripts/gates/public-repo-gate.mjs` (no email package; mail only in `src/lib/auth/reset-mail.ts`, used by `src/lib/auth/reset.ts` alone) |
 
 ## Environment variables (set in Vercel by the owner — never in this repo)
 
@@ -42,6 +42,9 @@ The values are never written here: only the names are listed.
   `channel_binding` in code; nobody copies a connection string by hand.
 - `CRON_SECRET`: a long random value. Vercel Cron sends it, and the cron route refuses every call without it.
 - `ZESTY_INDEXABLE`: optional. Set it to `1` only at launch.
+- `RESEND_API_KEY`, `EMAIL_FROM`: the password-reset email (the only email the system sends). `EMAIL_FROM` is a full sender
+  such as `Zesty Solutions <name@your-verified-domain>` on a domain verified in Resend. Without both, nothing is emailed:
+  "Forgot password?" only shows the request to the owner on Team, and the owner's reset link is copied by hand.
 
 ## Owner scripts
 
