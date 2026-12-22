@@ -1,4 +1,4 @@
-RR-431/432/433/434/435/436 gate sabotage · 2026-12-08T18:28:54.446Z
+RR-431/432/433/434/435/436 gate sabotage · 2026-12-21T23:46:42.793Z
 PASS [isolation] the public home page lists radar openings (prisma.opening)
    RED exit 1: src/app/page.tsx:58 (reached from src/app/page.tsx): reads a radar/worker/admin table or raw SQL — public pages read radar openings only through src/lib/public-worldwide.ts and worker numbers only through src/lib/public-
    restored (sha256 48fc2a510f84…) · GREEN exit 0
@@ -13,7 +13,7 @@ PASS [admin-auth] an admin page without requireAdmin() (Openings)
    restored (sha256 e98d1985a810…) · GREEN exit 0
 PASS [admin-auth] a server action without requireAdmin() (Fetch now)
    RED exit 1: src/app/admin/_actions/radar.ts: action fetchNowAll() does not call requireAdmin() — anyone could call it
-   restored (sha256 fd7e2b1fe1db…) · GREEN exit 0
+   restored (sha256 3257954ff6f5…) · GREEN exit 0
 PASS [admin-auth] an admin API route without requireAdminApi()
    RED exit 1: src/app/api/admin/health/route.ts: an admin API route without requireAdminApi() and a 401 answer
    restored (sha256 c0200d316e3d…) · GREEN exit 0
@@ -40,7 +40,7 @@ PASS [public-repo] a personal email in place of the business mailbox
    restored (sha256 288c5def5154…) · GREEN exit 0
 PASS [public-repo] an email-sending package added to package.json
    RED exit 1: package.json: «nodemailer» sends email — the system sends no email in v1
-   restored (sha256 12e759070126…) · GREEN exit 0
+   restored (sha256 c02cc656e624…) · GREEN exit 0
 PASS [private-files] the CV download stops checking the staff session
    RED exit 1: src/app/api/admin/files/[id]/route.ts: must check the staff session first (requireAdminApi, 401 without it)
    restored (sha256 f24e15c36223…) · GREEN exit 0
@@ -49,7 +49,7 @@ PASS [private-files] a public route reads stored CV bytes
    planted file removed · GREEN exit 0
 PASS [private-files] a CV stops being deleted with its application (no ON DELETE CASCADE)
    RED exit 1: prisma/schema.prisma: a CV must be deleted with its application (onDelete: Cascade)
-   restored (sha256 3dfba61f6433…) · GREEN exit 0
+   restored (sha256 ffb59e54fa3a…) · GREEN exit 0
 PASS [private-files] the forms log a CV's text
    RED exit 1: src/app/api/intake/read/route.ts:25: logs — the forms log only through src/lib/intake/log.ts (name and code, never content)
    restored (sha256 03adaa136176…) · GREEN exit 0
@@ -82,13 +82,13 @@ PASS [form-text] a form types its own label instead of the Content Pack constant
    restored (sha256 2e9ee7cf010b…) · GREEN exit 0
 PASS [unit:publish] the publish rule stops asking for a closing date
    RED exit 1: not ok 1 - publish: a job without a closing date is refused
-   restored (sha256 5047b6264c8b…) · GREEN exit 0
+   restored (sha256 2493c2c7ddc0…) · GREEN exit 0
 PASS [publish] Publish saves without checking the publish rule
    RED exit 1: src/app/admin/_actions/radar.ts: Publish does not ask publishProblem() and stop on its answer
-   restored (sha256 fd7e2b1fe1db…) · GREEN exit 0
+   restored (sha256 3257954ff6f5…) · GREEN exit 0
 PASS [publish] the owner's job loader publishes straight away
-   RED exit 1: scripts/owner/owner-loads.mts:78: writes the job status PUBLISHED — only the Publish action (and the owner's RR-436 publishOne) may, after the publish rule
-   restored (sha256 e8de10ddc38b…) · GREEN exit 0
+   RED exit 1: scripts/owner/owner-loads.mts:81: writes the job status PUBLISHED — only the Publish action (and the owner's RR-436 publishOne) may, after the publish rule
+   restored (sha256 42399c7ff989…) · GREEN exit 0
 PASS [publish] a public route publishes a job
    RED exit 1: src/app/api/publish-now/route.ts:2: writes the job status PUBLISHED — only the Publish action (and the owner's RR-436 publishOne) may, after the publish rule
    planted file removed · GREEN exit 0
@@ -325,20 +325,104 @@ PASS [contrast] the brand's muted text made too light
    restored (sha256 5716db13939b…) · GREEN exit 0
 PASS [publish] the RR-436 publish step saves before asking the publish rule
    RED exit 1: scripts/owner/rr436-jobs.mts: publishOne saves the job before the publish rule is asked and obeyed
-   restored (sha256 4e4a008d8e61…) · GREEN exit 0
+   restored (sha256 b244b203590b…) · GREEN exit 0
 PASS [publish] a one-line update with a where: writes PUBLISHED
    RED exit 1: src/app/api/publish-one/route.ts:2: writes the job status PUBLISHED — only the Publish action (and the owner's RR-436 publishOne) may, after the publish rule
    planted file removed · GREEN exit 0
 PASS [unit:rr436] #11's pay dropped from the publish plan
    RED exit 1: not ok 4 - publish plan: employers, pay only where stated, how-to-apply followed through «as \#N»
-   restored (sha256 4e4a008d8e61…) · GREEN exit 0
+   restored (sha256 b244b203590b…) · GREEN exit 0
 PASS [unit:rr436] a job stays open 31 days
    RED exit 1: not ok 5 - closing date = the publish day + 30 days (UTC midnight)
-   restored (sha256 4e4a008d8e61…) · GREEN exit 0
+   restored (sha256 b244b203590b…) · GREEN exit 0
 PASS [unit:rr436] the LinkedIn post is made on a day with no jobs
    RED exit 1: not ok 6 - LinkedIn post: none on a day with no jobs; 1–5 jobs; the §5 template filled
    restored (sha256 de16c7e197db…) · GREEN exit 0
 PASS [public-repo] the business phone typed on a page instead of read from site.ts
    RED exit 1: src/app/contact/page.tsx:27: a phone number
    restored (sha256 cc76835b2212…) · GREEN exit 0
-114/114 planted failures RED for the right reason, then GREEN
+PASS [unit:client] the client rule stops looking for outside links
+   RED exit 1: not ok 1 - client: an email, a website, a careers page or an lnkd.in link in a client's job is refused
+   restored (sha256 2493c2c7ddc0…) · GREEN exit 0
+PASS [unit:client] the client rule stops looking for email addresses
+   RED exit 1: not ok 1 - client: an email, a website, a careers page or an lnkd.in link in a client's job is refused
+   restored (sha256 2493c2c7ddc0…) · GREEN exit 0
+PASS [unit:client] the client rule reads the title only, not the job's text
+   RED exit 1: not ok 1 - client: an email, a website, a careers page or an lnkd.in link in a client's job is refused
+   restored (sha256 2493c2c7ddc0…) · GREEN exit 0
+PASS [publish] Publish no longer applies the client rule
+   RED exit 1: src/lib/job-publish.ts: publishProblem() does not refuse a «Zesty's client» job with an email address or an outside link (clientContactProblem)
+   restored (sha256 2493c2c7ddc0…) · GREEN exit 0
+PASS [publish] admin Save stores a client job with the client's email
+   RED exit 1: src/app/admin/_actions/radar.ts: Save does not refuse a «Zesty's client» job with an email or an outside link before it saves
+   restored (sha256 3257954ff6f5…) · GREEN exit 0
+PASS [publish] the owner's publishOne hides the employer and text from the rule
+   RED exit 1: scripts/owner/rr436-jobs.mts: publishOne does not give the publish rule the employer and the text (a client's contact would slip through)
+   restored (sha256 b244b203590b…) · GREEN exit 0
+PASS [publish] the owner's fix script saves before asking the client rule
+   RED exit 1: scripts/owner/fix-rr436-client-jobs.mts: the fix does not ask clientContactProblem() and stop on its answer before it saves
+   restored (sha256 4c819a92535e…) · GREEN exit 0
+PASS [unit:rr436] the publish plan keeps the client's own how-to-apply (email, lnkd.in)
+   RED exit 1: not ok 4 - publish plan: employers, pay only where stated, how-to-apply followed through «as \#N»
+   restored (sha256 b244b203590b…) · GREEN exit 0
+PASS [db:reset] a reset link can be used twice
+   RED exit 1: not ok 1 - reset: single use — a link works once, a second use is refused and changes nothing
+   restored (sha256 4afd55a48525…) · GREEN exit 0
+PASS [db:reset] an expired reset link still works
+   RED exit 1: not ok 3 - reset: expiry — a link older than RESET_HOURS is refused; one inside the window works
+   restored (sha256 4afd55a48525…) · GREEN exit 0
+PASS [db:reset] any well-formed token opens an open reset link
+   RED exit 1: not ok 4 - reset: wrong token — a random, a malformed or an empty token is refused and changes nothing
+   restored (sha256 4afd55a48525…) · GREEN exit 0
+PASS [db:reset] a reset leaves the person's old sessions signed in
+   RED exit 1: not ok 5 - reset: sessions revoked — all her sessions end, the lock and counter clear; nobody else is touched
+   restored (sha256 4afd55a48525…) · GREEN exit 0
+PASS [db:reset] a reset leaves the lock and the failed-login counter
+   RED exit 1: not ok 5 - reset: sessions revoked — all her sessions end, the lock and counter clear; nobody else is touched
+   restored (sha256 4afd55a48525…) · GREEN exit 0
+PASS [db:reset] a staff member can make a reset link
+   RED exit 1: not ok 7 - reset: non-admin cannot create — a staff member cannot make a link, for anyone; nothing is stored
+   restored (sha256 4afd55a48525…) · GREEN exit 0
+PASS [db:reset] the reset token is printed to the log
+   RED exit 1: not ok 11 - reset: no password or token ever logged — create, use and forgot print nothing that names them
+   restored (sha256 4afd55a48525…) · GREEN exit 0
+PASS [db:reset] "Forgot password?" is no longer limited per IP (limit 50)
+   RED exit 1: not ok 13 - reset: forgot is rate-limited — the 6th request from one IP in an hour is over the limit
+   restored (sha256 3d49586ef00d…) · GREEN exit 0
+PASS [db:reset] "Forgot password?" flags the account on every request
+   RED exit 1: not ok 12 - reset: forgot — an existing account is flagged for the owner, at most once per 15 minutes; unknown or disabled: nothing
+   restored (sha256 4afd55a48525…) · GREEN exit 0
+PASS [admin-auth] any signed-in staff member can make a reset link (requireAdmin instead of requireOwner)
+   RED exit 1: src/app/admin/_actions/radar.ts: createResetAction() must start with await requireOwner() — only the owner may make a reset link
+   restored (sha256 3257954ff6f5…) · GREEN exit 0
+PASS [admin-auth] the library stops checking the owner role
+   RED exit 1: src/lib/auth/reset.ts: createReset() must refuse anyone who is not the owner
+   restored (sha256 4afd55a48525…) · GREEN exit 0
+PASS [admin-auth] the reset token is put in the Team page URL
+   RED exit 1: src/app/admin/_actions/radar.ts: createResetAction() puts the reset token in a URL — it goes in the httpOnly cookie only
+   restored (sha256 3257954ff6f5…) · GREEN exit 0
+PASS [admin-auth] the reset token is stored in clear
+   RED exit 1: src/lib/auth/reset.ts: a reset token must be stored only as hashToken(token)
+   restored (sha256 4afd55a48525…) · GREEN exit 0
+PASS [admin-auth] the reset link carries the token in the path (sent to the server, logged)
+   RED exit 1: src/lib/auth/reset.ts: the reset link must carry the token after "#" (never sent to the server, never in a request log)
+   restored (sha256 4afd55a48525…) · GREEN exit 0
+PASS [admin-auth] a reset stops ending the person's sessions
+   RED exit 1: src/lib/auth/reset.ts: applyReset() must end every session of the person
+   restored (sha256 4afd55a48525…) · GREEN exit 0
+PASS [admin-auth] "Forgot password?" is not rate-limited
+   RED exit 1: src/app/admin/_actions/public-auth.ts: requestPasswordReset() must be rate-limited per IP (overLimit("forgot", …))
+   restored (sha256 7c6471dba44c…) · GREEN exit 0
+PASS [admin-auth] "Forgot password?" answers differently when the account does not exist
+   RED exit 1: src/app/admin/_actions/public-auth.ts: requestPasswordReset() must give one and the same reply whether or not the account exists
+   restored (sha256 7c6471dba44c…) · GREEN exit 0
+PASS [admin-auth] the sign-in code logs the typed password
+   RED exit 1: src/app/admin/_actions/public-auth.ts: a log line names a token or a password
+   restored (sha256 7c6471dba44c…) · GREEN exit 0
+PASS [admin-auth] Prisma logs every query (token and password hashes)
+   RED exit 1: src/lib/prisma.ts: Prisma must not log queries (they carry token hashes and password hashes)
+   restored (sha256 7875e30df385…) · GREEN exit 0
+PASS [admin-auth] the reset page is shut to a signed-out person (proxy)
+   RED exit 1: src/proxy.ts: /admin/reset and /admin/forgot must be open to a signed-out person
+   restored (sha256 5d5925504e02…) · GREEN exit 0
+142/142 planted failures RED for the right reason, then GREEN

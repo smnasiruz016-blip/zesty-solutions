@@ -55,7 +55,7 @@ jobs:
       - name: database tests (throwaway service database)
         env:
           DATABASE_URL: postgresql://postgres@127.0.0.1:5432/zesty_test
-        run: node --import tsx --test --test-concurrency=1 tests/db/radar.test.mts tests/db/intake.test.mts tests/db/owner-loads.test.mts tests/db/supply.test.mts tests/db/import.test.mts tests/db/stale.test.mts
+        run: node --import tsx --test --test-concurrency=1 tests/db/radar.test.mts tests/db/intake.test.mts tests/db/owner-loads.test.mts tests/db/supply.test.mts tests/db/import.test.mts tests/db/stale.test.mts tests/db/reset.test.mts
       - name: typecheck
         run: npx tsc --noEmit
       - name: gate sabotage (each gate RED once, then GREEN)

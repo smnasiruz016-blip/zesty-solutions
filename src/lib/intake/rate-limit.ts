@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 
 /** per IP, per hour */
-export const LIMITS = { upload: 40, read: 20, apply: 8, request: 8, manage: 30 } as const;
+export const LIMITS = { upload: 40, read: 20, apply: 8, request: 8, manage: 30, forgot: 5 } as const;
 export type Route = keyof typeof LIMITS;
 
 export function clientIp(h: Headers): string {

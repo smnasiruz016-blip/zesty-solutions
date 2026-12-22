@@ -4,7 +4,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const COOKIE = "zesty_admin";
-const OPEN = ["/admin/login", "/admin/invite/"];
+const OPEN = ["/admin/login", "/admin/invite/", "/admin/reset", "/admin/forgot"];
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

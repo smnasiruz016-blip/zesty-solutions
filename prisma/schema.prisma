@@ -35,9 +35,27 @@ model AdminUser {
   // "new since my last visit": the radar keeps the visit before the current one
   radarVisitAt     DateTime?
   radarPrevVisitAt DateTime?
+  // set when the person asked for a new password on /admin/forgot; the owner sees it on Team. Cleared by a reset.
+  resetRequestedAt DateTime?
   createdAt        DateTime       @default(now())
   sessions         AdminSession[]
   invitesSent      AdminInvite[]  @relation("InvitedBy")
+  passwordResets   AdminPasswordReset[]
+}
+
+// A one-time link for an existing staff member to choose her own new password. Only the sha256 of the token is stored;
+// it works once, for RESET_HOURS (src/lib/auth/reset.ts), and only the owner can make one.
+model AdminPasswordReset {
+  id          String    @id @default(cuid())
+  userId      String
+  user        AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique
+  createdById String
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId])
 }
 
 model AdminSession {

@@ -46,6 +46,8 @@ const GATES = {
   contrast: [TSX, join(ROOT, "scripts", "proof", "contrast.mts")],
   // RR-436 fix: a «Zesty's client» job never carries the client's email or an outside link
   "unit:client": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^client:", "tests/unit/job-publish.test.mts"],
+  // password reset (22 Dec 2026)
+  "db:reset": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-concurrency=1", "--test-name-pattern=^reset:", "tests/db/reset.test.mts"],
 } as const;
 const SAB_DB = process.env.SABOTAGE_DATABASE_URL ?? "";
 const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
@@ -338,6 +340,47 @@ const CASES: Case[] = [
     file: "scripts/owner/fix-rr436-client-jobs.mts", mutate: (s) => swap(s, "    if (after) { console.log(", "    if (false) { console.log(") },
   { gate: "unit:rr436", what: "the publish plan keeps the client's own how-to-apply (email, lnkd.in)", expect: /not ok \d+ - publish plan: employers, pay only where stated/,
     file: "scripts/owner/rr436-jobs.mts", mutate: (s) => swap(s, "`How to apply: ${client ? CLIENT_HOW_TO_APPLY : howToApplyOf(rows, r.n)}`", "`How to apply: ${howToApplyOf(rows, r.n)}`") },
+  // ── Password reset (22 Dec 2026): the behaviour tests (tests/db/reset.test.mts) and the admin-auth gate's reset rules ──
+  { gate: "db:reset", what: "a reset link can be used twice", expect: /not ok \d+ - reset: single use — a link works once/,
+    file: "src/lib/auth/reset.ts", mutate: (s) => swap(swap(s, "if (!r || r.usedAt || r.expiresAt <= now || r.user.disabledAt)", "if (!r || r.expiresAt <= now || r.user.disabledAt)"), "where: { id: r.id, usedAt: null, expiresAt: { gt: now } }", "where: { id: r.id, expiresAt: { gt: now } }") },
+  { gate: "db:reset", what: "an expired reset link still works", expect: /not ok \d+ - reset: expiry — a link older than RESET_HOURS is refused/,
+    file: "src/lib/auth/reset.ts", mutate: (s) => swap(swap(s, "if (!r || r.usedAt || r.expiresAt <= now || r.user.disabledAt)", "if (!r || r.usedAt || r.user.disabledAt)"), "where: { id: r.id, usedAt: null, expiresAt: { gt: now } }", "where: { id: r.id, usedAt: null }") },
+  { gate: "db:reset", what: "any well-formed token opens an open reset link", expect: /not ok \d+ - reset: wrong token — a random, a malformed or an empty token is refused/,
+    file: "src/lib/auth/reset.ts", mutate: (s) => swap(s, "prisma.adminPasswordReset.findUnique({ where: { tokenHash: hashToken(token) }, select:", "prisma.adminPasswordReset.findFirst({ where: { usedAt: null }, select:") },
+  { gate: "db:reset", what: "a reset leaves the person's old sessions signed in", expect: /not ok \d+ - reset: sessions revoked — all her sessions end/,
+    file: "src/lib/auth/reset.ts", mutate: (s) => swap(s, "    await tx.adminSession.deleteMany({ where: { userId: r.userId } });" + nl(s), "") },
+  { gate: "db:reset", what: "a reset leaves the lock and the failed-login counter", expect: /not ok \d+ - reset: sessions revoked — all her sessions end, the lock and counter clear/,
+    file: "src/lib/auth/reset.ts", mutate: (s) => swap(s, "data: { passwordHash, failedLogins: 0, lockedUntil: null, resetRequestedAt: null }", "data: { passwordHash, resetRequestedAt: null }") },
+  { gate: "db:reset", what: "a staff member can make a reset link", expect: /not ok \d+ - reset: non-admin cannot create/,
+    file: "src/lib/auth/reset.ts", mutate: (s) => swap(s, '  if (by.role !== "OWNER") return { ok: false, error: "Only the owner can make a reset link." };' + nl(s), "") },
+  { gate: "db:reset", what: "the reset token is printed to the log", expect: /not ok \d+ - reset: no password or token ever logged/,
+    file: "src/lib/auth/reset.ts", mutate: (s) => swap(s, "  const token = newToken();" + nl(s), "  const token = newToken();" + nl(s) + '  console.log("reset link made", token);' + nl(s)) },
+  { gate: "db:reset", what: "\"Forgot password?\" is no longer limited per IP (limit 50)", expect: /not ok \d+ - reset: forgot is rate-limited/,
+    file: "src/lib/intake/rate-limit.ts", mutate: (s) => swap(s, "manage: 30, forgot: 5 }", "manage: 30, forgot: 50 }") },
+  { gate: "db:reset", what: "\"Forgot password?\" flags the account on every request", expect: /not ok \d+ - reset: forgot — an existing account is flagged for the owner, at most once per 15 minutes/,
+    file: "src/lib/auth/reset.ts", mutate: (s) => swap(s, "where: { email: e, disabledAt: null, OR: [{ resetRequestedAt: null }, { resetRequestedAt: { lt: since } }] },", "where: { email: e, disabledAt: null },") },
+  { gate: "admin-auth", what: "any signed-in staff member can make a reset link (requireAdmin instead of requireOwner)", expect: /createResetAction\(\) must start with await requireOwner\(\)/,
+    file: "src/app/admin/_actions/radar.ts", mutate: (s) => swap(s, "export async function createResetAction(formData: FormData) {" + nl(s) + "  const me = await requireOwner();", "export async function createResetAction(formData: FormData) {" + nl(s) + "  const me = await requireAdmin();") },
+  { gate: "admin-auth", what: "the library stops checking the owner role", expect: /createReset\(\) must refuse anyone who is not the owner/,
+    file: "src/lib/auth/reset.ts", mutate: (s) => swap(s, 'if (by.role !== "OWNER") return { ok: false,', 'if (by.role === "NOBODY" as string) return { ok: false,') },
+  { gate: "admin-auth", what: "the reset token is put in the Team page URL", expect: /createResetAction\(\) puts the reset token in a URL/,
+    file: "src/app/admin/_actions/radar.ts", mutate: (s) => swap(s, '  revalidatePath("/admin/team");' + nl(s) + '  redirect("/admin/team");' + nl(s) + "}", '  revalidatePath("/admin/team");' + nl(s) + '  redirect(`/admin/team?reset=${r.ok ? r.token : ""}`);' + nl(s) + "}") },
+  { gate: "admin-auth", what: "the reset token is stored in clear", expect: /a reset token must be stored only as hashToken\(token\)/,
+    file: "src/lib/auth/reset.ts", mutate: (s) => swap(s, "data: { userId: u.id, tokenHash: hashToken(token), createdById: by.id, expiresAt }", "data: { userId: u.id, tokenHash: token, createdById: by.id, expiresAt }") },
+  { gate: "admin-auth", what: "the reset link carries the token in the path (sent to the server, logged)", expect: /the reset link must carry the token after "#"/,
+    file: "src/lib/auth/reset.ts", mutate: (s) => swap(s, "${RESET_PATH}#${token}", "${RESET_PATH}/${token}") },
+  { gate: "admin-auth", what: "a reset stops ending the person's sessions", expect: /applyReset\(\) must end every session of the person/,
+    file: "src/lib/auth/reset.ts", mutate: (s) => swap(s, "    await tx.adminSession.deleteMany({ where: { userId: r.userId } });" + nl(s), "") },
+  { gate: "admin-auth", what: "\"Forgot password?\" is not rate-limited", expect: /requestPasswordReset\(\) must be rate-limited per IP/,
+    file: "src/app/admin/_actions/public-auth.ts", mutate: (s) => swap(s, 'if (!(await overLimit("forgot", clientIp(await headers())))) await requestReset(email);', "await requestReset(email);") },
+  { gate: "admin-auth", what: "\"Forgot password?\" answers differently when the account does not exist", expect: /requestPasswordReset\(\) must give one and the same reply/,
+    file: "src/app/admin/_actions/public-auth.ts", mutate: (s) => swap(s, '  redirect("/admin/forgot?sent=1");', '  if (!email.includes("@")) redirect("/admin/forgot?none=1");' + nl(s) + '  redirect("/admin/forgot?sent=1");') },
+  { gate: "admin-auth", what: "the sign-in code logs the typed password", expect: /public-auth\.ts: a log line names a token or a password/,
+    file: "src/app/admin/_actions/public-auth.ts", mutate: (s) => swap(s, "  const fail = (why", "  console.log(email, password);" + nl(s) + "  const fail = (why") },
+  { gate: "admin-auth", what: "Prisma logs every query (token and password hashes)", expect: /Prisma must not log queries/,
+    file: "src/lib/prisma.ts", mutate: (s) => swap(s, 'log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],', 'log: ["query", "error"],') },
+  { gate: "admin-auth", what: "the reset page is shut to a signed-out person (proxy)", expect: /\/admin\/reset and \/admin\/forgot must be open/,
+    file: "src/proxy.ts", mutate: (s) => swap(s, ', "/admin/reset", "/admin/forgot"]', "]") },
 ];
 
 const lines = [`RR-431/432/433/434/435/436 gate sabotage · ${new Date().toISOString()}`];
