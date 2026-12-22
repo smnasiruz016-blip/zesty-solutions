@@ -2,6 +2,8 @@
 // the real logo (colour on light) and the menu the command gives, in its order. On a phone the menu folds into a <details>
 // panel: no JavaScript needed to open it.
 import { AlmiWorldBar } from "@/components/almiworld/AlmiWorldBar";
+import { Labels } from "@/components/site/Labels";
+import { organizationLabels } from "@/lib/labels";
 import { MENU } from "@/lib/rr436-text";
 import { COMPANY_NAME } from "@/lib/site";
 
@@ -19,6 +21,7 @@ export const MENU_HREF: Record<(typeof MENU)[number], string> = {
 export function SiteHeader() {
   return (
     <>
+      <Labels data={organizationLabels()} />
       <AlmiWorldBar />
       <header className="zh" data-zesty-header="">
         <div className="wrap zh-in">

@@ -47,6 +47,7 @@ const GATES = {
   // RR-436 fix: a «Zesty's client» job never carries the client's email or an outside link
   "unit:client": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-name-pattern=^client:", "tests/unit/job-publish.test.mts"],
   // password reset (22 Dec 2026)
+  "unit:labels": ["--import", "tsx", "--test", "--test-reporter=tap", "tests/unit/labels.test.mts"], // 23 Dec 2026: labels for search engines
   "db:reset": ["--import", "tsx", "--test", "--test-reporter=tap", "--test-concurrency=1", "--test-name-pattern=^reset:", "tests/db/reset.test.mts"],
 } as const;
 const SAB_DB = process.env.SABOTAGE_DATABASE_URL ?? "";
@@ -67,6 +68,19 @@ const FAKE_DB = ["postgresql://zesty", ":not-a-real-pass", "word@db.invalid.exam
 const FAKE_MAIL = ["jane.doe", "@", "gmail.com"].join("");
 const LI = ["https://www.", "linked", "in.com"].join("");
 const CASES: Case[] = [
+  // the labels search engines read (owner decision, 23 Dec 2026)
+  { gate: "unit:labels", what: "a salary invented for a job that states none", expect: /baseSalary must not be invented/,
+    file: "src/lib/labels.ts", mutate: (s) => swap(s, "...(pay ? { baseSalary: pay } : {}),", 'baseSalary: pay ?? { "@type": "MonetaryAmount", currency: "PKR", value: 100000 },') },
+  { gate: "unit:labels", what: "the closing date dropped from the job labels", expect: /not ok \d+ - labels: a job carries its real posting and closing dates/,
+    file: "src/lib/labels.ts", mutate: (s) => swap(s, "validThrough: ", "expires: ") },
+  { gate: "unit:labels", what: "a client job printed as Zesty's own employer name", expect: /not ok \d+ - labels: a client is never named/,
+    file: "src/lib/labels.ts", mutate: (s) => swap(s, 'name: "confidential"', "name: job.employer") },
+  { gate: "unit:labels", what: "the job page no longer prints its label", expect: /not ok \d+ - labels: the Organization uses the site's own details/,
+    file: "src/app/jobs/[id]/page.tsx", mutate: (s) => swap(s, "<Labels data={jobPostingLabels(job)} />", "") },
+  { gate: "unit:labels", what: "job page titles too long again", expect: /not ok \d+ - titles: every job page title is 10 to 70 characters/,
+    file: "src/lib/labels.ts", mutate: (s) => swap(s, "const MAX = 70;", "const MAX = 100;") },
+  { gate: "unit:labels", what: "/live-job-market without a main heading", expect: /not ok \d+ - headings: \/live-job-market has one main heading/,
+    file: "src/components/site/LiveMarket.tsx", mutate: (s) => swap(s, 'full ? "h1" : "h2"', '"h2"') },
   { gate: "isolation", what: "the public home page lists radar openings (prisma.opening)", expect: /src\/app\/page\.tsx:\d+ .*reads a radar\/worker\/admin table/,
     file: "src/app/page.tsx", mutate: (s) => swap(swap(s, 'import type { Metadata } from "next";', 'import type { Metadata } from "next";' + nl(s) + 'import { prisma } from "@/lib/prisma";'), "  const [{ jobs: all, source }, openJobs, ww, workers] = await Promise.all([", "  const leak = await prisma.opening.findMany({ take: 3 });" + nl(s) + "  void leak;" + nl(s) + "  const [{ jobs: all, source }, openJobs, ww, workers] = await Promise.all([") },
   { gate: "isolation", what: "the public home page imports the radar", expect: /reaches src\/lib\/radar\/.*must never read the radar/,

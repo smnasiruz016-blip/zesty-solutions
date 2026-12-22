@@ -28,11 +28,12 @@ function Bars({ title, rows, color, label }: { title: string; rows: [string, num
 }
 
 export function LiveMarket({ market, workers, full = false }: { market: MarketNumbers | null; workers: WorkerNumbers | null; full?: boolean }) {
+  const Heading = full ? "h1" : "h2"; // the full page needs its own main heading; on the home page this is one section
   return (
     <section id="live" aria-labelledby="live-h" data-live-market="" className="wrap sec" style={css("padding-top:64px;padding-bottom:24px;display:flex;flex-direction:column;gap:22px")}>
       <div style={css("display:flex;flex-direction:column;gap:8px")}>
         <span className="pill" style={css("align-self:flex-start")}><span className="livedot" aria-hidden="true" />Live</span>
-        <h2 id="live-h" className="h2">{LIVE.heading}</h2>
+        <Heading id="live-h" className="h2">{LIVE.heading}</Heading>
         <p style={css("margin:0;color:var(--muted);font-size:16px")}>{LIVE.note}</p>
       </div>
       {market ? (
