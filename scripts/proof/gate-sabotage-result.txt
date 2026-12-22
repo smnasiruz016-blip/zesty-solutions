@@ -1,4 +1,4 @@
-RR-431/432/433/434/435/436 gate sabotage · 2026-12-21T23:46:42.793Z
+RR-431/432/433/434/435/436 gate sabotage · 2026-12-22T00:59:47.723Z
 PASS [isolation] the public home page lists radar openings (prisma.opening)
    RED exit 1: src/app/page.tsx:58 (reached from src/app/page.tsx): reads a radar/worker/admin table or raw SQL — public pages read radar openings only through src/lib/public-worldwide.ts and worker numbers only through src/lib/public-
    restored (sha256 48fc2a510f84…) · GREEN exit 0
@@ -13,7 +13,7 @@ PASS [admin-auth] an admin page without requireAdmin() (Openings)
    restored (sha256 e98d1985a810…) · GREEN exit 0
 PASS [admin-auth] a server action without requireAdmin() (Fetch now)
    RED exit 1: src/app/admin/_actions/radar.ts: action fetchNowAll() does not call requireAdmin() — anyone could call it
-   restored (sha256 3257954ff6f5…) · GREEN exit 0
+   restored (sha256 22a4cd5f7a6a…) · GREEN exit 0
 PASS [admin-auth] an admin API route without requireAdminApi()
    RED exit 1: src/app/api/admin/health/route.ts: an admin API route without requireAdminApi() and a 401 answer
    restored (sha256 c0200d316e3d…) · GREEN exit 0
@@ -39,7 +39,7 @@ PASS [public-repo] a personal email in place of the business mailbox
    RED exit 1: src/lib/site.ts:9: an email address («j…@gmail.com») — only placeholder domains may appear
    restored (sha256 288c5def5154…) · GREEN exit 0
 PASS [public-repo] an email-sending package added to package.json
-   RED exit 1: package.json: «nodemailer» sends email — the system sends no email in v1
+   RED exit 1: package.json: «nodemailer» sends email — no email package; the reset email goes through src/lib/auth/reset-mail.ts only
    restored (sha256 c02cc656e624…) · GREEN exit 0
 PASS [private-files] the CV download stops checking the staff session
    RED exit 1: src/app/api/admin/files/[id]/route.ts: must check the staff session first (requireAdminApi, 401 without it)
@@ -85,7 +85,7 @@ PASS [unit:publish] the publish rule stops asking for a closing date
    restored (sha256 2493c2c7ddc0…) · GREEN exit 0
 PASS [publish] Publish saves without checking the publish rule
    RED exit 1: src/app/admin/_actions/radar.ts: Publish does not ask publishProblem() and stop on its answer
-   restored (sha256 3257954ff6f5…) · GREEN exit 0
+   restored (sha256 22a4cd5f7a6a…) · GREEN exit 0
 PASS [publish] the owner's job loader publishes straight away
    RED exit 1: scripts/owner/owner-loads.mts:81: writes the job status PUBLISHED — only the Publish action (and the owner's RR-436 publishOne) may, after the publish rule
    restored (sha256 42399c7ff989…) · GREEN exit 0
@@ -355,7 +355,7 @@ PASS [publish] Publish no longer applies the client rule
    restored (sha256 2493c2c7ddc0…) · GREEN exit 0
 PASS [publish] admin Save stores a client job with the client's email
    RED exit 1: src/app/admin/_actions/radar.ts: Save does not refuse a «Zesty's client» job with an email or an outside link before it saves
-   restored (sha256 3257954ff6f5…) · GREEN exit 0
+   restored (sha256 22a4cd5f7a6a…) · GREEN exit 0
 PASS [publish] the owner's publishOne hides the employer and text from the rule
    RED exit 1: scripts/owner/rr436-jobs.mts: publishOne does not give the publish rule the employer and the text (a client's contact would slip through)
    restored (sha256 b244b203590b…) · GREEN exit 0
@@ -367,49 +367,49 @@ PASS [unit:rr436] the publish plan keeps the client's own how-to-apply (email, l
    restored (sha256 b244b203590b…) · GREEN exit 0
 PASS [db:reset] a reset link can be used twice
    RED exit 1: not ok 1 - reset: single use — a link works once, a second use is refused and changes nothing
-   restored (sha256 4afd55a48525…) · GREEN exit 0
+   restored (sha256 a61356360b3d…) · GREEN exit 0
 PASS [db:reset] an expired reset link still works
    RED exit 1: not ok 3 - reset: expiry — a link older than RESET_HOURS is refused; one inside the window works
-   restored (sha256 4afd55a48525…) · GREEN exit 0
+   restored (sha256 a61356360b3d…) · GREEN exit 0
 PASS [db:reset] any well-formed token opens an open reset link
    RED exit 1: not ok 4 - reset: wrong token — a random, a malformed or an empty token is refused and changes nothing
-   restored (sha256 4afd55a48525…) · GREEN exit 0
+   restored (sha256 a61356360b3d…) · GREEN exit 0
 PASS [db:reset] a reset leaves the person's old sessions signed in
    RED exit 1: not ok 5 - reset: sessions revoked — all her sessions end, the lock and counter clear; nobody else is touched
-   restored (sha256 4afd55a48525…) · GREEN exit 0
+   restored (sha256 a61356360b3d…) · GREEN exit 0
 PASS [db:reset] a reset leaves the lock and the failed-login counter
    RED exit 1: not ok 5 - reset: sessions revoked — all her sessions end, the lock and counter clear; nobody else is touched
-   restored (sha256 4afd55a48525…) · GREEN exit 0
+   restored (sha256 a61356360b3d…) · GREEN exit 0
 PASS [db:reset] a staff member can make a reset link
    RED exit 1: not ok 7 - reset: non-admin cannot create — a staff member cannot make a link, for anyone; nothing is stored
-   restored (sha256 4afd55a48525…) · GREEN exit 0
+   restored (sha256 a61356360b3d…) · GREEN exit 0
 PASS [db:reset] the reset token is printed to the log
    RED exit 1: not ok 11 - reset: no password or token ever logged — create, use and forgot print nothing that names them
-   restored (sha256 4afd55a48525…) · GREEN exit 0
+   restored (sha256 a61356360b3d…) · GREEN exit 0
 PASS [db:reset] "Forgot password?" is no longer limited per IP (limit 50)
    RED exit 1: not ok 13 - reset: forgot is rate-limited — the 6th request from one IP in an hour is over the limit
    restored (sha256 3d49586ef00d…) · GREEN exit 0
 PASS [db:reset] "Forgot password?" flags the account on every request
-   RED exit 1: not ok 12 - reset: forgot — an existing account is flagged for the owner, at most once per 15 minutes; unknown or disabled: nothing
-   restored (sha256 4afd55a48525…) · GREEN exit 0
+   RED exit 1: not ok 12 - reset: forgot without email set up — the account is flagged for the owner, at most once per 15 minutes; unknown or disabled: nothing
+   restored (sha256 a61356360b3d…) · GREEN exit 0
 PASS [admin-auth] any signed-in staff member can make a reset link (requireAdmin instead of requireOwner)
    RED exit 1: src/app/admin/_actions/radar.ts: createResetAction() must start with await requireOwner() — only the owner may make a reset link
-   restored (sha256 3257954ff6f5…) · GREEN exit 0
+   restored (sha256 22a4cd5f7a6a…) · GREEN exit 0
 PASS [admin-auth] the library stops checking the owner role
    RED exit 1: src/lib/auth/reset.ts: createReset() must refuse anyone who is not the owner
-   restored (sha256 4afd55a48525…) · GREEN exit 0
+   restored (sha256 a61356360b3d…) · GREEN exit 0
 PASS [admin-auth] the reset token is put in the Team page URL
    RED exit 1: src/app/admin/_actions/radar.ts: createResetAction() puts the reset token in a URL — it goes in the httpOnly cookie only
-   restored (sha256 3257954ff6f5…) · GREEN exit 0
+   restored (sha256 22a4cd5f7a6a…) · GREEN exit 0
 PASS [admin-auth] the reset token is stored in clear
    RED exit 1: src/lib/auth/reset.ts: a reset token must be stored only as hashToken(token)
-   restored (sha256 4afd55a48525…) · GREEN exit 0
+   restored (sha256 a61356360b3d…) · GREEN exit 0
 PASS [admin-auth] the reset link carries the token in the path (sent to the server, logged)
    RED exit 1: src/lib/auth/reset.ts: the reset link must carry the token after "#" (never sent to the server, never in a request log)
-   restored (sha256 4afd55a48525…) · GREEN exit 0
+   restored (sha256 a61356360b3d…) · GREEN exit 0
 PASS [admin-auth] a reset stops ending the person's sessions
    RED exit 1: src/lib/auth/reset.ts: applyReset() must end every session of the person
-   restored (sha256 4afd55a48525…) · GREEN exit 0
+   restored (sha256 a61356360b3d…) · GREEN exit 0
 PASS [admin-auth] "Forgot password?" is not rate-limited
    RED exit 1: src/app/admin/_actions/public-auth.ts: requestPasswordReset() must be rate-limited per IP (overLimit("forgot", …))
    restored (sha256 7c6471dba44c…) · GREEN exit 0
@@ -425,4 +425,46 @@ PASS [admin-auth] Prisma logs every query (token and password hashes)
 PASS [admin-auth] the reset page is shut to a signed-out person (proxy)
    RED exit 1: src/proxy.ts: /admin/reset and /admin/forgot must be open to a signed-out person
    restored (sha256 5d5925504e02…) · GREEN exit 0
-142/142 planted failures RED for the right reason, then GREEN
+PASS [db:reset] the emailed link is built on another site's address
+   RED exit 1: not ok 14 - reset: forgot email — the account's own address gets one working link on SITE_URL; it works once and ends her sessions
+   restored (sha256 a61356360b3d…) · GREEN exit 0
+PASS [db:reset] a disabled account still gets a reset email
+   RED exit 1: not ok 15 - reset: forgot email — an unknown, disabled or malformed address sends nothing and stores nothing (same reply)
+   restored (sha256 a61356360b3d…) · GREEN exit 0
+PASS [db:reset] every request sends a mail (no per-account limit)
+   RED exit 1: not ok 16 - reset: forgot email — at most one mail per account per 15 minutes; a later one cancels the earlier link
+   restored (sha256 a61356360b3d…) · GREEN exit 0
+PASS [db:reset] the emailed link never expires (100 x RESET_HOURS)
+   RED exit 1: not ok 17 - reset: forgot email — expiry: the emailed link stops working after RESET_HOURS
+   restored (sha256 a61356360b3d…) · GREEN exit 0
+PASS [db:reset] the emailed link is stored in clear
+   RED exit 1: not ok 14 - reset: forgot email — the account's own address gets one working link on SITE_URL; it works once and ends her sessions
+   restored (sha256 a61356360b3d…) · GREEN exit 0
+PASS [db:reset] a failed send logs the link
+   RED exit 1: not ok 20 - reset: email logs nothing secret — a failed or accepted send prints no link, token, address or password
+   restored (sha256 51624dfe3024…) · GREEN exit 0
+PASS [db:reset] the mail goes out even when Resend is not set up
+   RED exit 1: not ok 19 - reset: email not set up — nothing is sent, and the owner's fallback says so
+   restored (sha256 51624dfe3024…) · GREEN exit 0
+PASS [admin-auth] the owner's Team reset no longer emails the member
+   RED exit 1: src/app/admin/_actions/radar.ts: createResetAction() must also email the link to the person (emailResetLink(r.email, …))
+   restored (sha256 22a4cd5f7a6a…) · GREEN exit 0
+PASS [admin-auth] the emailed link is built from the request's Host header
+   RED exit 1: src/lib/auth/reset.ts: emailResetLink() must build the link on SITE_URL (resetLink(SITE_URL, token)), never on a request header
+   restored (sha256 a61356360b3d…) · GREEN exit 0
+PASS [admin-auth] forgot makes a link before the per-account limit
+   RED exit 1: src/lib/auth/reset.ts: requestReset() must claim the per-account limit (claimed.count !== 1) before it makes a link
+   restored (sha256 a61356360b3d…) · GREEN exit 0
+PASS [public-repo] another file sends email (a newsletter through Resend)
+   RED exit 1: src/lib/newsletter.ts: sends email — only src/lib/auth/reset-mail.ts may send mail, and only the password-reset link
+   planted file removed · GREEN exit 0
+PASS [public-repo] the mail file grows a second kind of mail
+   RED exit 1: src/lib/auth/reset-mail.ts: exports mailReady,sendResetEmail,sendWelcomeEmail,setMailTransportForTests — it may export only sendResetEmail, mailReady and setMailTransportForTests (reset emails only)
+   restored (sha256 51624dfe3024…) · GREEN exit 0
+PASS [public-repo] a page sends the reset mail itself (not through reset.ts)
+   RED exit 1: src/app/admin/team/page.tsx: uses the mail file — only src/lib/auth/reset.ts may send the reset email
+   restored (sha256 e41b3ed72385…) · GREEN exit 0
+PASS [public-repo] the mail file logs the address
+   RED exit 1: src/lib/auth/reset-mail.ts: a log line names the link, the address or the message — it may log only the HTTP status
+   restored (sha256 51624dfe3024…) · GREEN exit 0
+156/156 planted failures RED for the right reason, then GREEN

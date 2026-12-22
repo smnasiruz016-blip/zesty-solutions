@@ -5,7 +5,9 @@
 //   - a secret in a file (a database address with a password, API keys and tokens, private keys);
 //   - personal data (an email address outside the placeholder domains, a phone number);
 //   - a database migration that carries data (INSERT / COPY) instead of only the schema;
-//   - an email-sending package (the system sends no email in v1) or a URL of a source the radar must not read.
+//   - an email-sending package, or email sending anywhere but the password-reset mail (owner rule change, 22 Dec 2026: the
+//     system sends reset emails only, from src/lib/auth/reset-mail.ts, used by src/lib/auth/reset.ts alone), or a URL of a
+//     source the radar must not read.
 // Run: node scripts/gates/public-repo-gate.mjs
 import { execFileSync } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
@@ -82,10 +84,30 @@ for (const f of files) {
   if (MIGRATION.test(f) && /^\s*(INSERT\s+INTO|COPY\s+\S+\s+FROM)/im.test(s)) v.push(`${f}: a migration that carries data (INSERT/COPY) — migrations hold the schema only`);
 }
 
-// ── 3. no email sending, no forbidden sources ─────────────────────────────────────────────────────────────────────────────
+// ── 3. reset emails only, no forbidden sources ─────────────────────────────────────────────────────────────────────────────
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 const deps = { ...pkg.dependencies, ...pkg.devDependencies };
-for (const d of Object.keys(deps)) if (/^(resend|nodemailer|@sendgrid\/|postmark|mailgun|@mailchimp\/|@aws-sdk\/client-ses|emailjs)/.test(d)) v.push(`package.json: «${d}» sends email — the system sends no email in v1`);
+for (const d of Object.keys(deps)) if (/^(resend|nodemailer|@sendgrid\/|postmark|mailgun|@mailchimp\/|@aws-sdk\/client-ses|emailjs)/.test(d)) v.push(`package.json: «${d}» sends email — no email package; the reset email goes through src/lib/auth/reset-mail.ts only`);
+// Reset emails only (owner, 22 Dec 2026): one file may send mail, it may send nothing but the reset link, and only the reset
+// library may call it. Any other mail service, mail file or caller is RED.
+const MAIL_FILE = "src/lib/auth/reset-mail.ts";
+const MAIL_SERVICE = /api\.resend\.com|api\.sendgrid\.com|api\.postmarkapp\.com|api\.mailgun\.net|\bsmtp[:.]|\bcreateTransport\s*\(|\bsendMail\s*\(/i;
+const codeFiles = files.filter((x) => /^(src|scripts)\/.*\.(m?[jt]sx?|cjs)$/.test(x) && x !== "scripts/gates/public-repo-gate.mjs" && x !== "scripts/proof/gate-sabotage.mts"); // the gate and its sabotage cases name what they forbid
+for (const f of codeFiles) {
+  const s = readFileSync(join(ROOT, f), "utf8");
+  if (f !== MAIL_FILE && MAIL_SERVICE.test(s)) v.push(`${f}: sends email — only ${MAIL_FILE} may send mail, and only the password-reset link`);
+  if (f !== MAIL_FILE && f !== "src/lib/auth/reset.ts" && /from\s+["'](@\/lib\/auth\/reset-mail|\.\/reset-mail|[./]*\/?lib\/auth\/reset-mail)(\.ts)?["']/.test(s) && !/^tests\//.test(f)) v.push(`${f}: uses the mail file — only src/lib/auth/reset.ts may send the reset email`);
+}
+{
+  let mail = "";
+  try { mail = readFileSync(join(ROOT, MAIL_FILE), "utf8"); } catch { /* no mail file: nothing is sent */ }
+  if (mail) {
+    const exported = [...mail.matchAll(/export\s+(?:async\s+)?(?:function|const|let|class)\s+(\w+)/g)].map((m) => m[1]).sort().join(",");
+    if (exported !== "mailReady,sendResetEmail,setMailTransportForTests") v.push(`${MAIL_FILE}: exports ${exported || "nothing"} — it may export only sendResetEmail, mailReady and setMailTransportForTests (reset emails only)`);
+    if ((mail.match(/api\.resend\.com/g) ?? []).length !== 1 || (mail.match(/subject:\s*"/g) ?? []).length !== 1 || !/subject:\s*"Your Zesty Solutions password reset link"/.test(mail)) v.push(`${MAIL_FILE}: must send exactly one kind of mail, the password-reset link (one Resend call, one subject)`);
+    for (const m of mail.matchAll(/\bconsole\s*\.\s*\w+\s*\(([^;]*)/g)) if (/\b(link|token|to|text|html|name|RESEND_API_KEY)\b/.test(m[1].replace(/not sent|network error|HTTP/g, ""))) v.push(`${MAIL_FILE}: a log line names the link, the address or the message — it may log only the HTTP status`);
+  }
+}
 const BANNED_SOURCE = /https?:\/\/[^\s"'`]*\b(linkedin\.com|jooble\.org|jooble\.com|adzuna\.|remotive\.(com|io))/i;
 for (const f of files.filter((x) => x.startsWith("src/"))) {
   const s = readFileSync(join(ROOT, f), "utf8");
@@ -103,4 +125,4 @@ if (v.length) {
   console.error("");
   process.exit(1);
 }
-console.log(`✓ PUBLIC REPO GATE: ${files.length} files checked — no secret, .env, dump, CV, data file, personal email or phone number; no email sender; no forbidden source.`);
+console.log(`✓ PUBLIC REPO GATE: ${files.length} files checked — no secret, .env, dump, CV, data file, personal email or phone number; no email but the reset link; no forbidden source.`);

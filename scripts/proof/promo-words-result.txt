@@ -1,4 +1,4 @@
-RR-436 home words · 2026-12-21T23:46:41.604Z · http://127.0.0.1:3433
+RR-436 home words · 2026-12-22T00:59:46.754Z · http://127.0.0.1:3433
 PASS hero heading: on the page, in the command's order — shown
 PASS hero sub-line: on the page, in the command's order — shown
 PASS Find Talent: on the page, in the command's order — shown
